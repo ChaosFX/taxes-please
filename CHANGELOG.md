@@ -2,6 +2,12 @@
 
 Gemeinsame Dateien (`SPEC.md`, `content/*.json`) werden im Claude-Projekt und in diesem Repo parallel geführt. Jede Änderung steht hier mit Datum, Datei und Version.
 
+## 28.11.2026
+
+- `SPEC.md` 0.7.0 (Auftrag 08): erste Stufe des Metagames. Uhr in Viertelstunden (`metagame.clock`, `Day.caseTime`, `Case.time`, `followUp.time`), Dienstschluss mit Bleiben oder Gehen (`metagame.closing`), Rückstand, Verspätung, Zuhause-Karte (`keep: "home"`, `metagame.home.lateNote`), Ereigniskarte dargestellt (`effects.time` ≤ 0), Bedingungen (`condition`) für Story-Ereignisse, Uhr und Zuhause-Karte zählen nicht als Werkzeuge, Spielstand um `flags`, `meters`, `eventChoices`, `late`, `backlog`, `closingAsked`, Inhaltsbericht mit Tagesende. Kartei kommt mit Akt II (Abschnitt 12). `auftraege/08-uhr-zuhause-dienstschluss.md` angelegt. Liegt auf dem Branch `auftrag-08-uhr-zuhause`.
+- `content/akt1.json` 0.5.0: Block `metagame` (Dienstbeginn 7:30, Gehen 16:00, Texte zum Dienstschluss, Zeichnung nach einem verspäteten Tag), `caseTime` je Tag, `time` an 9-6, Mias Zeichnung an Tag 1 mit `keep: "home"`, Ereigniskarte Tag 9 mit `time` 0 und −4, Gerris Satz an Tag 10 mit `condition: { flag: "gerriHilfe" }`. Neue Texte `provisional`.
+- `content/ui.json` 0.7.0: neu `intro.backlog`, `intro.backlogOne`, `desk.closingHeading`, `desk.homeStored`, `evaluation.leftAt`, `end.backlog`, `end.backlogOne`, `aria.clock`, `aria.homeCard`, `aria.eventCard`, `aria.closing`. Nichts entfernt.
+
 ## 23.11.2026
 
 - `SPEC.md` 0.6.1, `content/akt1.json` 0.4.1, `content/ui.json` 0.6.1 (Claude Code, Rebase von Auftrag 07 auf Auftrag 06b): Die Änderungen aus SPEC 0.5.3, `akt1.json` 0.3.7 und `ui.json` 0.5.2 sind in 0.6.0, 0.4.0 und 0.6.0 eingearbeitet. Tag 4 `intro` auch hier ohne „und der Donau-Kurier“ (Zeitung ab Tag 2), `unlock: marking` vor dem Zeitungsausschnitt an Tag 5.

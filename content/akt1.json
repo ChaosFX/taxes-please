@@ -1,10 +1,36 @@
 {
   "meta": {
-    "version": "0.4.1",
+    "version": "0.5.0",
     "akt": 1,
     "veranlagungsjahr": 2025,
     "kalenderStart": "2026-04",
     "hinweis": "Alle Personen und Firmen sind erfunden. Kodextexte sind vereinfacht und keine Rechtsauskunft."
+  },
+  "metagame": {
+    "clock": {
+      "start": "07:30",
+      "leave": "16:00",
+      "caseTime": 4,
+      "followUpTime": 2,
+      "ergaenzungTime": 1
+    },
+    "closing": {
+      "provisional": true,
+      "text": "Es ist {time}. Im Eingang liegen noch {count} Akten. Der Kindergarten sperrt um halb fünf, und bis dorthin ist es eine halbe Stunde.",
+      "textOne": "Es ist {time}. Im Eingang liegt noch eine Akte. Der Kindergarten sperrt um halb fünf, und bis dorthin ist es eine halbe Stunde.",
+      "overtime": "Bleiben und die Akten fertig machen. Mia wird warten müssen.",
+      "home": "Gehen. Die Akten liegen morgen früh obenauf."
+    },
+    "home": {
+      "lateNote": {
+        "type": "note",
+        "from": "Mia",
+        "title": "In der Aktentasche",
+        "keep": "home",
+        "provisional": true,
+        "text": "Eine neue Zeichnung. Mia sitzt allein auf der Bank im Gang vom Kindergarten. Über ihr hängt eine Uhr, die größer ist als sie."
+      }
+    }
   },
   "prologue": [
     {
@@ -531,6 +557,7 @@
   "days": [
     {
       "day": 1,
+      "caseTime": 9,
       "intro": "Sedlaks Sessel ist auf einen größeren Mann eingestellt, und die unterste Lade klemmt. Links liegen seine offenen Akten. Heute sind es nur Arbeitnehmer, die Werbungskosten geltend machen. Was dazu zählt, steht im Kodex.",
       "stamps": ["bescheid"],
       "cases": ["1-1", "1-2", "1-3"],
@@ -544,12 +571,14 @@
           "type": "note",
           "from": "Mia",
           "title": "In der Aktentasche",
+          "keep": "home",
           "text": "Ein gefaltetes Blatt. Oben steht PAPA IM BÜRO. Papa sitzt hinter einem Tisch. Sein Stempel ist größer als sein Kopf."
         }
       ]
     },
     {
       "day": 2,
+      "caseTime": 7,
       "intro": "Über Nacht ist die Lade einen Spalt aufgegangen. Herausgerutscht ist ein Zettel in einer kleinen, schrägen Schrift. Sedlaks Schrift, nehme ich an.",
       "stamps": ["bescheid"],
       "cases": ["2-1", "2-2", "2-3", "2-4"],
@@ -570,6 +599,7 @@
     },
     {
       "day": 3,
+      "caseTime": 7,
       "intro": "Wallner sagt, ab heute darf ich Ergänzungsersuchen schicken, wenn in einer Akte etwas fehlt. Gerri vom Nachbartisch bringt Kaffee, ohne zu fragen, wie ich ihn trinke.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["3-1", "3-2", "3-3", "3-4"],
@@ -595,6 +625,7 @@
     },
     {
       "day": 4,
+      "caseTime": 5,
       "intro": "Die Post ist da. Wenn ich gestern richtig entschieden habe, liegt die Kursbestätigung von Frau Lang obenauf. Auf dem Tisch steht jetzt ein Kalender. Unter Sedlaks offenen Akten lag noch eine Mappe mit Zeitungsausschnitten, jeder mit Datum und ein paar Worten am Rand.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["4-1", "4-2", "4-3", "4-4", "4-5"],
@@ -624,6 +655,7 @@
     },
     {
       "day": 5,
+      "caseTime": 7,
       "intro": "Heute kommen die ersten Betriebe, darunter der Goldene Hirsch, ein Wirtshaus mit Stammtisch. Zu jeder Erklärung gehören Belege. Ich lege sie nebeneinander und schaue, ob sie zusammenpassen.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["5-1", "5-2", "5-3", "5-4"],
@@ -659,6 +691,7 @@
     },
     {
       "day": 6,
+      "caseTime": 5,
       "intro": "Brandl ist wieder da. Heute geht es darum, was zum Betrieb gehört und was privat bleibt. Wo etwas fehlt, suche ich mir diesmal selbst aus, was ich nachfrage.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["6-1", "6-2", "6-3", "6-4", "6-5"],
@@ -685,6 +718,7 @@
     },
     {
       "day": 7,
+      "caseTime": 5,
       "intro": "Neben meinem Tisch hängt seit heute eine Pinnwand, und Sedlak hat Fragen daran gelassen. Was ich in den Akten dazu finde, sammelt sich unten an der Wand, ich ordne es der passenden Frage zu. In den Akten geht es um Ausgaben, die der Betrieb zahlt, die aber nicht oder nur teilweise abzugsfähig sind.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["7-1", "7-2", "7-3", "7-4", "7-5"],
@@ -763,6 +797,7 @@
     },
     {
       "day": 8,
+      "caseTime": 5,
       "intro": "Wallner hat mir einen Rechner hingestellt. Sedlak hatte keinen, er hat alles am Rand nachgerechnet, man sieht es an seinen Akten. Ab heute trage ich Beträge selbst ein, bevor ich stemple.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["8-1", "8-2", "8-3", "8-4", "8-5"],
@@ -791,6 +826,7 @@
     },
     {
       "day": 9,
+      "caseTime": 6,
       "intro": "Heute rechne ich zum ersten Mal eine Einkommensteuer ganz durch. Brandl liegt wieder obenauf, diesmal geht es um seine Frau. Und der Kindergarten sperrt um halb fünf.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["9-1", "9-2", "9-3", "9-4", "9-5", "9-6"],
@@ -821,7 +857,7 @@
             {
               "text": "Gerri recht geben, die Akte Brandl heute nicht weiter prüfen und Mia pünktlich abholen.",
               "effects": {
-                "time": 1,
+                "time": 0,
                 "rating": 0,
                 "gerri": 1,
                 "home": 1
@@ -831,7 +867,7 @@
             {
               "text": "Die Akte trotzdem genau prüfen und riskieren, zu spät zum Kindergarten zu kommen.",
               "effects": {
-                "time": -1,
+                "time": -4,
                 "rating": 0,
                 "gerri": -1,
                 "home": -1
@@ -844,6 +880,7 @@
     },
     {
       "day": 10,
+      "caseTime": 4,
       "intro": "Zwei Wochen an Sedlaks Tisch. Brandl hat geantwortet. Dazu liegen Verluste da, ein Weingut und ein Stapel Post von derselben Kanzlei.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["10-1", "10-2", "10-3", "10-4", "10-5", "10-6", "10-7"],
@@ -853,6 +890,15 @@
           "from": "Donau-Kurier",
           "headline": "Haller kauft weitere Rebflächen am Rosenhang",
           "text": "Der Immobilieninvestor Konstantin Haller baut sein Weingut weiter aus. Wein sei für ihn eine Herzensangelegenheit, ließ er über seine Holding ausrichten."
+        },
+        {
+          "type": "dialog",
+          "from": "Gerri",
+          "condition": {
+            "flag": "gerriHilfe"
+          },
+          "provisional": true,
+          "text": "Gestern pünktlich beim Kindergarten, gell? Siehst, man muss nicht alles bohren."
         },
         {
           "type": "dialog",
@@ -3462,6 +3508,7 @@
     },
     {
       "id": "9-6",
+      "time": 2,
       "type": "entscheidungen",
       "variantOf": "9-5",
       "taxpayer": {

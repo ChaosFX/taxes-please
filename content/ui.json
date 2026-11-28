@@ -1,5 +1,5 @@
 {
-  "version": "0.6.1",
+  "version": "0.7.0",
   "title": {
     "heading": "Taxes Please",
     "year": "Veranlagungsjahr {year}",
@@ -21,7 +21,9 @@
     "unlockMarking": "Ab heute können Sie beim Ergänzungsersuchen zwei Angaben gegenüberstellen, die nicht zusammenpassen.",
     "clipping": "Zeitungsausschnitt vom {date}",
     "marginNote": "Randnotiz von {from}",
-    "continue": "Weiter"
+    "continue": "Weiter",
+    "backlog": "Von gestern liegen {count} Akten obenauf.",
+    "backlogOne": "Von gestern liegt eine Akte obenauf."
   },
   "prologue": {
     "next": "Weiter",
@@ -63,7 +65,9 @@
     "stampTaken": "Stempel aufgenommen. Aufs Stempelfeld drücken, Escape legt ihn zurück.",
     "alreadyStamped": "Die Akte ist schon gestempelt. Der Stempel ist endgültig.",
     "noOpenAkte": "Zum Stempeln muss eine Akte offen am Tisch liegen.",
-    "putBack": "Zurücklegen"
+    "putBack": "Zurücklegen",
+    "closingHeading": "Dienstschluss",
+    "homeStored": "Die Zeichnung steckt jetzt am Rand der Unterlage."
   },
   "verdict": {
     "anerkennen": "anerkennen",
@@ -122,13 +126,16 @@
     "errorAbout": ": {detail}",
     "inquiryCorrect": "Richtige Frage: {correct}",
     "inquiryAnswer": "Antwort: {answer}",
-    "ruleJump": "Regel {id} im Kodex nachlesen"
+    "ruleJump": "Regel {id} im Kodex nachlesen",
+    "leftAt": "Feierabend um {time}"
   },
   "end": {
     "heading": "Ende von Akt {act}",
     "colDay": "Tag",
     "colErrors": "Fehler",
-    "toStart": "Zum Startbildschirm"
+    "toStart": "Zum Startbildschirm",
+    "backlog": "Liegen geblieben: {count} Akten",
+    "backlogOne": "Liegen geblieben: eine Akte"
   },
   "calculator": {
     "heading": "Tischrechner",
@@ -249,6 +256,10 @@
     "question": "Frage: {text}",
     "questionAnswered": "Frage beantwortet: {text}",
     "hand": "Hinweise, {count} Karten",
-    "calcBackspace": "letzte Ziffer löschen"
+    "calcBackspace": "letzte Ziffer löschen",
+    "clock": "Wanduhr, {time} Uhr",
+    "homeCard": "Zeichnung von zu Hause: {title}",
+    "eventCard": "Entscheidung",
+    "closing": "Dienstschluss"
   }
 }

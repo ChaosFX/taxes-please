@@ -1,10 +1,20 @@
 # Taxes Please – Spezifikation Akt I (Tag 1 bis 10)
 
-Stand: 23.11.2026 · Version 0.6.1 · passt zu `content/akt1.json` Version 0.4.1, `content/ui.json` Version 0.6.1 und `content/kalender.json` Version 0.1.0
+Stand: 28.11.2026 · Version 0.7.0 · passt zu `content/akt1.json` Version 0.5.0, `content/ui.json` Version 0.7.0 und `content/kalender.json` Version 0.1.0
 
 Ein Lernspiel im Stil von Papers Please: Der Spieler sitzt als Sachbearbeiter Daniel Winkler in einem fiktiven Wiener Finanzamt, prüft Papierakten nach einem Steuerrechts-Kodex, der täglich wächst, und stempelt Entscheidungen. Ziel ist, österreichisches Steuerrecht für die Dienstprüfung zu lernen und anderen zu vermitteln.
 
 Diese Version umfasst den ganzen Akt I: zehn Spieltage mit 48 Akten, 6 Folgeakten und 54 Kodexregeln (davon 5 Hinweise ohne eigenen Fall). Inhalt und Lösungen stehen in `content/akt1.json`, einer Datei für den ganzen Akt. Spätere Akte bekommen je eine eigene Datei (`akt2.json` usw.).
+
+Änderungen gegenüber 0.6.1 (Auftrag 08, erste Stufe des Metagames „Dienst und Zuhause“):
+- **Uhr am Tisch** (`metagame.clock`, Abschnitte 3, 4, 7.9): Eine Wanduhr zeigt die Tageszeit. Sie läuft nicht in Echtzeit, sondern rückt in Viertelstunden vor, wenn eine Akte im Ausgangskorb liegt oder eine Ereigniskarte Zeit kostet. Wie lange eine Akte dauert, steht im JSON (`Day.caseTime`, `Case.time`, `followUp.time`).
+- **Dienstschluss** (`metagame.closing`, Abschnitte 4 und 7.9): Ist nach dem Ablegen die Zeit zum Gehen erreicht und liegen noch Akten im Eingang, fragt das Spiel: bleiben oder gehen. Wer geht, lässt die Akten als Rückstand liegen, sie kommen am nächsten Morgen obenauf. Wer nach der Zeit zum Gehen fertig wird, kommt zu spät.
+- **Zuhause-Karte** (`keep: "home"`, `metagame.home.lateNote`, Abschnitte 3 und 7.9): Mias letzte Zeichnung steckt am Rand der Unterlage. Nach einem Tag, an dem Daniel zu spät war, liegt am nächsten Morgen eine andere Zeichnung in der Tasche.
+- **Ereigniskarte** (`event`, Abschnitte 3, 4 und 7.9): wird jetzt dargestellt. Die gewählte Option setzt Merker und kostet Zeit. `effects.time` ist jetzt eine Zahl ≤ 0 (Viertelstunden, die die Wahl kostet).
+- **Bedingungen** (`condition`, Abschnitt 3): Story-Ereignisse können von Merkern, Stempeln, beantworteten Fragen und Verspätungen abhängen.
+- **Uhr und Zuhause-Karte sind keine Werkzeuge** im Sinn von „höchstens ein neues Werkzeug je Tag“ (Abschnitt 7): Man schaut sie an, man arbeitet nicht mit ihnen. Sedlaks Karteikasten kommt erst mit Akt II.
+- Spielstand um `flags`, `meters`, `eventChoices`, `late`, `backlog` und `closingAsked` (Abschnitt 9). Inhaltsbericht mit Tagesende bei richtiger Lösung (Abschnitt 10).
+- Inhalt: `akt1.json` 0.5.0, `ui.json` 0.7.0.
 
 Änderungen gegenüber 0.6.0: Auftrag 07 liegt jetzt auf Auftrag 06b (0.5.3). Dessen Änderungen sind eingearbeitet, siehe unten. Inhalt: `akt1.json` 0.4.1, `ui.json` 0.6.1.
 
@@ -109,12 +119,32 @@ Die Typen folgen exakt dem JSON in `content/`. Alles, was hier nicht als optiona
 - Je Akt gibt es eine Datei (`akt1.json`, später `akt2.json` usw.). `meta` hat `version`, `akt`, `veranlagungsjahr`, `hinweis` und optional `kalenderStart` (Monat im Format `JJJJ-MM`, mit dem der Tischkalender in diesem Akt aufschlägt; ohne Angabe Jänner des Jahres nach `veranlagungsjahr`).
 - `meta` kommt aus der ersten Datei. Jede Datei hat ein eigenes `meta.version`, die Versionen aller Dateien werden im Fehlerfall mit ausgegeben.
 - Optional `prologue` je Datei (siehe unten). Es gehört zum Akt dieser Datei.
+- `metagame` je Akt-Datei (siehe unten), Pflicht ab 0.7.0. Es gilt für die Tage dieser Datei.
 - `rules`, `days` und `cases` werden aneinandergehängt. Doppelte Regel-IDs, Akten-IDs oder Tagesnummern sind ein Fehler.
 - `texts` wird schlüsselweise zusammengeführt. `texts.optionLabels` ist die Vereinigung aller Dateien. Kommt ein Schlüssel (auch in `optionLabels`) in zwei Dateien mit verschiedenem Wert vor, ist das ein Fehler. Pflichtschlüssel (`stampLabels`, `unnecessaryDelay`, `warning`, `emptyDay`) müssen nach dem Zusammenführen vorhanden sein, egal in welcher Datei.
 
 ### Vorspann (`prologue`)
 
 Optional je Akt-Datei: eine Liste von Bildschirmen, die vor dem ersten Tag des Akts erscheinen. Jeder Bildschirm hat `text` und optional `title` und `provisional: true`. Mindestens ein Bildschirm, wenn das Feld da ist. Bilder kommen später (Porträts, Claude Design) und sind in dieser Version nicht vorgesehen.
+
+### Metagame (`metagame`, ab 0.7.0)
+
+Zeit wird in **Viertelstunden** gezählt (ganze Zahlen). Die Uhr kennt keine Sekunden und läuft nicht von selbst.
+
+- `clock`:
+  - `start` (`HH:MM`): Dienstbeginn, an jedem Tag gleich.
+  - `leave` (`HH:MM`): Zeit zum Gehen. Wer danach fertig wird, ist an diesem Tag zu spät.
+  - `caseTime`: Viertelstunden je Akte, wenn weder `Day.caseTime` noch `Case.time` etwas anderes sagen.
+  - `followUpTime`: Viertelstunden je Folgeakte, wenn `followUp.time` nichts anderes sagt.
+  - `ergaenzungTime`: zusätzliche Viertelstunden, wenn auf eine Akte das Ergänzungsersuchen gestempelt wird (das Schreiben dauert), egal ob es richtig ist.
+- `closing`: Texte für die Abfrage zum Dienstschluss: `text` (mit `{time}` und `{count}`), `textOne` (für eine Akte, mit `{time}`), `overtime` (bleiben), `home` (gehen), optional `provisional: true`. Andere Platzhalter sind ein Ladefehler.
+- `home`: optional `lateNote`, ein Zettel (`type: "note"`, `from`, `text`, optional `title`, Pflicht `keep: "home"`, optional `provisional: true`). Er erscheint zum Tagesbeginn jedes Tages, dessen Vortag zu spät endete, als erstes Story-Ereignis.
+
+Die Dauer einer Akte ist: `Case.time`, sonst `Day.caseTime` des Tages, an dem sie im Stapel liegt (bei Rückstand: des Tages, an dem sie ursprünglich kam), sonst `clock.caseTime`. Bei Folgeakten `followUp.time`, sonst `clock.followUpTime`. Dazu `clock.ergaenzungTime`, wenn das Ergänzungsersuchen gestempelt wurde.
+
+Der Loader prüft: `start` vor `leave`, beide im Format `HH:MM` und auf einer Viertelstunde; alle Zeiten ganze Zahlen ≥ 1 (`ergaenzungTime` ≥ 0); die Platzhalter in `closing`.
+
+**Grundsatz:** Die Zahlen stehen nur im JSON. Der Code kennt weder 7:30 noch 16:00 noch den Kindergarten. Der Inhaltsbericht zeigt für jeden Tag, wann er bei richtiger Lösung endet (Abschnitt 10).
 
 ### `texts`
 
@@ -133,7 +163,7 @@ Optional je Akt-Datei: eine Liste von Bildschirmen, die vor dem ersten Tag des A
 
 ### `Day`
 
-`day`, `intro`, `stamps` (verfügbare Stempel), `cases` (IDs in Reihenfolge, darf leer sein), `storyEvents` (Liste in Anzeigereihenfolge), optional `questions` (Fragen für die Pinnwand, siehe unten).
+`day`, `intro`, `stamps` (verfügbare Stempel), `cases` (IDs in Reihenfolge, darf leer sein), `storyEvents` (Liste in Anzeigereihenfolge), optional `questions` (Fragen für die Pinnwand, siehe unten), optional `caseTime` (Viertelstunden je Akte an diesem Tag, ganze Zahl ≥ 1).
 
 ### Story-Ereignisse (`storyEvents`)
 
@@ -149,15 +179,27 @@ Die Felder je Typ:
 
 | `type` | Felder | Darstellung |
 | --- | --- | --- |
-| `note` | `from`, `text`, optional `title`, optional `keep: "drawer"` | Zettel (wie bisher), `title` als Überschrift. Mit `keep: "drawer"` kommt der Zettel nach dem Anzeigen in die Lade (Abschnitt 7.7). |
+| `note` | `from`, `text`, optional `title`, optional `keep: "drawer"` oder `keep: "home"` | Zettel (wie bisher), `title` als Überschrift. Mit `keep: "drawer"` kommt der Zettel nach dem Anzeigen in die Lade (Abschnitt 7.7). Mit `keep: "home"` steckt er danach als Zuhause-Karte am Rand der Unterlage und löst die vorige ab (Abschnitt 7.9). |
 | `dialog` | `from`, `text` | Sprechblase (wie bisher) |
 | `newspaper` | `from` (Name der Zeitung), `headline`, `text`, optional `clipping` mit `date` (Text, zum Beispiel „17. Dezember 2025“), `note` und `noteFrom` | Ohne `clipping` die Morgenzeitung wie bisher. Mit `clipping` ein ausgeschnittener Artikel: Kopf `from`, darunter `ui.intro.clipping` mit dem Datum, Schlagzeile und Text, am Rand die Randnotiz `note` in Handschrift mit `ui.intro.marginNote` für Screenreader. |
 | `call` | `from`, `text` | Telefonhörer mit „Anruf von {from}“ und Text |
 | `unlock` | `feature`: `calculator`, `calendar`, `pinboard`, `drawer` oder `marking` | `calculator` schaltet ab diesem Tag den Tischrechner frei und zeigt `ui.intro.unlockCalculator`, `calendar` den Tischkalender mit `ui.intro.unlockCalendar`, `pinboard` die Pinnwand mit `ui.intro.unlockPinboard`, `drawer` die Lade mit `ui.intro.unlockDrawer`, `marking` die Gegenüberstellung beim Ergänzungsersuchen (Abschnitt 4) mit `ui.intro.unlockMarking`. |
-| `event` | `id`, `text`, `options` (je `text`, `effects` mit `time`, `rating`, `gerri`, `home` als ganze Zahlen, `sets` als Liste von Merkern) | Ereigniskarte des Metagames. In dieser Version nur geprüft, nicht dargestellt. |
+| `event` | `id`, `text`, `options` (zwei bis drei, je `text`, `effects` mit `time`, `rating`, `gerri`, `home` als ganze Zahlen, `sets` als Liste von Merkern) | Ereigniskarte des Metagames (ab 0.7.0 dargestellt, Abschnitt 7.9). Der Spieler muss eine Option wählen. `effects.time` ist ≤ 0: Die Uhr rückt um so viele Viertelstunden vor. `rating`, `gerri` und `home` werden in `meters` aufaddiert und in dieser Version nicht angezeigt. `sets` setzt Merker. |
 | `actSummary` | `act` (Zahl) | Nach der Tagesauswertung dieses Tages erscheint der Schlussbildschirm des Akts (Abschnitt 4). |
 
-Ein unbekannter `type` ist ein Ladefehler. Ebenso: `at` mit einem anderen Wert als `"start"`, `"end"` oder `{ "case": … }`; `at.case` mit einer Akte, die an diesem Tag weder im Stapel steht noch als Folgeakte kommen kann; `at` an `actSummary`; `clipping` ohne `date` oder mit `note` ohne `noteFrom`. Ein Zettel mit `keep: "drawer"` darf nicht vor dem `unlock: drawer` desselben Tages erscheinen, auch nicht über `at`. Jedes Story-Ereignis und jede Frage darf `provisional: true` tragen: Der Text ist eine Arbeitsfassung. Im Spiel hat das keine Wirkung, der Inhaltsbericht (Abschnitt 10) listet sie.
+**Bedingungen (`condition`, ab 0.7.0):** Jedes Story-Ereignis außer `actSummary` und `unlock` darf `condition` tragen. Ist die Bedingung zum Zeitpunkt des Ereignisses nicht erfüllt, erscheint es nicht und gilt als erledigt (es kommt auch später nicht). Formen:
+
+| Form | erfüllt, wenn |
+| --- | --- |
+| `{ "flag": "<Merker>" }` | der Merker gesetzt ist (über `sets` einer Ereigniskarte) |
+| `{ "case": "<Akten-ID>", "stamp": "bescheid" \| "ergaenzung" }` | auf diese Akte dieser Stempel gedrückt wurde. Für eine Folgeakte `"<Akten-ID>/folge"`. |
+| `{ "answered": "<Frage-ID>" }` | die Frage beantwortet ist |
+| `{ "late": <Tag> }` | Daniel an diesem Tag zu spät war |
+| `{ "not": <Bedingung> }`, `{ "all": [ … ] }`, `{ "any": [ … ] }` | Verneinung, alle, mindestens eine |
+
+Der Loader prüft: Jeder Merker in `flag` wird von einer Ereigniskarte an einem früheren oder demselben Tag gesetzt (am selben Tag nur vor dem Ereignis). Die Akte in `case` liegt an einem früheren Tag oder am selben Tag mit `at` nach dieser Akte im Stapel. Die Frage in `answered` steht an einem früheren oder demselben Tag. `late` nennt einen früheren Tag. `all` und `any` sind nicht leer. Eine unbekannte Form ist ein Ladefehler.
+
+Ein unbekannter `type` ist ein Ladefehler. Ebenso: `at` mit einem anderen Wert als `"start"`, `"end"` oder `{ "case": … }`; `at.case` mit einer Akte, die an diesem Tag weder im Stapel steht noch als Folgeakte kommen kann; `at` an `actSummary`; `clipping` ohne `date` oder mit `note` ohne `noteFrom`. Ein Zettel mit `keep: "drawer"` darf nicht vor dem `unlock: drawer` desselben Tages erscheinen, auch nicht über `at`. `keep` gibt es nur an `note`. `effects.time` über 0 ist ein Ladefehler, ebenso eine Ereigniskarte mit weniger als zwei oder mehr als drei Optionen und zwei Ereigniskarten mit derselben `id`. Jedes Story-Ereignis und jede Frage darf `provisional: true` tragen: Der Text ist eine Arbeitsfassung. Im Spiel hat das keine Wirkung, der Inhaltsbericht (Abschnitt 10) listet sie.
 
 ### Fragen (`questions`)
 
@@ -192,7 +234,8 @@ Gemeinsame Felder:
 - optional `representative` mit `name` und `stampVisible`.
 - `documents`: Liste von Papieren (`kind`: `erklaerung` oder `beleg`, `title`, `lines` als Label-Wert-Paare, optional `stamp`). Dokumenttitel sind je Akte eindeutig, Zeilen-Labels je Dokument eindeutig. Widersprüche und Hinweise verweisen über Titel und Label.
 - `correctStamp`: `bescheid` oder `ergaenzung`.
-- optional `followUp`: Unterlagen, die an einem späteren Tag als neue Akte eintreffen, mit eigener Lösung. Bei `werbungskosten` mit `positions`, bei `entscheidungen` mit `decisions`, jeweils mit `documents` und `correctStamp`.
+- optional `followUp`: Unterlagen, die an einem späteren Tag als neue Akte eintreffen, mit eigener Lösung. Bei `werbungskosten` mit `positions`, bei `entscheidungen` mit `decisions`, jeweils mit `documents` und `correctStamp`. Optional `time` (Viertelstunden, ganze Zahl ≥ 1).
+- optional `time`: Viertelstunden, die diese Akte dauert (ganze Zahl ≥ 1), statt `Day.caseTime`.
 
 Typen:
 
@@ -236,7 +279,7 @@ Der Loader prüft wie bisher alle Querverweise und zusätzlich:
 
 1. **Startbildschirm:** Titel, Hinweis auf Fiktion und Vereinfachung, Buttons „Neues Spiel“ und „Fortsetzen“.
 1a. **Vorspann:** Nach „Neues Spiel“ und vor dem ersten Tag eines Akts zeigt das Spiel den `prologue` dieses Akts, ein Bildschirm nach dem anderen (`ui.prologue.next`, am Ende `ui.prologue.start`). `ui.prologue.skip` überspringt den Rest. Gesehen wird im Spielstand vermerkt, danach erscheint er nicht wieder. Ein Akt ohne `prologue` beginnt direkt mit dem Tag.
-2. **Tagesbeginn:** Karte mit „Tag N“ und `intro`-Text. Ein Spieldatum gibt es nicht, der Tag heißt nur „Tag N“. Daten in Belegen und Fristfällen sind Inhalt der Papiere und haben keine Wirkung auf den Ablauf. Danach die Story-Ereignisse des Tages ohne `at` in ihrer Reihenfolge (Abschnitt 3).
+2. **Tagesbeginn:** Karte mit „Tag N“ und `intro`-Text. Ein Spieldatum gibt es nicht, der Tag heißt nur „Tag N“. Daten in Belegen und Fristfällen sind Inhalt der Papiere und haben keine Wirkung auf den Ablauf. Danach, wenn der Vortag zu spät endete, `metagame.home.lateNote`, dann die Story-Ereignisse des Tages ohne `at` in ihrer Reihenfolge (Abschnitt 3), jeweils nur bei erfüllter `condition`.
 3. **Schreibtisch:** Aufbau nach Abschnitt 7.1. Welches Werkzeug ab wann am Tisch ist, regelt Abschnitt 7, „Freischaltung der Werkzeuge“. Links der Eingang mit dem Aktenstapel und Zähler, darunter die Werkzeuge: Kodex (Abschnitt 6), ab `unlock: calendar` der Tischkalender, ab `unlock: calculator` der Tischrechner. In der Mitte die Unterlage, darunter der Griff der Lade. Rechts ab `unlock: pinboard` die Pinnwand, darunter Telefon, Stempelhalter und Ausgangskorb.
 4. **Akte bearbeiten:**
    - Der Spieler zieht die oberste Akte aus dem Eingang auf die Unterlage (oder klickt sie an, oder Enter bei Fokus). Sie schlägt sich auf: innen links der Prüfvermerk, rechts die Unterlagen in der Tasche (Abschnitt 7.2). Es liegt immer nur eine Akte am Tisch.
@@ -248,10 +291,17 @@ Der Loader prüft wie bisher alle Querverweise und zusätzlich:
    - **Ablegen bringt Hinweise:** Liegt eine Akte im Ausgangskorb und gehört eine ihrer Stellen als `auto`-Hinweis zu einer Frage an der Wand, kommt sie in die Hand. `ui.pinboard.newClue` erscheint in der Live-Region.
    - Der Spieler nimmt einen der verfügbaren Stempel aus dem Halter und drückt ihn auf das Stempelfeld des Prüfvermerks (Abschnitt 7.3). Dann schließt er die Akte, die Unterlagen kommen dabei zurück in die Mappe, und zieht sie in den Ausgangskorb. Erst dann lässt sich die nächste Akte aus dem Eingang nehmen. Der Stempel ist endgültig, danach sind Prüfvermerk, Markierungen und Nachfrage gesperrt.
 4a. **Ereignisse im Lauf des Tages:** Ereignisse mit `at: { case }` erscheinen am Tisch, sobald die Akte im Ausgangskorb liegt (Abschnitt 7.8). Solange sie offen sind, lässt sich keine Akte aus dem Eingang nehmen.
-5. **Tagesende:** Wenn der Stapel leer ist, erscheinen zuerst die Ereignisse mit `at: "end"` am Tisch, danach die Auswertung.
+4b. **Uhr (ab 0.7.0):** Jeder Tag beginnt um `clock.start`. Liegt eine Akte im Ausgangskorb, rückt die Uhr um ihre Dauer vor (Abschnitt 3, „Metagame“). Eine Ereigniskarte rückt sie um `effects.time` der gewählten Option vor. Sonst steht die Uhr: Lesen im Kodex, Zoomen, Rechnen, Kalender und Pinnwand kosten in dieser Version keine Zeit, damit Nachschlagen nie bestraft wird. Die Uhrzeit ergibt sich in `core` aus dem Spielstand (reine Funktion).
+4c. **Ereigniskarte:** Eine Karte zum Tagesbeginn erscheint in der Reihenfolge der Story-Ereignisse, eine mit `at` am Tisch. Weiter geht es erst nach einer Wahl. Die Wahl ist endgültig.
+4d. **Dienstschluss:** Liegt eine Akte im Ausgangskorb, ist es danach `clock.leave` oder später und liegen noch Akten im Eingang (Folgeakten und Rückstand mitgezählt), fragt das Spiel einmal am Tag nach den Ereignissen dieses Zeitpunkts (Abschnitt 7.9):
+   - **Bleiben** (`closing.overtime`): Der Tag geht normal weiter. Daniel ist an diesem Tag zu spät.
+   - **Gehen** (`closing.home`): Alle Akten im Eingang werden Rückstand. Danach erscheinen die Ereignisse mit `at: "end"` und die Auswertung. Daniel ist pünktlich.
+   - Wird der Stapel leer und ist es danach später als `clock.leave`, ist Daniel ebenfalls zu spät, ohne Frage.
+4e. **Rückstand:** Akten aus dem Rückstand liegen am nächsten Tag ganz oben im Eingang, vor den Folgeakten, in ihrer bisherigen Reihenfolge. Die Tageskarte zeigt `ui.intro.backlog` beziehungsweise `ui.intro.backlogOne`. Bewertet wird eine Akte an dem Tag, an dem sie abgelegt wird. Ihre Folgeakte kommt am angegebenen Tag, frühestens aber am Tag nach dem Ablegen. Ein Ereignis mit `at: { case }`, dessen Akte in den Rückstand geht, erscheint am Tagesende (wie bisher bei einer Akte, die nicht im Stapel liegt). Der Rückstand hat in dieser Version keine weitere Folge.
+5. **Tagesende:** Wenn der Stapel leer ist (oder nach „Gehen“), erscheinen zuerst die Ereignisse mit `at: "end"` am Tisch, danach die Auswertung. Die Auswertung zeigt `ui.evaluation.leftAt` mit der Uhrzeit.
 6. **Folgeakten:** Eine Akte mit `followUp` kommt am angegebenen Tag zusätzlich in den Stapel, aber nur wenn der Spieler das Ergänzungsersuchen gestempelt hat. Sie kommt immer mit den Unterlagen aus `followUp.documents`, auch wenn die Nachfrage falsch gewählt war (der Fehler ist dann schon gezählt). Hat der Spieler einen Bescheid erlassen, kommt sie nicht. Folgeakten liegen im Stapel vor den Akten des Tages.
 7. **Leere Tage:** Ist der Stapel eines Tages leer, zeigt das Spiel `texts.emptyDay` und geht direkt zur Auswertung.
-8. **Abschluss eines Akts:** Nach der Auswertung eines Tages mit `actSummary` erscheint der Schlussbildschirm `ui.end` („Ende von Akt {act}“) mit der Übersicht Tag und Fehler. Gibt es danach keinen weiteren Tag, bleibt das Spiel dort stehen. Der Schlussbildschirm „Ende des Prototyps“ nach Tag 4 entfällt.
+8. **Abschluss eines Akts:** Nach der Auswertung eines Tages mit `actSummary` erscheint der Schlussbildschirm `ui.end` („Ende von Akt {act}“) mit der Übersicht Tag und Fehler. Gibt es Rückstand, steht darunter `ui.end.backlog` beziehungsweise `ui.end.backlogOne`. Der Rückstand bleibt im Spielstand und kommt am ersten Tag des nächsten Akts. Gibt es danach keinen weiteren Tag, bleibt das Spiel dort stehen. Der Schlussbildschirm „Ende des Prototyps“ nach Tag 4 entfällt.
 9. **Pinnwand:** ab `unlock: pinboard` (Abschnitt 7.6). Sie läuft neben den Akten her und hat keinen Einfluss auf Stapel, Bewertung oder Tagesende. Zum Tagesbeginn erscheint jede neue Frage ohne `after` nach den Story-Ereignissen als Zettel (`ui.pinboard.questionNotice` beziehungsweise `ui.pinboard.questionNoticeOwn`).
 10. **Lade:** ab `unlock: drawer` (Abschnitt 7.7).
 
@@ -368,13 +418,13 @@ Referenz ist der HTML-Prototyp aus der Konzeptphase: Holztisch, grüne Schreibun
 
 ### Freischaltung der Werkzeuge
 
-Höchstens ein neues Werkzeug je Tag. Ein Werkzeug ist am Tisch erst sichtbar, wenn es freigeschaltet ist, vorher hat es keinen Platz und keinen Eintrag im DOM. Ausnahmen sind der Griff der Lade, weil „die Lade klemmt“ ab Tag 1 zur Story gehört (Abschnitt 7.7), und das Telefon, das nur klingelt und nichts bedienen lässt. Bei der Story darf das Spiel an die Hand nehmen, bei den Fällen nie: Werkzeuge dürfen einfacher werden und später kommen, aber nichts am Tisch zeigt an, wo in einer Akte das Problem steckt.
+Höchstens ein neues Werkzeug je Tag. Ein Werkzeug ist am Tisch erst sichtbar, wenn es freigeschaltet ist, vorher hat es keinen Platz und keinen Eintrag im DOM. Ausnahmen sind der Griff der Lade, weil „die Lade klemmt“ ab Tag 1 zur Story gehört (Abschnitt 7.7), und das Telefon, das nur klingelt und nichts bedienen lässt. Ab 0.7.0 zählen auch die Wanduhr (ab Tag 1, Teil des Zimmers) und die Zuhause-Karte (ab dem ersten Zettel mit `keep: "home"`) nicht als Werkzeuge: Man schaut sie an, man arbeitet nicht mit ihnen. Bei der Story darf das Spiel an die Hand nehmen, bei den Fällen nie: Werkzeuge dürfen einfacher werden und später kommen, aber nichts am Tisch zeigt an, wo in einer Akte das Problem steckt.
 
 Verteilung in Akt I (aus den Daten, nicht im Code):
 
 | Tag | Neu |
 | --- | --- |
-| 1 | Mappe, Stempel „Bescheid“, Kodex |
+| 1 | Mappe, Stempel „Bescheid“, Kodex (dazu Wanduhr und Zuhause-Karte, keine Werkzeuge) |
 | 2 | Morgenzeitung |
 | 3 | Stempel „Ergänzungsersuchen“ (`Day.stamps`) |
 | 4 | Tischkalender (`unlock: calendar`) |
@@ -458,6 +508,14 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - **Ereignisse am Tisch:** Zettel, Sprechblase, Anruf und Zeitung sehen aus wie zum Tagesbeginn, erscheinen aber als Overlay über dem Tisch (`aria.deskEvent`, Fokus auf das Ereignis, `ui.intro.continue` schließt es, Escape auch). Ein Anruf klingelt wie zum Tagesbeginn. `unlock` am Tisch zeigt seinen Freischaltungstext und schaltet das Werkzeug ab diesem Moment frei. Der Spieler kann vorher nichts am Tisch anfassen.
 - **Zeitungsausschnitt:** schmaler, schief ausgeschnittener Streifen statt ganzer Seite, Datum über der Schlagzeile, Randnotiz in Bleistift-Handschrift daneben. Doppelklick vergrößert wie bei der Zeitung.
 
+### 7.9 Uhr, Zuhause-Karte, Ereigniskarte und Dienstschluss (ab 0.7.0)
+
+- **Wanduhr:** eine runde Amtsuhr (weißes Zifferblatt, schwarze Zeiger, dünner Metallrand) an der Wand über dem Tisch, von Tag 1 an. Vorschlag: oben über der Unterlage, links von der Pinnwand, etwa 80 px Durchmesser. Sie verdeckt keine Ablagefläche und nimmt nichts an. Sie zeigt die Zeit aus `core` mit Stunden- und Minutenzeiger. Zugänglich als Bild mit `aria.clock` (Uhrzeit als `H:MM`), nicht fokussierbar. Rückt sie vor, drehen sich die Zeiger bei „voll“ in etwa 600 ms, bei „reduziert“ springen sie mit kurzer Überblendung, bei „aus“ sofort. Ab `clock.leave` ist der Rand dezent rot (nur Farbe des Rands, kein Blinken). Uhrzeiten werden im Code als `H:MM` formatiert, das ist kein Text.
+- **Zuhause-Karte:** Der jüngste Zettel mit `keep: "home"` steckt als kleines, schief eingeklemmtes Blatt am Rand der Unterlage (Vorschlag: linke untere Ecke, etwa 90 × 64 px, ragt nicht über die Unterlage hinaus und überdeckt keine Ablagefläche). Er zeigt den `title` und den Anfang des Textes in einer Kinderschrift-Anmutung (Schriftfolge wie die Randnotiz, keine neue Datei nötig). Klick, Enter oder Doppelklick zoomen ihn wie ein Papier, Escape legt ihn zurück. Er lässt sich nicht ziehen und nicht anheften. Zugänglich mit `aria.homeCard`. Nach dem Anzeigen eines neuen Zettels mit `keep: "home"` steht `ui.desk.homeStored` in der Live-Region. Vor dem ersten solchen Zettel hat die Karte keinen Platz und keinen Eintrag im DOM. Bilder (Mias Zeichnungen) kommen später mit Claude Design.
+- **Ereigniskarte:** sieht aus wie eine Karteikarte (liniert, oben der `text`), darunter die Optionen als Schaltflächen mit Bleistift-Kringel beim Wählen (wie im Prüfvermerk, Abschnitt 7). Dialog mit `aria.eventCard`, Fokus auf der ersten Option, Escape schließt nicht. Nach der Wahl bleibt die Karte kurz mit Kringel stehen (bei „voll“ etwa 400 ms), dann geht es mit `ui.intro.continue` weiter. Kostet die Option Zeit, rückt danach die Uhr vor.
+- **Dienstschluss:** Dialog über dem abgedunkelten Tisch mit `aria.closing`, Überschrift `ui.desk.closingHeading`, darunter `closing.text` (oder `textOne`) mit Uhrzeit und Zahl der Akten, darunter zwei Schaltflächen mit `closing.overtime` und `closing.home`. Fokus auf der ersten, Escape schließt nicht. Der Tisch dahinter ist inert.
+- **Keine Bewertung:** Uhr, Zuhause-Karte, Ereigniskarte und Dienstschluss erzeugen keine Fehler und ändern keine Lösung.
+
 ## 8. Atmosphäre (vorbereitet)
 
 `src/ui/atmosphere` exportiert `mount(container)` und `setQuality(level)`. Das ist weiterhin ein Stub. Später kommt hier eine Ebene über dem Tisch mit `pointer-events: none` dazu, zuerst in leichter Form (CSS-Lichtkegel, 2D-Staub), danach optional Three.js. Das Spiel muss ohne diese Ebene vollständig funktionieren.
@@ -472,6 +530,7 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - **Pinnwand (ab 0.5.0):** `board` mit `placed` (je Frage-ID die Schlüssel der zugeordneten Hinweise), `pinned` (selbst angeheftete Stellen, die noch in der Hand liegen, je `{ case, document, line }` oder `{ case, field }`, bei Folgeakten zusätzlich `followUp: true`), `seenClues` und `seenAnswers` (für die Marke „neu“) und `misses`. Hand, sichtbare und beantwortete Fragen werden aus Inhalt und Spielstand berechnet, nicht gespeichert. Ein Spielstand ohne `board` bekommt eine leere Pinnwand. Einträge, deren Frage oder Fundstelle es im Inhalt nicht mehr gibt, fallen beim Laden still weg.
 - Nicht gespeichert werden die Lage von Papieren und Werkzeugen und eine offene, noch nicht gestempelte Akte. Nach dem Neuladen liegt diese Akte wieder zugeklappt oben im Eingang, ihre Entscheidungen sind leer.
 - **Vorspann und Ereignisse (ab 0.6.0):** `prologueSeen` (Liste der Akte, deren Vorspann gesehen ist) und `eventsShown` (je Tag die Positionen der schon gezeigten Ereignisse mit `at`). Nach dem Neuladen erscheint kein Ereignis doppelt und keines geht verloren: Ein Ereignis mit `at: { case }`, dessen Akte schon abgelegt war, aber das noch nicht gezeigt wurde, erscheint gleich beim Betreten des Tisches. Ein älterer Spielstand bekommt leere Listen, ein Spielstand nach Tag 1 gilt als „Vorspann von Akt 1 gesehen“.
+- **Metagame (ab 0.7.0):** `flags` (Liste gesetzter Merker), `meters` (`rating`, `gerri`, `home`, Summen der Effekte), `eventChoices` (je Ereignis-`id` der Index der gewählten Option), `late` (Liste der Tage, an denen Daniel zu spät war), `backlog` (Akten-IDs im Rückstand, Folgeakten als `<id>/folge`, in Reihenfolge, mit dem Tag, an dem sie ursprünglich kamen) und `closingAsked` (Tag, an dem die Frage zum Dienstschluss schon beantwortet ist, mit der Antwort). Die Uhrzeit wird nicht gespeichert, sondern aus Ergebnissen des Tages und `eventChoices` berechnet. Ereignisse mit nicht erfüllter `condition` zählen in `eventsShown` als erledigt. Neuladen mitten in einer offenen Ereigniskarte oder Frage zum Dienstschluss zeigt sie wieder. Ein älterer Spielstand bekommt leere Listen und `meters` mit 0. Hat er an Tag 9 schon die Tageskarte hinter sich, gilt die Ereigniskarte als übersprungen (keine Wahl, keine Merker), damit niemand mitten im Tag zurückgeworfen wird.
 - „Neues Spiel“ fragt vor dem Überschreiben nach.
 
 ## 10. Arbeitsweise für Claude Code
@@ -480,7 +539,7 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 2. Dann die Oberfläche für die neuen Teile ohne Animationen, danach Optik nach Abschnitt 7.
 3. Nach jedem Oberflächen-Schritt Screenshots mit Playwright erstellen (Startbildschirm, Schreibtisch mit offener Akte vom Typ `entscheidungen` mit Betragsfeld, Gegenüberstellung mit einem Paar, Nachfrage-Auswahl, Morgenzeitung, Rechner, Kodex offen mit Hinweisregel, Tagesauswertung mit Betrag und Widerspruch, dazu für den Arbeitstisch: leerer Tisch an Tag 1, offene Mappe mit Unterlagen in der Tasche, offene Mappe mit drei herausgezogenen Papieren und Kodex am Tisch, aufgenommener Stempel über dem Stempelfeld, zugeklappte gestempelte Akte, Tisch an Tag 8 mit Kalender und Rechner aufgeschlagen, Kalender April 2026 mit Auswahl, Schlussbildschirm Akt I, dazu die Kodex-Ansichten aus Abschnitt 6: zugeklappt an Tag 1 und an Tag 10, aufgeschlagen mit Inhaltsverzeichnis, aufgeschlagen mit Hinweisregel, aufgeschlagen mit Suchtreffern und markiertem Wort, gesperrte Seite, schmale Ansicht mit Einzelseite) und selbst prüfen: Ist der Text lesbar, überlappt nichts, sind alle Bedienelemente sichtbar?
 4. Inhalte nie im Code ändern. Fällt ein Fehler im JSON auf, im Bericht melden statt stillschweigend anzupassen. Fehlt ein Spieltext im JSON, ebenfalls melden und nicht im Code erfinden. Für fehlende Oberflächentexte gilt die Regel des jeweiligen Auftrags.
-5. **Inhaltsbericht:** `npm run content:report` gibt für alle Inhaltsdateien eine Liste aus: Tage mit Akten, Regeln und Fragen, dazu alle Texte mit `provisional: true` mit Tag und Fundort. Er dient dem Chat beim Überarbeiten der Story und läuft ohne Browser.
+5. **Inhaltsbericht:** `npm run content:report` gibt für alle Inhaltsdateien eine Liste aus: Tage mit Akten, Regeln und Fragen, dazu alle Texte mit `provisional: true` mit Tag und Fundort. Er dient dem Chat beim Überarbeiten der Story und läuft ohne Browser. Ab 0.7.0 zeigt er je Tag zusätzlich, wann der Tag bei richtiger Lösung aller Akten endet (Folgeakten nach richtigem Ergänzungsersuchen mitgerechnet, kein Rückstand), bei Ereigniskarten je Option, und markiert Tage, die dabei nach `clock.leave` enden. Ereignisse mit `condition` werden mit ihrer Bedingung aufgelistet.
 6. Änderungen an `src/core`, die ein Auftrag nicht vorsieht, nur machen, wenn sie zwingend sind, und im Bericht begründen.
 
 ## 11. Abnahmekriterien
@@ -558,6 +617,20 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - [ ] Ein Unit-Test zeigt, dass der Code keine Figur kennt: Eine Test-Inhaltsdatei mit anderem Vorspann und anderen Ereignissen mit `at` läuft ohne Codeänderung.
 - [ ] Vorspann und Ereignisse am Tisch gehen nur mit der Tastatur, bei „Effekte aus“ ohne Animation, und sind bei 1280 × 720, 1920 × 1080 und 1024 × 768 vollständig sichtbar.
 
+### Uhr, Zuhause und Dienstschluss (ab 0.7.0)
+
+- [ ] Wer Akt I richtig spielt und an Tag 9 die erste Option der Ereigniskarte wählt, ist an keinem Tag zu spät und bekommt nie die Frage zum Dienstschluss. Die Tagesenden stimmen mit dem Inhaltsbericht überein (Unit-Test über alle zehn Tage).
+- [ ] Mit der zweiten Option an Tag 9 kommt nach dem Ablegen von 9-5 die Frage zum Dienstschluss (Uhr 16:15, eine Akte im Eingang). „Bleiben“: 9-6 ist zu erledigen, Tag 9 gilt als zu spät, an Tag 10 kommt zuerst `lateNote`, die Zuhause-Karte zeigt die neue Zeichnung. „Gehen“: 9-6 liegt an Tag 10 ganz oben (vor der Folgeakte 9-2) mit `ui.intro.backlogOne`, Tag 9 ist pünktlich, kein `lateNote`, und 9-6 wird in der Auswertung von Tag 10 bewertet. Je ein kurzer e2e-Test mit vorbereitetem Spielstand.
+- [ ] Gerris Satz mit `condition: { flag: "gerriHilfe" }` erscheint an Tag 10 nur nach der ersten Option an Tag 9.
+- [ ] Ein Ergänzungsersuchen kostet `ergaenzungTime` zusätzlich, auch ein unnötiges. Kodex, Zoom, Rechner, Kalender und Pinnwand bewegen die Uhr nicht (Unit-Test über die reine Funktion).
+- [ ] Unit-Tests für jede Form von `condition`, für `late` und Rückstand über zwei Tage (Rückstand vor Folgeakten, Folgeakte einer Rückstand-Akte frühestens am Tag nach dem Ablegen, `at: { case }` einer Rückstand-Akte am Tagesende).
+- [ ] Rückstand am letzten Tag eines Akts: „Gehen“ an Tag 10 zeigt danach Abend-Ereignisse, Auswertung und „Ende von Akt I“ mit `ui.end.backlog`.
+- [ ] Loader-Tests mit je einem kaputten Beispiel: `leave` vor `start`; Uhrzeit nicht auf einer Viertelstunde; `caseTime` 0; `effects.time` über 0; Ereigniskarte mit einer Option; doppelte Ereignis-`id`; unbekannter Platzhalter in `closing.text`; `lateNote` ohne `keep: "home"`; `keep: "home"` an einem `dialog`; `flag` ohne setzende Karte davor; `case` in `condition` an einem späteren Tag; `late` mit demselben oder späteren Tag; leeres `all`; unbekannte Form; `condition` an `unlock`.
+- [ ] Ein Unit-Test zeigt, dass der Code keine Figur und keine Uhrzeit kennt: Eine Test-Inhaltsdatei mit anderem Dienstbeginn, anderer Zeit zum Gehen, anderen Texten und einer anderen `lateNote` läuft ohne Codeänderung.
+- [ ] Spielstände von vor 0.7.0 laden (Tag 3, Tag 9 vor und nach der Tageskarte, Tag 10). Neuladen bei offener Ereigniskarte und bei offener Frage zum Dienstschluss zeigt sie wieder, nach der Wahl nicht mehr.
+- [ ] Uhr, Zuhause-Karte, Ereigniskarte und Dienstschluss gehen mit Tastatur, haben zugängliche Beschriftungen, sind bei „Effekte aus“ ohne Animation und bei 1280 × 720, 1920 × 1080 und 1024 × 768 vollständig sichtbar, ohne eine Ablagefläche zu überdecken.
+- [ ] Der e2e-Test zu den sichtbaren Werkzeugen je Tag (Feinschliff) bleibt grün, die Uhr ist an allen Tagen da.
+
 ## 12. Nicht Teil dieser Version
 
-Weiterspielen am Schlussbildschirm (kommt mit Akt II), Kartei mit Suche über alle Akten (Prototyp vorhanden, kommt, wenn Fragen mit `source: "pin"` häufiger werden), freie Fäden zwischen Karten, Personenkarten nach dem Profiling in Alan Wake 2, eigener Aktenvermerk des Spielers an der Pinnwand, Wirkung von `board.misses` (kommt mit dem Metagame), Metagame (Tagesbudget, Beurteilung, Vertrauen, Zuhause, Ereigniskarten), Begründung beim Stempel (Auswahl der Regel-ID), Bedingungen auf Merker oder frühere Entscheidungen, Fristen im Spielablauf (der Tischkalender ist nur ein Werkzeug), Three.js-Atmosphäre, Akte ab Akt II, weitere Musikstücke.
+Weiterspielen am Schlussbildschirm (kommt mit Akt II), Sedlaks Karteikasten mit Personenkarten und Suche (kommt mit Akt II, zusammen mit der ersten Frage mit `source: "pin"`), Anzeigen für Beurteilung (Wallner) und Vertrauen (Gerri), Folgen von Rückstand und Verspätung über `lateNote` und Bedingungen hinaus, Schwierigkeitsgrade (locker, normal, streng), Zeitkosten für Pinnwand oder Kodex, freie Fäden zwischen Karten, Personenkarten nach dem Profiling in Alan Wake 2, eigener Aktenvermerk des Spielers an der Pinnwand, Wirkung von `board.misses` (kommt mit dem Metagame), Begründung beim Stempel (Auswahl der Regel-ID), Fristen im Spielablauf (der Tischkalender ist nur ein Werkzeug), Three.js-Atmosphäre, Akte ab Akt II, weitere Musikstücke.
