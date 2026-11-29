@@ -479,9 +479,10 @@ describe('loadContentFiles: Zusammenführen', () => {
   function split() {
     const c = raw();
     const early = new Set(c.days.filter((d: any) => d.day <= 3).flatMap((d: any) => d.cases));
-    const a = { meta: c.meta, texts: c.texts, rules: c.rules.filter((r: any) => r.day <= 3), days: c.days.filter((d: any) => d.day <= 3), cases: c.cases.filter((k: any) => early.has(k.id)) };
+    const a = { meta: c.meta, metagame: c.metagame, texts: c.texts, rules: c.rules.filter((r: any) => r.day <= 3), days: c.days.filter((d: any) => d.day <= 3), cases: c.cases.filter((k: any) => early.has(k.id)) };
     const b = {
       meta: { version: '9.9.9' },
+      metagame: c.metagame,
       texts: { optionLabels: {} as Record<string, string> },
       rules: c.rules.filter((r: any) => r.day > 3),
       days: c.days.filter((d: any) => d.day > 3),

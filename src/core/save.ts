@@ -1,6 +1,7 @@
 import { boardFromSave } from './board';
 import { codexProgress } from './codex';
-import { STATE_VERSION, startDay, toolsUntil, type GameState } from './game';
+import { EMPTY_META, STATE_VERSION, dayInfo, settleDesk, startDay, toolsUntil, type GameState } from './game';
+import { atStart } from './timeline';
 import type { Content } from './types';
 
 export const SAVE_KEY = 'taxes-please/save/v1';
@@ -33,7 +34,9 @@ export function saveGame(store: KeyValueStore | null, state: GameState): boolean
 }
 
 /** Shape shared by both save versions. */
-interface StoredState extends Omit<GameState, 'version' | 'phase' | 'tools' | 'codex' | 'board' | 'prologueSeen' | 'eventsShown'> {
+type MetaKeys = 'flags' | 'meters' | 'eventChoices' | 'late' | 'backlog' | 'closingAsked';
+
+interface StoredState extends Omit<GameState, 'version' | 'phase' | 'tools' | 'codex' | 'board' | 'prologueSeen' | 'eventsShown' | MetaKeys> {
   version: 1 | typeof STATE_VERSION;
   phase: string;
   tools?: GameState['tools'];
@@ -44,6 +47,51 @@ interface StoredState extends Omit<GameState, 'version' | 'phase' | 'tools' | 'c
   /** Missing in saves before SPEC 0.6.0. */
   prologueSeen?: unknown;
   eventsShown?: unknown;
+  /** Missing in saves before SPEC 0.7.0. */
+  flags?: unknown;
+  meters?: unknown;
+  eventChoices?: unknown;
+  late?: unknown;
+  backlog?: unknown;
+  closingAsked?: unknown;
+}
+
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Metagame of a save (SPEC 9). A save from before 0.7.0 gets empty lists and
+ * meters at 0. If it is already past the day card, the event cards of the
+ * morning of that day count as skipped (no choice, no flags), so nobody is
+ * thrown back into the middle of the day.
+ */
+export function metaFromSave(content: Content, saved: Pick<StoredState, 'day' | 'phase' | MetaKeys>): Pick<GameState, MetaKeys> {
+  if (saved.eventChoices === undefined) {
+    const eventChoices: Record<string, null> = {};
+    const pastCard = saved.phase !== 'intro' && saved.phase !== 'prologue';
+    if (pastCard && content.days.some((d) => d.day === saved.day)) {
+      for (const e of dayInfo(content, saved.day).storyEvents) if (e.type === 'event' && atStart(e)) eventChoices[e.id] = null;
+    }
+    return { ...EMPTY_META, meters: { ...EMPTY_META.meters }, eventChoices };
+  }
+  const eventChoices: Record<string, number | null> = {};
+  if (typeof saved.eventChoices === 'object' && saved.eventChoices !== null) {
+    for (const [id, v] of Object.entries(saved.eventChoices)) if (v === null || isNum(v)) eventChoices[id] = v;
+  }
+  const m = (typeof saved.meters === 'object' && saved.meters !== null ? saved.meters : {}) as Record<string, unknown>;
+  const c = saved.closingAsked as { day?: unknown; answer?: unknown } | null | undefined;
+  return {
+    flags: Array.isArray(saved.flags) ? saved.flags.filter((f): f is string => typeof f === 'string') : [],
+    meters: { rating: isNum(m.rating) ? m.rating : 0, gerri: isNum(m.gerri) ? m.gerri : 0, home: isNum(m.home) ? m.home : 0 },
+    eventChoices,
+    late: Array.isArray(saved.late) ? saved.late.filter(isNum) : [],
+    backlog: Array.isArray(saved.backlog)
+      ? saved.backlog.flatMap((b: unknown) => {
+          const x = b as { akteId?: unknown; day?: unknown } | null;
+          return x && typeof x.akteId === 'string' && isNum(x.day) ? [{ akteId: x.akteId, day: x.day }] : [];
+        })
+      : [],
+    closingAsked: c && isNum(c.day) && (c.answer === 'overtime' || c.answer === 'home') ? { day: c.day, answer: c.answer } : null,
+  };
 }
 
 /**
@@ -98,6 +146,7 @@ export function migrateV1(content: Content, old: StoredState): GameState {
     codex: codexProgress(old.codex),
     board: boardFromSave(content, old.board),
     ...timelineFromSave(content, old),
+    ...metaFromSave(content, old),
   };
   if (old.day < PROTOTYPE_LAST_DAY && old.phase !== 'finished') return base;
 
@@ -151,8 +200,14 @@ export function loadGame(store: KeyValueStore | null, content: Content): GameSta
   try {
     if (saved.version === 1) return shelveUnstamped(migrateV1(content, saved));
     // A save without `codex` (before SPEC 0.3.2) or `board` (before 0.5.0) keeps everything else (SPEC 9).
-    const loaded = { ...(saved as Omit<GameState, 'codex' | 'board'>), codex: codexProgress(saved.codex), board: boardFromSave(content, saved.board), ...timelineFromSave(content, saved) } as GameState;
-    return shelveUnstamped({ ...loaded, tools: withEarlierUnlocks(content, loaded) });
+    const loaded = {
+      ...(saved as Omit<GameState, 'codex' | 'board'>),
+      codex: codexProgress(saved.codex),
+      board: boardFromSave(content, saved.board),
+      ...timelineFromSave(content, saved),
+      ...metaFromSave(content, saved),
+    } as GameState;
+    return settleDesk(content, shelveUnstamped({ ...loaded, tools: withEarlierUnlocks(content, loaded) }));
   } catch {
     return null;
   }

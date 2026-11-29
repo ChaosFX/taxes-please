@@ -1,8 +1,8 @@
 import { fromCents } from '../core/amount';
 import { correctAnswer } from '../core/evaluate';
 import { formatEuro, romanNumeral } from '../core/format';
-import { atStart } from '../core/timeline';
-import { dayInfo, errorsOfDay, prologueBefore, errorsPerDay, needsReprimand, resultsOfDay, type GameState } from '../core/game';
+import { dayInfo, errorsOfDay, introItems, pendingEventCard, prologueBefore, errorsPerDay, needsReprimand, resultsOfDay, type GameState } from '../core/game';
+import { clockOf, formatClock } from '../core/metagame';
 import { getAkte } from '../core/loader';
 import { OFFEN } from '../core/schema';
 import { isAmountDecision, type Akte, type Answer, type CaseError, type Content, type EDecision, type PositionVerdict, type Rule, type Stamp } from '../core/types';
@@ -124,8 +124,15 @@ export function prologueView(content: Content, state: GameState, step: number, a
 
 // ---------- Day intro ----------
 
+/**
+ * The day card (SPEC 4.2): `intro`, the backlog on top, `lateNote` after a late
+ * day, then the events of the morning whose condition holds. An event card not
+ * chosen yet stops the card there; it is open as a dialog above it (SPEC 4c).
+ */
 export function introView(content: Content, state: GameState, a: ScreenActions): HTMLElement {
   const d = dayInfo(content, state.day);
+  const waiting = pendingEventCard(content, state) !== null;
+  const backlog = state.backlog.length;
   return h(
     'main',
     { class: 'screen intro' },
@@ -134,11 +141,12 @@ export function introView(content: Content, state: GameState, a: ScreenActions):
       { class: 'day-card sheet' },
       h('h1', {}, t('intro.day', { day: d.day })),
       h('p', {}, d.intro),
-      // Events later in the day appear at the desk (SPEC 4.4a, 4.5).
-      d.storyEvents.filter(atStart).map(storyEvent),
+      backlog ? h('p', { class: 'backlog-note', 'data-testid': 'backlog-note' }, backlog === 1 ? t('intro.backlogOne') : t('intro.backlog', { count: backlog })) : null,
+      // Events later in the day appear at the desk (SPEC 4.4a, 4.5); event cards as a dialog of their own.
+      introItems(content, state).map((it) => (it.event.type === 'event' ? null : storyEvent(it.event))),
       // New questions on the pinboard come after the story events (SPEC 4.9).
-      state.tools.includes('pinboard') ? newQuestionsOfDay(content, d.day).map(questionNotice) : null,
-      h('button', { class: 'primary', 'data-key': 'begin', onclick: a.beginWork }, t('intro.begin')),
+      !waiting && state.tools.includes('pinboard') ? newQuestionsOfDay(content, d.day).map(questionNotice) : null,
+      waiting ? null : h('button', { class: 'primary', 'data-key': 'begin', onclick: a.beginWork }, t('intro.begin')),
     ),
   );
 }
@@ -221,6 +229,7 @@ export function summaryView(content: Content, state: GameState, a: ScreenActions
     { class: 'screen summary sheet' },
     h('h1', {}, t('evaluation.heading', { day: state.day })),
     h('p', { class: 'total', 'data-testid': 'errors-total' }, total === 0 ? t('evaluation.noErrors') : t('evaluation.errorsToday', { count: total })),
+    h('p', { class: 'left-at', 'data-testid': 'left-at' }, t('evaluation.leftAt', { time: formatClock(clockOf(content, state)) })),
     needsReprimand(content, state, state.day)
       ? h(
           'figure',
@@ -272,6 +281,9 @@ export function actEndView(content: Content, state: GameState, a: ScreenActions)
         Object.entries(perDay).map(([d, n]) => h('tr', {}, h('td', {}, d), h('td', {}, n))),
       ),
     ),
+    state.backlog.length
+      ? h('p', { class: 'backlog-note', 'data-testid': 'end-backlog' }, state.backlog.length === 1 ? t('end.backlogOne') : t('end.backlog', { count: state.backlog.length }))
+      : null,
     h('button', { class: 'primary', 'data-key': 'to-start', onclick: a.toStart }, t('end.toStart')),
   );
 }

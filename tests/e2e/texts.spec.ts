@@ -51,6 +51,8 @@ const AMOUNT = /^−?\d{1,3}(\.\d{3})*,\d{2} €$/;
 const NUMBER = /^\d+$/;
 /** Calculator display: Austrian number format, possibly unfinished (`4.236,`). */
 const CALC_NUMBER = /^−?\d{1,3}(\.\d{3})*(,\d*)?$/;
+/** Clock times `H:MM` are formatting, not text (SPEC 7.9). */
+const CLOCK = /^\d{1,2}:[0-5]\d$/;
 /** Act numbers on the end screen. */
 const ROMAN = /^[IVXLCDM]+$/;
 /** Names of months and weekdays come from Intl.DateTimeFormat with de-AT (SPEC 3), as do whole dates in the calendar. */
@@ -65,7 +67,7 @@ const LONG_DATE = (s: string) => {
 /** True if `s` is an allowed atom or a ui.json pattern whose holes are allowed again. */
 function allowed(s: string, depth = 3): boolean {
   s = s.trim();
-  if (s === '' || atoms.has(s) || AMOUNT.test(s) || NUMBER.test(s) || CALC_NUMBER.test(s) || ROMAN.test(s) || LONG_DATE(s)) return true;
+  if (s === '' || atoms.has(s) || AMOUNT.test(s) || NUMBER.test(s) || CALC_NUMBER.test(s) || CLOCK.test(s) || ROMAN.test(s) || LONG_DATE(s)) return true;
   if (depth === 0) return false;
   for (const p of patterns) {
     for (const re of [p.re, new RegExp(p.re.source.replaceAll('(.+?)', '(.+)'))]) {

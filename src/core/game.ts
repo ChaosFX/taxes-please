@@ -3,8 +3,19 @@ import { EMPTY_BOARD, type BoardState, type ClueRef } from './board';
 import { DEFAULT_CODEX, type CodexProgress } from './codex';
 import { samePair, evaluate } from './evaluate';
 import { getAkte } from './loader';
+import {
+  EMPTY_METERS,
+  clockOf,
+  eventMet,
+  lateNoteFor,
+  leaveOf,
+  pastLeave,
+  type BacklogEntry,
+  type ClosingAnswer,
+  type Meters,
+} from './metagame';
 import { answersCase, atStart, isDeskEvent, momentOf } from './timeline';
-import type { Answer, CaseResult, Content, Day, Mark, PlayerVerdict, Settings, Stamp, Tool } from './types';
+import type { Answer, CaseResult, Content, Day, Mark, PlayerVerdict, Settings, Stamp, StoryEvent, Tool } from './types';
 
 /** `prologue`: the screens before the first day of an act (SPEC 4.1a). `actEnd`: the end screen of an act („Ende von Akt {act}“, SPEC 4.8). */
 export type Phase = 'prologue' | 'intro' | 'desk' | 'summary' | 'actEnd';
@@ -40,9 +51,31 @@ export interface GameState {
   prologueSeen: number[];
   /** Per day the positions (in `storyEvents`) of the events with `at` already shown (SPEC 9). */
   eventsShown: Record<number, number[]>;
+  /** Flags set by event cards (SPEC 9, Metagame). */
+  flags: string[];
+  /** Sums of the effects of event cards; not shown in this version. */
+  meters: Meters;
+  /** Per event card id the index of the option chosen; `null`: skipped (an old save past the day card). */
+  eventChoices: Record<string, number | null>;
+  /** Days on which Daniel was late. */
+  late: number[];
+  /** Akten left in the inbox at „Gehen“, in order, with the day they first came (SPEC 4e). */
+  backlog: BacklogEntry[];
+  /** The day whose question at closing time is answered, with the answer. */
+  closingAsked: { day: number; answer: ClosingAnswer } | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = { effects: 'voll', volume: 0.7, music: 0.5 };
+
+/** Metagame part of a new game (and of an old save, SPEC 9). */
+export const EMPTY_META: Pick<GameState, 'flags' | 'meters' | 'eventChoices' | 'late' | 'backlog' | 'closingAsked'> = {
+  flags: [],
+  meters: { ...EMPTY_METERS },
+  eventChoices: {},
+  late: [],
+  backlog: [],
+  closingAsked: null,
+};
 
 /** The day as defined in the content. Every playable day is in the content. */
 export function dayInfo(content: Content, day: number): Day {
@@ -51,10 +84,12 @@ export function dayInfo(content: Content, day: number): Day {
   return defined;
 }
 
-/** Stack of a day: follow-ups first, then the day's Akten in content order (SPEC 4.6). */
-export function planDay(content: Content, day: number, pending: PendingFollowUp[]): string[] {
+/** Stack of a day: the backlog on top, then follow-ups, then the day's Akten in content order (SPEC 4.6, 4e). */
+export function planDay(content: Content, day: number, pending: PendingFollowUp[], backlog: readonly BacklogEntry[] = []): string[] {
   const regular = content.days.find((d) => d.day === day)?.cases ?? [];
-  return [...pending.filter((p) => p.day === day).map((p) => p.akteId), ...regular];
+  const out: string[] = [];
+  for (const id of [...backlog.map((b) => b.akteId), ...pending.filter((p) => p.day === day).map((p) => p.akteId), ...regular]) if (!out.includes(id)) out.push(id);
+  return out;
 }
 
 /** Next day in the content after `after`, or null at the end. Days with an empty stack are still played. */
@@ -87,7 +122,7 @@ export function startDay(content: Content, state: GameState, day: number): GameS
     ...rest,
     day,
     phase: prologue && !state.prologueSeen.includes(prologue.act) ? 'prologue' : 'intro',
-    queue: planDay(content, day, state.pendingFollowUps),
+    queue: planDay(content, day, state.pendingFollowUps, state.backlog),
     current: null,
     pendingFollowUps: state.pendingFollowUps.filter((p) => p.day !== day),
     tools,
@@ -110,6 +145,7 @@ export function newGame(content: Content, settings: Settings = DEFAULT_SETTINGS)
     board: EMPTY_BOARD,
     prologueSeen: [],
     eventsShown: {},
+    ...EMPTY_META,
   };
   return startDay(content, empty, first);
 }
@@ -121,24 +157,35 @@ export function finishPrologue(content: Content, state: GameState): GameState {
   return { ...state, phase: 'intro', prologueSeen: act === undefined || state.prologueSeen.includes(act) ? state.prologueSeen : [...state.prologueSeen, act] };
 }
 
-/** The desk with its stack done: the events at the end come first, then the summary (SPEC 4.5). */
-const afterStack = (content: Content, state: GameState): GameState['phase'] =>
-  state.queue.length === 0 && !state.current && dueDeskEvents(content, { ...state, phase: 'desk' }).length === 0 ? 'summary' : 'desk';
-
-/** Leaves the day intro and goes to the desk. */
-export function beginWork(state: GameState, content?: Content): GameState {
-  if (state.phase !== 'intro') return state;
-  if (state.queue.length > 0 || state.current) return { ...state, phase: 'desk' };
-  return { ...state, phase: content ? afterStack(content, state) : 'summary' };
+/**
+ * After every step at the desk (SPEC 4.4a, 4.5, 4d): events that are due but
+ * whose condition does not hold count as done; with the stack done and nothing
+ * due the summary follows, and a day that ends after `clock.leave` without
+ * „Gehen“ is a late day.
+ */
+export function settleDesk(content: Content, state: GameState): GameState {
+  if (state.phase !== 'desk') return state;
+  const unmet = dueAtDesk(content, state).filter((i) => !eventMet(content, state, dayInfo(content, state.day).storyEvents[i]!));
+  let next = unmet.length ? { ...state, eventsShown: { ...state.eventsShown, [state.day]: [...(state.eventsShown[state.day] ?? []), ...unmet] } } : state;
+  const done = next.queue.length === 0 && !next.current && dueDeskEvents(content, next).length === 0;
+  if (!done) return next;
+  next = { ...next, phase: 'summary' };
+  const leftOnTime = next.closingAsked?.day === next.day && next.closingAsked.answer === 'home';
+  if (!leftOnTime && clockOf(content, next) > leaveOf(content, next.day) && !next.late.includes(next.day)) next = { ...next, late: [...next.late, next.day] };
+  return next;
 }
 
-/**
- * Events of today that are due at the desk now and not yet shown, by position in
- * `storyEvents`, in JSON order (SPEC 4.4a, 4.5): one with `at: { case }` once
- * that Akte (or its follow-up) of today lies in the outbox; when the stack is
- * done, those with `at: "end"` and those whose Akte did not come today.
- */
-export function dueDeskEvents(content: Content, state: GameState): number[] {
+/** Leaves the day intro and goes to the desk. An event card of the morning must be chosen first (SPEC 4c). */
+export function beginWork(state: GameState, content?: Content): GameState {
+  if (state.phase !== 'intro') return state;
+  if (content && pendingEventCard(content, state) !== null) return state;
+  const desk: GameState = { ...state, phase: 'desk' };
+  if (!content) return state.queue.length > 0 || state.current ? desk : { ...state, phase: 'summary' };
+  return settleDesk(content, desk);
+}
+
+/** Due at the desk by moment alone, before looking at conditions. */
+function dueAtDesk(content: Content, state: GameState): number[] {
   if (state.phase !== 'desk') return [];
   const shown = state.eventsShown[state.day] ?? [];
   const filed = resultsOfDay(state, state.day).map((r) => r.akteId);
@@ -146,6 +193,7 @@ export function dueDeskEvents(content: Content, state: GameState): number[] {
   const out: number[] = [];
   dayInfo(content, state.day).storyEvents.forEach((e, i) => {
     if (!isDeskEvent(e) || shown.includes(i)) return;
+    if (e.type === 'event' && e.id in state.eventChoices) return;
     const m = momentOf(e);
     if (done || (typeof m === 'object' && filed.some((id) => answersCase(id, m.case)))) out.push(i);
   });
@@ -153,20 +201,140 @@ export function dueDeskEvents(content: Content, state: GameState): number[] {
 }
 
 /**
+ * Events of today that are due at the desk now and not yet shown, by position in
+ * `storyEvents`, in JSON order (SPEC 4.4a, 4.5): one with `at: { case }` once
+ * that Akte (or its follow-up) of today lies in the outbox; when the stack is
+ * done (or after „Gehen“), those with `at: "end"` and those whose Akte did not
+ * come today. Only events whose condition holds (SPEC 3, Bedingungen).
+ */
+export function dueDeskEvents(content: Content, state: GameState): number[] {
+  const events = state.phase === 'desk' ? dayInfo(content, state.day).storyEvents : [];
+  return dueAtDesk(content, state).filter((i) => eventMet(content, state, events[i]!));
+}
+
+/**
  * An event at the desk has been shown (closed by the player). An unlock takes
  * effect only now. Once nothing is due and the stack is done, the summary follows.
+ * An event card is closed by `chooseEvent`.
  */
 export function showDeskEvent(content: Content, state: GameState, index: number): GameState {
   if (!dueDeskEvents(content, state).includes(index)) return state;
   const e = dayInfo(content, state.day).storyEvents[index]!;
+  if (e.type === 'event') return state;
   const tools = e.type === 'unlock' && !state.tools.includes(e.feature) ? [...state.tools, e.feature] : state.tools;
   const next: GameState = { ...state, tools, eventsShown: { ...state.eventsShown, [state.day]: [...(state.eventsShown[state.day] ?? []), index] } };
-  return { ...next, phase: afterStack(content, next) };
+  return settleDesk(content, next);
 }
 
-/** Takes the next Akte from the stack. Only possible when the desk is empty. */
-export function drawNext(state: GameState): GameState {
+// ---------- Event cards, closing time, backlog (SPEC 4b to 4e) ----------
+
+export type EventCard = Extract<StoryEvent, { type: 'event' }>;
+
+/** One item on the day card: `index` in `storyEvents`, or `null` for `metagame.home.lateNote`. */
+export interface IntroItem {
+  index: number | null;
+  event: StoryEvent;
+}
+
+/**
+ * What the day card shows (SPEC 4.2): `lateNote` after a late day, then the
+ * events of the morning whose condition holds, in order. It stops after an
+ * event card not chosen yet: the rest comes after the choice (SPEC 4c).
+ */
+export function introItems(content: Content, state: GameState): IntroItem[] {
+  const out: IntroItem[] = [];
+  const note = lateNoteFor(content, state, state.day);
+  if (note) out.push({ index: null, event: note });
+  const events = dayInfo(content, state.day).storyEvents;
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i]!;
+    if (!atStart(e) || !eventMet(content, state, e)) continue;
+    out.push({ index: i, event: e });
+    if (e.type === 'event' && !(e.id in state.eventChoices)) break;
+  }
+  return out;
+}
+
+export type Note = Extract<StoryEvent, { type: 'note' }>;
+
+/**
+ * The home card (SPEC 7.9): the latest note with `keep: "home"` shown so far,
+ * `metagame.home.lateNote` included. Null before the first one.
+ */
+export function homeNote(content: Content, state: GameState): Note | null {
+  let out: Note | null = null;
+  const isHome = (e: StoryEvent): e is Note => e.type === 'note' && e.keep === 'home' && eventMet(content, state, e);
+  for (const d of [...content.days].sort((a, b) => a.day - b.day)) {
+    if (d.day > state.day || (d.day === state.day && state.phase === 'prologue')) break;
+    out = lateNoteFor(content, state, d.day) ?? out;
+    for (const e of d.storyEvents) if (atStart(e) && isHome(e)) out = e;
+    for (const i of state.eventsShown[d.day] ?? []) {
+      const e = d.storyEvents[i];
+      if (e && isHome(e)) out = e;
+    }
+  }
+  return out;
+}
+
+/** The event card of the morning waiting for a choice, by position in `storyEvents`. */
+export function pendingEventCard(content: Content, state: GameState): number | null {
+  if (state.phase !== 'intro') return null;
+  const last = introItems(content, state).at(-1);
+  return last && last.index !== null && last.event.type === 'event' && !(last.event.id in state.eventChoices) ? last.index : null;
+}
+
+/**
+ * The player chooses an option of an event card (SPEC 4c): final. Sets the
+ * flags, adds the effects to `meters`, and the clock moves by `effects.time`.
+ * A card of the morning only on the day card, one with `at` only when due at the desk.
+ */
+export function chooseEvent(content: Content, state: GameState, index: number, option: number): GameState {
+  const e = dayInfo(content, state.day).storyEvents[index];
+  if (e?.type !== 'event' || e.id in state.eventChoices) return state;
+  const o = e.options[option];
+  if (!o) return state;
+  const atDesk = state.phase === 'desk' && dueDeskEvents(content, state).includes(index);
+  if (!atDesk && pendingEventCard(content, state) !== index) return state;
+  const next: GameState = {
+    ...state,
+    eventChoices: { ...state.eventChoices, [e.id]: option },
+    flags: [...state.flags, ...o.sets.filter((f) => !state.flags.includes(f))],
+    meters: { rating: state.meters.rating + o.effects.rating, gerri: state.meters.gerri + o.effects.gerri, home: state.meters.home + o.effects.home },
+    eventsShown: atDesk ? { ...state.eventsShown, [state.day]: [...(state.eventsShown[state.day] ?? []), index] } : state.eventsShown,
+  };
+  return atDesk ? settleDesk(content, next) : next;
+}
+
+/**
+ * The question at closing time is due (SPEC 4d): an Akte of today lies in the
+ * outbox, the clock stands at `clock.leave` or later, Akten are left in the
+ * inbox, no event is open, and it has not been asked today.
+ */
+export function closingDue(content: Content, state: GameState): boolean {
+  if (state.phase !== 'desk' || state.current || state.queue.length === 0) return false;
+  if (state.closingAsked?.day === state.day) return false;
+  if (resultsOfDay(state, state.day).length === 0 || dueDeskEvents(content, state).length > 0) return false;
+  return pastLeave(content, state);
+}
+
+/** „Bleiben“: the day goes on, Daniel is late today. */
+export function stayLate(content: Content, state: GameState): GameState {
+  if (!closingDue(content, state)) return state;
+  return { ...state, closingAsked: { day: state.day, answer: 'overtime' }, late: state.late.includes(state.day) ? state.late : [...state.late, state.day] };
+}
+
+/** „Gehen“: every Akte in the inbox becomes backlog; then the events at the end and the summary. On time. */
+export function goHome(content: Content, state: GameState): GameState {
+  if (!closingDue(content, state)) return state;
+  const known = new Map(state.backlog.map((b) => [b.akteId, b.day]));
+  const backlog = state.queue.map((akteId) => ({ akteId, day: known.get(akteId) ?? state.day }));
+  return settleDesk(content, { ...state, queue: [], backlog, closingAsked: { day: state.day, answer: 'home' } });
+}
+
+/** Takes the next Akte from the stack. Only possible when the desk is empty and nothing waits for the player. */
+export function drawNext(state: GameState, content?: Content): GameState {
   if (state.phase !== 'desk' || state.current || state.queue.length === 0) return state;
+  if (content && (dueDeskEvents(content, state).length > 0 || closingDue(content, state))) return state;
   const [akteId, ...rest] = state.queue as [string, ...string[]];
   return { ...state, queue: rest, current: { akteId, answer: { positions: {} } } };
 }
@@ -290,17 +458,21 @@ export function fileCurrent(content: Content, state: GameState): GameState {
   const cur = state.current;
   if (state.phase !== 'desk' || !cur || cur.answer.stamp === undefined) return state;
   const akte = getAkte(content, cur.akteId);
-  const result: CaseResult = { akteId: cur.akteId, day: state.day, answer: cur.answer, errors: evaluate(akte, cur.answer) };
+  const from = state.backlog.find((b) => b.akteId === cur.akteId)?.day;
+  const result: CaseResult = { akteId: cur.akteId, day: state.day, answer: cur.answer, errors: evaluate(akte, cur.answer), ...(from !== undefined && from !== state.day ? { from } : {}) };
 
   let pendingFollowUps = state.pendingFollowUps;
   const source = content.cases.find((k) => k.id === akte.sourceCaseId);
-  // The follow-up comes after every Ergänzungsersuchen, also after a wrong question (SPEC 4.6).
+  // The follow-up comes after every Ergänzungsersuchen, also after a wrong question (SPEC 4.6),
+  // on its day, but at the earliest on the day after filing (an Akte from the backlog, SPEC 4e).
   if (!akte.isFollowUp && source?.followUp && cur.answer.stamp === 'ergaenzung') {
-    pendingFollowUps = [...pendingFollowUps, { akteId: `${source.id}/folge`, day: source.followUp.arrivesOnDay }];
+    const day = source.followUp.arrivesOnDay > state.day ? source.followUp.arrivesOnDay : (nextPlayableDay(content, state.day) ?? state.day + 1);
+    pendingFollowUps = [...pendingFollowUps, { akteId: `${source.id}/folge`, day }];
   }
 
-  const next: GameState = { ...state, current: null, results: [...state.results, result], pendingFollowUps, phase: 'desk' };
-  return { ...next, phase: afterStack(content, next) };
+  const backlog = state.backlog.filter((b) => b.akteId !== cur.akteId);
+  const next: GameState = { ...state, current: null, results: [...state.results, result], pendingFollowUps, backlog, phase: 'desk' };
+  return settleDesk(content, next);
 }
 
 /** Act whose end screen follows the summary of `day`, if any. */

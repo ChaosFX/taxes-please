@@ -273,6 +273,26 @@ for (const [w, h] of [
     expect(overlap(rects[0]!, rects[1]!), 'Akte und Kodex').toBe(false);
     expect(overlap(rects[0]!, rects[2]!), 'Akte und Kalender').toBe(false);
     expect(overlap(rects[1]!, rects[2]!), 'Kodex und Kalender').toBe(false);
+    // Wall clock and home card (SPEC 7.9): whole in the window, over no drop zone; the home card lies on the pad, free of what glides there.
+    const clock = await box(page.getByTestId('wall-clock'));
+    const home = await box(key(page, 'home-card'));
+    for (const [name, r] of [['Uhr', clock], ['Zuhause-Karte', home]] as const) {
+      expect(r.x, name).toBeGreaterThanOrEqual(0);
+      expect(r.y, name).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width, name).toBeLessThanOrEqual(w);
+      expect(r.y + r.height, name).toBeLessThanOrEqual(h);
+    }
+    for (const sel of ['.inbox-slot', '.rack', '.outbox-zone', '.drawer-handle', '.tool-slot, .tool.closed']) {
+      for (const z of await page.locator(sel).all()) {
+        const zr = await box(z);
+        expect(overlap(clock, zr), `Uhr über ${sel}`).toBe(false);
+        expect(overlap(home, zr), `Zuhause-Karte über ${sel}`).toBe(false);
+      }
+    }
+    expect(overlap(clock, pad), 'Uhr über der Unterlage').toBe(false);
+    expect(home.x).toBeGreaterThanOrEqual(pad.x - 0.5);
+    expect(home.y + home.height).toBeLessThanOrEqual(pad.y + pad.height + 0.5);
+    for (const r of rects) expect(overlap(home, r), 'Zuhause-Karte unter einem Werkzeug').toBe(false);
   });
 }
 

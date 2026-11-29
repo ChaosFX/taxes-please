@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { beginWork, dueDeskEvents, finishPrologue, showDeskEvent, type GameState } from '../../src/core/game';
+import { beginWork, chooseEvent, dueDeskEvents, finishPrologue, pendingEventCard, showDeskEvent, type GameState } from '../../src/core/game';
 import { join } from 'node:path';
 import { loadContentFiles, type ContentFile } from '../../src/core/loader';
 import type { Content } from '../../src/core/types';
@@ -34,9 +34,14 @@ export class MemoryStore {
   }
 }
 
-/** Past the prologue, if any, and to the desk (as the player would click). */
-export function begin(content: Content, s: GameState): GameState {
-  return beginWork(finishPrologue(content, s), content);
+/**
+ * Past the prologue, if any, and to the desk (as the player would click). An
+ * event card of the morning gets option `option` (default the first, SPEC 11).
+ */
+export function begin(content: Content, s: GameState, option = 0): GameState {
+  s = finishPrologue(content, s);
+  for (let card = pendingEventCard(content, s); card !== null; card = pendingEventCard(content, s)) s = chooseEvent(content, s, card, option);
+  return beginWork(s, content);
 }
 
 /** Closes every event due at the desk, in order (as the player would click „Weiter“). */

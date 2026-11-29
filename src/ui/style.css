@@ -1236,3 +1236,71 @@ html[data-effects='reduziert'] .desk-event-card { animation: prologue-fade 120ms
 .margin-note .hand { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive; font-size: 1.05rem; color: #4b4f5a; line-height: 1.2; }
 .paper.doc.newspaper.clipping { width: 300px; }
 .paper.doc.newspaper.clipping.zoomed { width: auto; max-width: 560px; }
+
+/* ---------- Uhr, Zuhause-Karte, Ereigniskarte, Dienstschluss (SPEC 7.9) ---------- */
+
+/* Round office clock: white face, black hands, thin metal rim; red rim from clock.leave on (colour only, no blinking). */
+.wall-clock {
+  position: absolute; z-index: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, #ffffff 0 62%, #eeeeea 100%);
+  border: 3px solid #9aa0a6; box-shadow: inset 0 0 0 1px #6d7277, 0 2px 4px rgba(0, 0, 0, 0.45);
+  transition: border-color 300ms linear;
+}
+.wall-clock.late { border-color: #b23a2e; box-shadow: inset 0 0 0 1px #8a2a1d, 0 2px 4px rgba(0, 0, 0, 0.45); }
+.clock-face { position: absolute; inset: 0; }
+.clock-tick { position: absolute; left: 50%; top: 3px; width: 1px; height: 4px; margin-left: -0.5px; background: #222; transform-origin: 50% 24px; transform: rotate(var(--tick)); }
+.clock-tick.major { width: 2px; height: 6px; margin-left: -1px; }
+.clock-hand { position: absolute; left: 50%; bottom: 50%; background: #111; border-radius: 1px; transform-origin: 50% 100%; }
+.clock-hand.hour { width: 3px; height: 15px; margin-left: -1.5px; transform: rotate(var(--hour)); }
+.clock-hand.minute { width: 2px; height: 22px; margin-left: -1px; transform: rotate(var(--minute)); }
+.clock-pin { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #111; }
+html[data-effects='voll'] .wall-clock.turning .clock-hand { transition: transform 600ms cubic-bezier(0.3, 0.1, 0.25, 1); }
+html[data-effects='aus'] .wall-clock { transition: none; }
+html[data-effects='reduziert'] .wall-clock.clock-fade .clock-face { animation: clock-fade 160ms linear; }
+@keyframes clock-fade { from { opacity: 0.35; } }
+
+/* Home card: a small sheet tucked in at the bottom left corner of the pad, in a child's hand. */
+.stage .home-card {
+  position: absolute; z-index: 0; box-sizing: border-box; overflow: hidden; padding: 6px 7px; cursor: zoom-in;
+  background: #fffdf6; transform: rotate(-4deg); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); border-radius: 1px;
+}
+.home-card .home-title { margin: 0 0 2px; font: 700 10px/1.1 var(--type); text-transform: uppercase; letter-spacing: 0.04em; color: #3c3a36; }
+.home-card .home-text { margin: 0; font-size: 11px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.home-card .hand, .event-card .hand { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive; color: #34508a; }
+.paper.home-card.zoomed { width: min(440px, 90vw); padding: 1.6rem 1.8rem; transform: rotate(-1deg); background: #fffdf6; }
+.paper.home-card.zoomed .home-title { font-size: 1rem; margin-bottom: 0.6rem; }
+.paper.home-card.zoomed .home-text { font-size: 1.35rem; line-height: 1.35; display: block; overflow: visible; }
+
+/* Event card: a lined index card with the text on top, the options as buttons below. */
+.event-card {
+  width: min(520px, 100%); max-height: calc(100vh - 2rem); overflow: auto; box-sizing: border-box; padding: 2.1rem 1.6rem 1.2rem;
+  display: flex; flex-direction: column; gap: 0.7rem; transform: rotate(0.5deg); border-radius: 2px;
+  background-color: #fdfcf7;
+  background-image: linear-gradient(#d24b4b, #d24b4b), repeating-linear-gradient(to bottom, transparent 0 25px, #b9cbe0 25px 26px);
+  background-size: 100% 1px, 100% 100%; background-position: 0 1.5rem, 0 0.4rem; background-repeat: no-repeat, repeat;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.event-text { margin: 0 0 0.4rem; font: 1.05rem/1.55 var(--type); }
+.event-options { display: grid; gap: 0.5rem; }
+.event-option {
+  position: relative; text-align: left; font: 0.98rem/1.4 var(--type); color: var(--ink); background: rgba(255, 255, 255, 0.75);
+  border: 1px solid #b8ad96; border-radius: 3px; padding: 0.55rem 0.8rem;
+}
+.event-option:disabled { color: var(--ink); opacity: 1; cursor: default; }
+.event-option:disabled[aria-pressed='false'] { color: var(--ink-muted); border-color: #d6cdb9; }
+.event-card .event-option[aria-pressed='true'] { background: rgba(255, 255, 255, 0.85); color: var(--ink); border-color: #3f3a35; }
+.event-card > .primary { align-self: flex-end; }
+html[data-effects='voll'] .event-card { animation: desk-event-in 260ms ease-out; }
+html[data-effects='reduziert'] .event-card { animation: prologue-fade 120ms linear; }
+
+/* Closing time: a dialog over the darkened desk. */
+.closing-card { width: min(520px, 100%); box-sizing: border-box; padding: 1.4rem 1.7rem 1.3rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.closing-card h2 { margin: 0; font: 700 1.25rem var(--type); }
+.closing-card p { margin: 0; line-height: 1.5; }
+.closing-buttons { display: grid; gap: 0.5rem; margin-top: 0.4rem; }
+.closing-buttons button { text-align: left; }
+html[data-effects='voll'] .closing-card { animation: desk-event-in 260ms ease-out; }
+html[data-effects='reduziert'] .closing-card { animation: prologue-fade 120ms linear; }
+
+.backlog-note { font-style: italic; color: var(--ink-muted); }
+.summary .left-at { margin-top: -0.4rem; color: var(--ink-muted); }

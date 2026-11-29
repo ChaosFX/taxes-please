@@ -281,7 +281,7 @@ test('Screenshots Pinnwand und Lade (Auftrag 06)', async ({ page }) => {
 
   // Day 10: all three answered, the drawer (no carbon copies in Akt I, SPEC 7.6).
   // Evening events shown already, so the drawer is open (Auftrag 07).
-  await startAtDay(page, 10, { filed: true, queue: ['10-4', '10-1'], eventsShown: { 10: [2, 3, 4] }, board: { placed: { q1: [ES118], q2: [WOLF] }, pinned: [], seenClues: [], seenAnswers: ['q1', 'q2'], misses: 0 } });
+  await startAtDay(page, 10, { filed: true, queue: ['10-4', '10-1'], eventsShown: { 10: [3, 4, 5] }, board: { placed: { q1: [ES118], q2: [WOLF] }, pinned: [], seenClues: [], seenAnswers: ['q1', 'q2'], misses: 0 } });
   await key(page, 'begin').click();
   await calm(page);
   await page.screenshot({ path: shot('45-tag10-tisch-lade') });
@@ -353,9 +353,78 @@ test('Screenshots Vorspann und Tagesablauf (Auftrag 07)', async ({ page }) => {
     n++;
   }
   // The drawer after the evening (state as after the events; the summary follows at once in the game).
-  await startAtDay(page, 10, { queue: ['10-1'], eventsShown: { 10: [1, 2, 3, 4, 5, 6, 7] } });
+  await startAtDay(page, 10, { queue: ['10-1'], eventsShown: { 10: [2, 3, 4, 5, 6, 7, 8] } });
   await key(page, 'begin').click();
   await key(page, 'drawer').click();
   await calm(page);
   await page.screenshot({ path: shot('67-tag10-lade-offen') });
+});
+
+test('Screenshots Uhr, Zuhause und Dienstschluss (Auftrag 08)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Day 1: desk with the wall clock and the home card; the card enlarged.
+  await freshStart(page);
+  await newGame(page);
+  await key(page, 'begin').click();
+  await calm(page);
+  await page.screenshot({ path: shot('70-tag1-uhr-zuhause') });
+  await key(page, 'home-card').click();
+  await calm(page);
+  await page.screenshot({ path: shot('71-zuhause-karte-gross') });
+  await page.keyboard.press('Escape');
+
+  // Day 9: the event card before and after the choice.
+  await startAtDay(page, 9, { card: 'open' });
+  await calm(page);
+  await page.screenshot({ path: shot('72-tag9-ereigniskarte') });
+  await key(page, 'event-option-1').click();
+  await calm(page);
+  await page.screenshot({ path: shot('73-tag9-ereigniskarte-gewaehlt') });
+
+  // Closing time on day 9 (9-1 to 9-4 done, option 2).
+  const done = ['9-1', '9-2', '9-3', '9-4'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
+  const day9 = { card: 1, queue: ['9-5', '9-6'], results: done, pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }] };
+  await startAtDay(page, 9, day9);
+  await key(page, 'begin').click();
+  let id = await openAkte(page);
+  await enter(page, id, solutionFor(id));
+  await calm(page);
+  await page.screenshot({ path: shot('74-tag9-dienstschluss') });
+
+  // „Bleiben“: the clock after 16:00 with its red rim; evening and day 10 with lateNote and the new drawing.
+  await key(page, 'closing-overtime').click();
+  await calm(page);
+  await page.screenshot({ path: shot('75-uhr-nach-16-roter-rand') });
+  await page.getByTestId('wall-clock').screenshot({ path: shot('75a-uhr-nah') });
+  id = await openAkte(page);
+  await enter(page, id, solutionFor(id));
+  await calm(page);
+  await page.screenshot({ path: shot('76-auswertung-feierabend'), fullPage: true });
+  await key(page, 'advance').click();
+  await calm(page);
+  await page.screenshot({ path: shot('77-tag10-latenote'), fullPage: true });
+  await key(page, 'begin').click();
+  await calm(page);
+  await page.screenshot({ path: shot('78-tag10-neue-zeichnung') });
+
+  // „Gehen“: day 10 starts with the backlog.
+  await startAtDay(page, 9, day9);
+  await key(page, 'begin').click();
+  id = await openAkte(page);
+  await enter(page, id, solutionFor(id));
+  await key(page, 'closing-home').click();
+  await key(page, 'advance').click();
+  await calm(page);
+  await page.screenshot({ path: shot('79-tag10-rueckstand'), fullPage: true });
+
+  // End of Akt I with backlog (a save on the end screen).
+  const save = JSON.parse(await page.evaluate(() => localStorage.getItem('taxes-please/save/v1')!));
+  const end = { ...save, day: 10, phase: 'actEnd', act: 1, queue: [], current: null, backlog: [{ akteId: '10-6', day: 10 }, { akteId: '10-7', day: 10 }] };
+  await page.evaluate((s) => localStorage.setItem('taxes-please/save/v1', JSON.stringify(s)), end);
+  await page.reload();
+  await key(page, 'continue').click();
+  await calm(page);
+  await page.screenshot({ path: shot('80-ende-akt1-rueckstand'), fullPage: true });
 });

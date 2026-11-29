@@ -1,6 +1,6 @@
 import { momentOf, momentRank } from './timeline';
 import { toCents } from './amount';
-import { CalendarSchema, ContentSchema, OFFEN, type CalendarContent } from './schema';
+import { CalendarSchema, ContentSchema, OFFEN, type CalendarContent, type Condition } from './schema';
 import {
   isAmountDecision,
   type Akte,
@@ -8,6 +8,7 @@ import {
   type Content,
   type Document,
   type EDecision,
+  type Metagame,
   type Option,
 } from './types';
 
@@ -64,6 +65,10 @@ export function loadContent(raw: unknown, versions: string[] = []): Content {
   // A single act file brings its `prologue`; it belongs to the act of the file and starts with its first day.
   if (content.prologue && !content.prologues) {
     content.prologues = [{ act: content.meta.akt, firstDay: Math.min(...content.days.map((d) => d.day)), screens: content.prologue }];
+  }
+  // Likewise its `metagame`: it applies to the days of the file.
+  if (content.metagame && !content.metagames) {
+    content.metagames = [{ act: content.meta.akt, days: content.days.map((d) => d.day), metagame: content.metagame }];
   }
   const problems = crossCheck(content);
   if (problems.length > 0) throw new ContentError(problems, versions);
@@ -292,6 +297,8 @@ function crossCheck(c: Content): string[] {
   }
   for (const d of duplicates(eventIds)) problems.push(`Ereignis-ID doppelt: ${d}`);
   problems.push(...checkQuestions(c, scheduled, (day) => unlockedBy('pinboard', day)));
+  problems.push(...checkMetagame(c));
+  problems.push(...checkConditions(c, scheduled));
   // Marking (SPEC 7, Freischaltung der Werkzeuge): unlocked by the first day with an Akte that has discrepancies.
   for (const day of days) {
     for (const id of day.cases) {
@@ -302,6 +309,96 @@ function crossCheck(c: Content): string[] {
     }
   }
 
+  return problems;
+}
+
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
+const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** `metagame` of every act file (SPEC 3, Metagame): clock, placeholders of `closing`, `lateNote`, every day covered. */
+function checkMetagame(c: Content): string[] {
+  const problems: string[] = [];
+  const all = c.metagames ?? [];
+  for (const d of c.days) {
+    const n = all.filter((m) => m.days.includes(d.day)).length;
+    if (n === 0) problems.push(`Tag ${d.day}: metagame fehlt in der Inhaltsdatei dieses Tages`);
+  }
+  for (const { act, metagame: m } of all) {
+    const at = `metagame (Akt ${act})`;
+    if (minutesOf(m.clock.start) >= minutesOf(m.clock.leave)) problems.push(`${at}: clock.start ${m.clock.start} muss vor clock.leave ${m.clock.leave} liegen`);
+    const allowed: Record<keyof Metagame['closing'], string[]> = { text: ['time', 'count'], textOne: ['time'], overtime: [], home: [], provisional: [] };
+    for (const [key, ok] of Object.entries(allowed) as [keyof Metagame['closing'], string[]][]) {
+      const v = m.closing[key];
+      if (typeof v !== 'string') continue;
+      for (const p of placeholders(v)) if (!ok.includes(p)) problems.push(`${at}: closing.${key} hat den unbekannten Platzhalter {${p}}`);
+    }
+    if (m.home?.lateNote && m.home.lateNote.keep !== 'home') problems.push(`${at}: home.lateNote braucht keep „home“`);
+  }
+  return problems;
+}
+
+/** Position of an event in the course of the days: day, moment, index (same moment: JSON order). */
+type Place = { day: number; rank: number; index: number };
+const before = (a: Place, b: Place) => a.day < b.day || (a.day === b.day && (a.rank < b.rank || (a.rank === b.rank && a.index < b.index)));
+
+/**
+ * Conditions of story events (SPEC 3, Bedingungen): a flag is set by an event
+ * card before, the Akte is filed before, the question hangs by then, `late` names an earlier day.
+ */
+function checkConditions(c: Content, scheduled: Map<string, number>): string[] {
+  const problems: string[] = [];
+  const days = [...c.days].sort((a, b) => a.day - b.day);
+  const setters: { flag: string; at: Place }[] = [];
+  for (const d of days) {
+    d.storyEvents.forEach((e, i) => {
+      if (e.type === 'event') for (const o of e.options) for (const f of o.sets) setters.push({ flag: f, at: { day: d.day, rank: momentRank(momentOf(e)), index: i } });
+    });
+  }
+  const questionDay = new Map(c.days.flatMap((d) => (d.questions ?? []).map((q) => [q.id, d.day] as const)));
+  const dayNumbers = new Set(c.days.map((d) => d.day));
+  for (const d of days) {
+    d.storyEvents.forEach((e, i) => {
+      if (!('condition' in e) || e.condition === undefined) return;
+      const where = `Tag ${d.day}, storyEvents.${i}, condition`;
+      const m = momentOf(e);
+      const here: Place = { day: d.day, rank: momentRank(m), index: i };
+      /** Position in today's stack (follow-ups first) of an Akte, for the moment `at: { case }`. */
+      const stackIndex = (akteId: string): number => {
+        const followUps = c.cases.filter((k) => k.followUp?.arrivesOnDay === d.day).map((k) => k.id + FOLLOW_UP_SUFFIX);
+        return [...followUps, ...d.cases].indexOf(akteId);
+      };
+      const walk = (cond: Condition): void => {
+        if ('flag' in cond) {
+          if (!setters.some((s) => s.flag === cond.flag && before(s.at, here))) problems.push(`${where}: Merker „${cond.flag}“ wird vorher von keiner Ereigniskarte gesetzt`);
+        } else if ('stamp' in cond) {
+          const isFollow = cond.case.endsWith(FOLLOW_UP_SUFFIX);
+          const caseId = isFollow ? cond.case.slice(0, -FOLLOW_UP_SUFFIX.length) : cond.case;
+          const k = c.cases.find((x) => x.id === caseId);
+          if (!k || (isFollow && !k.followUp)) {
+            problems.push(`${where}: unbekannte Akte ${cond.case}`);
+            return;
+          }
+          const onDay = isFollow ? k.followUp!.arrivesOnDay : scheduled.get(caseId);
+          if (onDay === undefined) return;
+          if (onDay > d.day) problems.push(`${where}: Akte ${cond.case} kommt erst an Tag ${onDay}, später als das Ereignis`);
+          else if (onDay === d.day) {
+            const ok = m === 'end' || (typeof m === 'object' && stackIndex(m.case) >= 0 && stackIndex(m.case) >= stackIndex(cond.case));
+            if (!ok) problems.push(`${where}: Akte ${cond.case} ist zum Zeitpunkt des Ereignisses noch nicht abgelegt`);
+          }
+        } else if ('answered' in cond) {
+          const qd = questionDay.get(cond.answered);
+          if (qd === undefined) problems.push(`${where}: unbekannte Frage ${cond.answered}`);
+          else if (qd > d.day) problems.push(`${where}: Frage ${cond.answered} hängt erst ab Tag ${qd}`);
+        } else if ('late' in cond) {
+          if (cond.late >= d.day) problems.push(`${where}: late nennt Tag ${cond.late}, nicht früher als Tag ${d.day}`);
+          else if (!dayNumbers.has(cond.late)) problems.push(`${where}: late nennt Tag ${cond.late}, den es nicht gibt`);
+        } else if ('not' in cond) walk(cond.not);
+        else if ('all' in cond) cond.all.forEach(walk);
+        else cond.any.forEach(walk);
+      };
+      walk(e.condition);
+    });
+  }
   return problems;
 }
 
@@ -508,6 +605,13 @@ export function loadContentFiles(files: ContentFile[]): Content {
       const days = list(o, 'days', files[i]!.name).flatMap((d) => (isObject(d) && typeof d.day === 'number' ? [d.day] : []));
       const act = isObject(o.meta) && typeof o.meta.akt === 'number' ? o.meta.akt : 0;
       return [{ act, firstDay: days.length ? Math.min(...days) : 0, screens: o.prologue }];
+    }),
+    // The metagame of each file applies to the days of that file (SPEC 3).
+    metagames: objects.flatMap((o, i) => {
+      if (o.metagame === undefined) return [];
+      const days = list(o, 'days', files[i]!.name).flatMap((d) => (isObject(d) && typeof d.day === 'number' ? [d.day] : []));
+      const act = isObject(o.meta) && typeof o.meta.akt === 'number' ? o.meta.akt : 0;
+      return [{ act, days, metagame: o.metagame }];
     }),
   };
   if (problems.length > 0) throw new ContentError(problems, versions);

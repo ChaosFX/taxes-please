@@ -36,8 +36,8 @@ function loop(shape: keyof typeof LOOP, strike: boolean): SVGSVGElement {
   return svg;
 }
 
-/** Buttons of the Prüfvermerk whose state is a choice: options, verdicts, questions. */
-const CHOICES = '.pruefvermerk button[aria-pressed][data-key]';
+/** Buttons whose state is a choice: options, verdicts, questions in the Prüfvermerk, options of an event card (SPEC 7.9). */
+const CHOICES = '.pruefvermerk button[aria-pressed][data-key], .event-card button[aria-pressed][data-key]';
 
 export class PencilMarks {
   /** Keys of the buttons pressed at the last render, for the Akte `akteId`. */

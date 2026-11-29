@@ -11,3 +11,5 @@ export * from './calculator';
 export * from './calendar';
 export * from './board';
 export * from './timeline';
+export * from './metagame';
+export * from './dayends';

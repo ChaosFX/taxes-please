@@ -8,6 +8,7 @@ import { openZoom, paperRotation } from './paper-interaction';
 import {
   PAD,
   PAD_MARGIN,
+  SLOTS,
   captureFx,
   clampToPad,
   freeSpot,
@@ -478,7 +479,7 @@ export class Table implements TableHooks {
       this.opening = { id, at };
       this.host.sound('paper');
       this.host.focus('pruefvermerk');
-      this.host.update(core.drawNext(s));
+      this.host.update(core.drawNext(s, this.host.content));
     });
   }
 
@@ -574,6 +575,8 @@ export class Table implements TableHooks {
     add('.folder.open, .desk-folder', this.ui.folder);
     for (const [i, at] of Object.entries(this.ui.papers)) add(`[data-key="paper-${i}"]`, at);
     for (const [tool, at] of Object.entries(this.ui.tools)) add(`[data-fx="tool-${tool}"]`, at);
+    // The home card at the edge of the pad stays free when something glides to a free spot (SPEC 7.9).
+    if (stage.querySelector('.home-card')) out.push(SLOTS.home);
     return out;
   }
 

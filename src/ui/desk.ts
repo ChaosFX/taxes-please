@@ -781,6 +781,12 @@ export interface DeskEnv extends ToolEnv {
   ghost: HTMLElement;
   /** An event due at the desk, or null. */
   deskEvent?: DeskEvent | null;
+  /** Wall clock (SPEC 7.9). */
+  clock?: HTMLElement | null;
+  /** Home card, once there is one (SPEC 7.9). */
+  home?: HTMLElement | null;
+  /** Event card or question at closing time over the desk (SPEC 7.9). */
+  overlay?: HTMLElement | null;
 }
 
 export function deskView(env: DeskEnv): HTMLElement {
@@ -837,9 +843,10 @@ export function deskView(env: DeskEnv): HTMLElement {
     }
   }
 
+  const covered = !!(env.deskEvent || env.overlay);
   const stage = h(
     'div',
-    { class: 'stage', style: `width:${STAGE_W}px;height:${STAGE_H}px`, inert: env.deskEvent ? true : null },
+    { class: 'stage', style: `width:${STAGE_W}px;height:${STAGE_H}px`, inert: covered ? true : null },
     h('div', { class: 'rail left', style: slotStyle(LEFT_RAIL) }),
     h('div', { class: 'rail right', style: slotStyle(RIGHT_RAIL), role: 'region', 'aria-label': t('aria.tools') }),
     h(
@@ -848,10 +855,12 @@ export function deskView(env: DeskEnv): HTMLElement {
       akte ? null : h('p', { class: 'empty-desk' }, t('desk.emptyDesk')),
     ),
     h('span', { class: 'day-label' }, t('desk.day', { day: state.day })),
+    env.home ?? null,
     inbox(content, state, hooks),
     tools.map((tool) => (table.tools[tool] ? h('div', { class: `slot tool-slot slot-${tool}`, style: slotStyle(SLOTS[tool]), 'aria-hidden': 'true' }) : closedTool(tool, env))),
     hasPinboard(state) ? pinboardSpot(content, state, a) : null,
     phone(),
+    env.clock ?? null,
     outbox(content, state),
     drawerHandle(a),
     // After the objects: Tab goes from the Prüfvermerk and the papers on to the stamps.
@@ -859,7 +868,7 @@ export function deskView(env: DeskEnv): HTMLElement {
     rack(content, state, ui, akte, a),
     env.ghost,
     // Under an event the stage is inert; the live region stays outside then, so its messages are still read.
-    env.deskEvent ? null : env.live,
+    covered ? null : env.live,
   );
-  return h('main', { class: 'screen desk' }, stage, env.deskEvent ? [env.live, deskEventOverlay(env.deskEvent)] : null);
+  return h('main', { class: 'screen desk' }, stage, covered ? [env.live, env.overlay ?? deskEventOverlay(env.deskEvent!)] : null);
 }

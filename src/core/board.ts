@@ -322,7 +322,7 @@ export function refOnAkte(content: Content, akteId: string, place: { document: s
 export type KeptNote = Extract<StoryEvent, { type: 'note' }> & { day: number };
 
 /** Notes kept in the drawer up to `day`, in the order they came (SPEC 7.7). Needs no save of its own. */
-export function drawerNotes(content: Content, state: { day: number; eventsShown?: Record<number, number[]> }): KeptNote[] {
+export function drawerNotes(content: Content, state: { day: number; eventsShown?: Record<number, number[]> }, met: (e: StoryEvent) => boolean = () => true): KeptNote[] {
   return [...content.days]
     .sort((a, b) => a.day - b.day)
     .filter((d) => d.day <= state.day)
@@ -330,7 +330,8 @@ export function drawerNotes(content: Content, state: { day: number; eventsShown?
       d.storyEvents.flatMap((e, i) => {
         // A note of today shown later in the day goes in only once it has been shown (SPEC 7.7, 7.8).
         const there = d.day < state.day || atStart(e) || (state.eventsShown?.[d.day] ?? []).includes(i);
-        return e.type === 'note' && e.keep === 'drawer' && there ? [{ ...e, day: d.day }] : [];
+        // A note whose condition did not hold never came (SPEC 3, Bedingungen).
+        return e.type === 'note' && e.keep === 'drawer' && there && met(e) ? [{ ...e, day: d.day }] : [];
       }),
     );
 }

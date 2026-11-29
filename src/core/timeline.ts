@@ -21,5 +21,5 @@ export const atStart = (e: StoryEvent): boolean => momentOf(e) === 'start';
 /** True if the Akte `akteId` on the desk is the one `at.case` names: the case itself or its follow-up. */
 export const answersCase = (akteId: string, caseId: string): boolean => akteId === caseId || akteId === `${caseId}/folge`;
 
-/** Events that appear at the desk at all (`event` cards are not shown in this version, `actSummary` never has `at`). */
-export const isDeskEvent = (e: StoryEvent): boolean => e.type !== 'event' && e.type !== 'actSummary' && !atStart(e);
+/** Events that appear at the desk at all (`actSummary` never has `at`); an event card with `at` too (SPEC 4c). */
+export const isDeskEvent = (e: StoryEvent): boolean => e.type !== 'actSummary' && !atStart(e);

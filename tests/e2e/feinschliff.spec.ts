@@ -30,6 +30,9 @@ test('Werkzeuge je Tag 1 bis 10 wie in der Tabelle: höchstens eines neu, vorher
     // Always there: inbox, codex, stamp „Bescheid“, phone and the handle of the drawer (stuck before day 10).
     for (const k of ['stack', 'codex-book', 'stamp-bescheid', 'drawer']) await expect(key(page, k), `Tag ${day}: ${k}`).toBeVisible();
     await expect(page.locator('.desk-phone')).toBeVisible();
+    // Wall clock on every day, home card from the first drawing (day 1): no tools (SPEC 7, 7.9).
+    await expect(page.getByTestId('wall-clock'), `Tag ${day}`).toBeVisible();
+    await expect(key(page, 'home-card'), `Tag ${day}`).toBeVisible();
     await expect(key(page, 'stamp-ergaenzung'), `Tag ${day}`).toHaveCount(day >= FROM.ergaenzung ? 1 : 0);
     await expect(key(page, 'calendar-tool'), `Tag ${day}`).toHaveCount(day >= FROM.calendar ? 1 : 0);
     await expect(key(page, 'pinboard'), `Tag ${day}`).toHaveCount(day >= FROM.pinboard ? 1 : 0);

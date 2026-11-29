@@ -195,7 +195,7 @@ for (const size of [
   test(`Pinnwand und Lade passen bei ${size.width} × ${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     // eventsShown: the drawer has opened at the end of day 10 (Auftrag 07).
-    await startAtDay(page, 10, { filed: true, queue: ['10-1'], eventsShown: { 10: [2, 3, 4] }, board: { placed: { q1: [ES118] }, pinned: [], seenClues: [], seenAnswers: [], misses: 0 } });
+    await startAtDay(page, 10, { filed: true, queue: ['10-1'], eventsShown: { 10: [3, 4, 5] }, board: { placed: { q1: [ES118] }, pinned: [], seenClues: [], seenAnswers: [], misses: 0 } });
     await key(page, 'begin').click();
     for (const k of ['pinboard', 'drawer']) await expect(key(page, k)).toBeInViewport({ ratio: 0.99 });
     await key(page, 'pinboard').click();

@@ -41,11 +41,16 @@ export const SLOTS = {
   calculator: { x: 16, y: 602, w: 168, h: 190 },
   /** Cork board at the top of the right rail, from `unlock: pinboard` (SPEC 7.1, 7.6). */
   pinboard: { x: 1262, y: 14, w: 166, h: 150 },
-  phone: { x: 1268, y: 172, w: 154, h: 62 },
+  /** Phone and wall clock share the row below the pinboard (SPEC 7.9): neither takes anything. */
+  phone: { x: 1268, y: 172, w: 84, h: 62 },
+  /** Round wall clock, from day 1 (SPEC 7.9). Not a drop zone. */
+  clock: { x: 1358, y: 173, w: 60, h: 60 },
   rack: { x: 1262, y: 242, w: 166, h: 272 },
   outbox: { x: 1262, y: 528, w: 166, h: 266 },
   /** Handle of the drawer at the front edge of the desk, below the pad (SPEC 7.7). */
   drawer: { x: 625, y: 764, w: 200, h: 38 },
+  /** Home card tucked in at the bottom left corner of the pad (SPEC 7.9). Lies on the pad, takes nothing. */
+  home: { x: PAD.x + 12, y: PAD.y + PAD.h - 64 - 12, w: 90, h: 64 },
 } as const satisfies Record<string, Rect>;
 
 /** What can be dropped somewhere. */

@@ -7,9 +7,10 @@ import { deskView, markOpen, type DeskActions, type DeskEvent, type DeskUi } fro
 import { PencilMarks } from './pencil';
 import { PinboardView, openDrawer } from './pinboard';
 import { h } from './dom';
+import { closingOverlay, eventCardOverlay, homeCard, wallClock } from './metagame';
 import { EFFECT_LEVELS, applyEffects, defaultSettings, loadSavedGame, loadSettings, saveSettings } from './settings';
 import { fitPaperLines } from './paper-interaction';
-import { fitStage, stageScale } from './stage';
+import { SLOTS, fitStage, stageScale } from './stage';
 import { Table } from './table';
 import { t, type UiKey } from './text';
 import { actEndView, introView, prologueView, startView, summaryView, type ScreenActions } from './views';
@@ -40,6 +41,12 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
   let rungEvent: string | null = null;
   /** Screen of the prologue shown (not saved: a reload starts the prologue again). */
   let prologueStep = 0;
+  /** Time the wall clock showed at the last render, so it can turn from there (SPEC 7.9). */
+  let clockShown: { day: number; quarters: number } | null = null;
+  /** An event card just chosen: it stays with its loop until „Weiter“ (not saved, SPEC 7.9). */
+  let cardShown: { id: string; option: number; ready: boolean } | null = null;
+  /** Dialog over a screen other than the desk (event card on the day card), set by `view`. */
+  let screenOverlay: HTMLElement | null = null;
   const book = new CodexBook('reader');
   /** The small open codex on the desk (SPEC 6.1a); kept across renders while it lies there. */
   const deskBook = new CodexBook('desk');
@@ -137,9 +144,12 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     },
     beginWork: () => {
       if (!state) return;
+      const items = core.introItems(content, state);
       update(core.beginWork(state, content));
-      // Notes kept in the drawer from the start of the day have gone there (SPEC 7.7).
-      if (state.phase === 'desk' && core.dayInfo(content, state.day).storyEvents.some((e) => e.type === 'note' && e.keep === 'drawer' && core.atStart(e))) table.say('drawer.stored');
+      if (state.phase !== 'desk') return;
+      // Notes kept in the drawer from the start of the day have gone there (SPEC 7.7), a drawing from home to the edge of the pad (SPEC 7.9).
+      if (items.some((it) => it.event.type === 'note' && it.event.keep === 'drawer')) table.say('drawer.stored');
+      if (items.some((it) => it.event.type === 'note' && it.event.keep === 'home')) table.say('desk.homeStored');
     },
     readRule: (ruleId) => openCodexAt(ruleId),
     advanceDay: () => {
@@ -295,7 +305,8 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
         return;
       }
       putStampBack();
-      openDrawer(core.drawerNotes(content, state), boardHost);
+      const s = state;
+      openDrawer(core.drawerNotes(content, s, (e) => core.eventMet(content, s, e)), boardHost);
     },
   };
 
@@ -504,18 +515,104 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     table.sync(s);
   }
 
+  // ---------- Event card and closing time (SPEC 4c, 4d, 7.9) ----------
+
+  /** Chooses an option: final and saved at once; the card stays with its loop, then „Weiter“. */
+  function chooseCard(index: number, option: number): void {
+    if (!state) return;
+    const e = core.dayInfo(content, state.day).storyEvents[index];
+    const next = core.chooseEvent(content, state, index, option);
+    if (next === state || e?.type !== 'event') return;
+    const ready = settings.effects === 'aus';
+    cardShown = { id: e.id, option, ready };
+    focusNext = ready ? 'event-card-continue' : null;
+    // The loop draws itself and scratches (PencilMarks).
+    update(next);
+    if (!ready) {
+      window.setTimeout(
+        () => {
+          if (cardShown?.id !== e.id) return;
+          cardShown.ready = true;
+          focusNext = 'event-card-continue';
+          render();
+        },
+        settings.effects === 'voll' ? 400 : 150,
+      );
+    }
+  }
+
+  function closeCard(): void {
+    if (!state || !cardShown) return;
+    cardShown = null;
+    focusNext = state.phase === 'intro' ? 'begin' : 'stack';
+    render();
+  }
+
+  /** The event card to show now, if any: one just chosen, one waiting on the day card, or one due at the desk. */
+  function cardOverlay(): HTMLElement | null {
+    if (!state) return null;
+    if (cardShown) {
+      const found = core.eventCard(content, cardShown.id);
+      if (!found) return null;
+      return eventCardOverlay({ card: found.event, chosen: cardShown.option, canContinue: cardShown.ready, choose: () => undefined, next: closeCard });
+    }
+    const index = state.phase === 'intro' ? core.pendingEventCard(content, state) : state.phase === 'desk' ? core.dueDeskEvents(content, state)[0] : undefined;
+    const e = index === undefined || index === null ? undefined : core.dayInfo(content, state.day).storyEvents[index];
+    if (e?.type !== 'event') return null;
+    return eventCardOverlay({ card: e, chosen: null, canContinue: false, choose: (o) => chooseCard(index!, o), next: closeCard });
+  }
+
+  /** The question at closing time over the desk, when due (SPEC 4d). */
+  function closingDialog(s: GameState): HTMLElement | null {
+    if (!core.closingDue(content, s)) return null;
+    const closing = core.metagameFor(content, s.day).closing;
+    return closingOverlay(
+      closing,
+      core.clockOf(content, s),
+      s.queue.length,
+      () => {
+        if (!state) return;
+        focusNext = 'stack';
+        update(core.stayLate(content, state));
+      },
+      () => {
+        if (!state) return;
+        focusNext = 'event-continue';
+        update(core.goHome(content, state));
+      },
+    );
+  }
+
+  /** Wall clock and home card of the desk (SPEC 7.9). */
+  function wallAndHome(s: GameState): { clock: HTMLElement; home: HTMLElement | null } {
+    const quarters = core.clockOf(content, s);
+    const from = clockShown?.day === s.day ? clockShown.quarters : null;
+    clockShown = { day: s.day, quarters };
+    const clock = wallClock(SLOTS.clock, quarters, quarters >= core.leaveOf(content, s.day), from, settings.effects);
+    const note = core.homeNote(content, s);
+    return { clock, home: note ? homeCard(SLOTS.home, note, (el) => table.zoom(el)) : null };
+  }
+
   function view(): HTMLElement {
+    screenOverlay = null;
     if (screen === 'start' || !state) return startView(content, core.hasSave(store), screenActions);
+    const card = cardOverlay();
     switch (state.phase) {
       case 'prologue':
         return prologueView(content, state, prologueStep, screenActions);
       case 'intro':
         deskUi.calc = core.CALC_INITIAL;
+        screenOverlay = card;
         return introView(content, state, screenActions);
-      case 'desk':
+      case 'desk': {
         syncDeskUi(state);
-        return deskView({ content, calendar, state, ui: deskUi, table: table.ui, a: deskActions, hooks: table, deskBook: deskBook.element, live: table.live, ghost: table.ghost, deskEvent: dueEvent() });
+        const event = card ? null : dueEvent();
+        const overlay = card ?? (event ? null : closingDialog(state));
+        if (overlay) dropCarried();
+        return deskView({ content, calendar, state, ui: deskUi, table: table.ui, a: deskActions, hooks: table, deskBook: deskBook.element, live: table.live, ghost: table.ghost, deskEvent: event, overlay, ...wallAndHome(state) });
+      }
       case 'summary':
+        screenOverlay = card;
         return summaryView(content, state, screenActions);
       case 'actEnd':
         return actEndView(content, state, screenActions);
@@ -555,14 +652,17 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     const index = core.dueDeskEvents(content, state)[0];
     if (index === undefined) return null;
     const event = core.dayInfo(content, state.day).storyEvents[index]!;
-    // Nothing in the hand while an event is open (called while rendering: no render of its own).
-    if (deskUi.carrying) {
-      deskUi.carrying = null;
-      deskUi.inquiryOpen = false;
-      deskUi.inquiryChoice = null;
-      table.carry(null);
-    }
+    dropCarried();
     return { event, index, close: () => closeDeskEvent(index) };
+  }
+
+  /** Nothing in the hand while a dialog is open over the desk (called while rendering: no render of its own). */
+  function dropCarried(): void {
+    if (!deskUi.carrying) return;
+    deskUi.carrying = null;
+    deskUi.inquiryOpen = false;
+    deskUi.inquiryChoice = null;
+    table.carry(null);
   }
 
   /** Closes an event at the desk: an unlock takes effect now, a kept note goes into the drawer. */
@@ -574,6 +674,7 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     focusNext = core.dueDeskEvents(content, next).length ? 'event-continue' : 'stack';
     update(next);
     if (e?.type === 'note' && e.keep === 'drawer') table.say('drawer.stored');
+    if (e?.type === 'note' && e.keep === 'home') table.say('desk.homeStored');
   }
 
   /** A call at the desk rings once when it appears. */
@@ -604,7 +705,9 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     const active = document.activeElement as HTMLElement | null;
     const key = focusNext ?? active?.dataset.key;
     focusNext = null;
-    root.replaceChildren(settingsPanel(), view());
+    const main = view();
+    if (screenOverlay) main.inert = true;
+    root.replaceChildren(settingsPanel(), main, ...(screenOverlay ? [screenOverlay] : []));
     const stage = root.querySelector<HTMLElement>('.stage');
     if (stage) {
       fitStage(stage);
@@ -612,13 +715,14 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
       table.afterRender(stage);
       deskBook.attached();
     }
-    pencil.apply(root, screen === 'game' && state?.phase === 'desk' ? (state.current?.akteId ?? null) : null, settings.effects);
+    const cardId = root.querySelector<HTMLElement>('[data-event-card]')?.dataset.eventCard;
+    pencil.apply(root, cardId ? `event:${cardId}` : screen === 'game' && state?.phase === 'desk' ? (state.current?.akteId ?? null) : null, settings.effects);
     let target = key ? root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null;
     if (target && (target as HTMLButtonElement).disabled) target = null;
     target ??= root.querySelector<HTMLElement>('main button.primary:not([disabled]), main h1');
     // An event over the desk takes the focus (SPEC 7.8).
     const overlay = root.querySelector<HTMLElement>('.desk-event');
-    if (overlay && !(target && overlay.contains(target))) target = overlay.querySelector<HTMLElement>('[data-key="event-continue"]');
+    if (overlay && !(target && overlay.contains(target))) target = overlay.querySelector<HTMLElement>('[data-key="event-continue"]') ?? overlay.querySelector<HTMLElement>('button:not([disabled])');
     target?.focus({ preventScroll: true });
     // Inside the Prüfvermerk, which scrolls in itself, the focused control comes into view.
     if (target) revealInPruefvermerk(target);

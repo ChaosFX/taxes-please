@@ -10,20 +10,20 @@ import { z } from 'zod';
  */
 const KEYS = {
   title: ['heading', 'year', 'newGame', 'continue', 'confirmOverwrite'],
-  intro: ['day', 'noteFrom', 'speaker', 'begin', 'newspaper', 'call', 'unlockCalculator', 'unlockCalendar', 'unlockPinboard', 'unlockDrawer', 'unlockMarking', 'clipping', 'marginNote', 'continue'],
+  intro: ['day', 'noteFrom', 'speaker', 'begin', 'newspaper', 'call', 'unlockCalculator', 'unlockCalendar', 'unlockPinboard', 'unlockDrawer', 'unlockMarking', 'clipping', 'marginNote', 'continue', 'backlog', 'backlogOne'],
   prologue: ['next', 'skip', 'start'],
-  desk: ['day', 'stack', 'pruefvermerk', 'akte', 'followUpId', 'colPosition', 'colAmount', 'colDecision', 'emptyDesk', 'stamps', 'outbox', 'outboxButton', 'stampFirst', 'amountLabel', 'amountPlaceholder', 'inquiryHeading', 'inquiryRequired', 'markHint', 'markHeading', 'markOptional', 'markCount', 'markClear', 'akteNoJob', 'markPair', 'markSide', 'markRemove', 'closeAkte', 'pocket', 'stampField', 'oneAkteOnly', 'closeFirst', 'stampTaken', 'alreadyStamped', 'noOpenAkte', 'putBack'],
+  desk: ['day', 'stack', 'pruefvermerk', 'akte', 'followUpId', 'colPosition', 'colAmount', 'colDecision', 'emptyDesk', 'stamps', 'outbox', 'outboxButton', 'stampFirst', 'amountLabel', 'amountPlaceholder', 'inquiryHeading', 'inquiryRequired', 'markHint', 'markHeading', 'markOptional', 'markCount', 'markClear', 'akteNoJob', 'markPair', 'markSide', 'markRemove', 'closeAkte', 'pocket', 'stampField', 'oneAkteOnly', 'closeFirst', 'stampTaken', 'alreadyStamped', 'noOpenAkte', 'putBack', 'closingHeading', 'homeStored'],
   verdict: ['anerkennen', 'streichen', 'offen'],
   codex: ['open', 'close', 'day', 'locked', 'new', 'simplified', 'sourceSeparator', 'searchPlaceholder', 'hits', 'hint', 'coverTitle', 'coverSubtitle', 'coverStand', 'runningHeadLeft', 'runningHeadRight', 'deliveryHeading', 'register', 'tabRegister', 'lockedSheet', 'nextPage', 'prevPage', 'noHits', 'searchClear', 'readMode'],
-  evaluation: ['heading', 'noErrors', 'errorsToday', 'speaker', 'markOk', 'markWrong', 'result', 'followUpName', 'correct', 'wrong', 'errorStamp', 'errorDetail', 'notGiven', 'solution', 'positionHeading', 'questionHeading', 'correctStamp', 'ruleSeparator', 'closeDay', 'amountGiven', 'inquiryGiven', 'discrepancyHeading', 'errorAbout', 'inquiryCorrect', 'inquiryAnswer', 'ruleJump'],
-  end: ['heading', 'colDay', 'colErrors', 'toStart'],
+  evaluation: ['heading', 'noErrors', 'errorsToday', 'speaker', 'markOk', 'markWrong', 'result', 'followUpName', 'correct', 'wrong', 'errorStamp', 'errorDetail', 'notGiven', 'solution', 'positionHeading', 'questionHeading', 'correctStamp', 'ruleSeparator', 'closeDay', 'amountGiven', 'inquiryGiven', 'discrepancyHeading', 'errorAbout', 'inquiryCorrect', 'inquiryAnswer', 'ruleJump', 'leftAt'],
+  end: ['heading', 'colDay', 'colErrors', 'toStart', 'backlog', 'backlogOne'],
   calculator: ['heading', 'clear', 'equals', 'decimal', 'error', 'add', 'subtract', 'multiply', 'divide', 'backspace'],
   calendar: ['heading', 'prevMonth', 'nextMonth', 'monthYear', 'countHint', 'countStart', 'countResult', 'countResultOne'],
   pinboard: ['label', 'newClues', 'new', 'close', 'hand', 'handEmpty', 'placeHint', 'placed', 'wrong', 'questionFrom', 'questionOwn', 'answered', 'progress', 'given', 'answer', 'newClue', 'questionNotice', 'questionNoticeOwn', 'solvedNotice', 'pinned', 'alreadyPinned', 'discard', 'empty', 'cardTitle', 'cardLine', 'cardStamp', 'archive', 'archiveDay', 'archiveEmpty', 'copy', 'copyClose', 'carbonFolder'],
   drawer: ['label', 'stuck', 'title', 'empty', 'close', 'stored'],
   settings: ['heading', 'effects', 'effectsAus', 'effectsReduziert', 'effectsVoll', 'sound', 'volume', 'music', 'percent'],
   error: ['heading'],
-  aria: ['prologue', 'deskEvent', 'codex', 'codexSearch', 'bookmarks', 'lockedPage', 'paper', 'officeStamp', 'pruefvermerk', 'worksurface', 'tools', 'calculator', 'amountInput', 'markableLine', 'calcDisplay', 'calcAdd', 'calcSubtract', 'calcMultiply', 'calcDivide', 'calcDecimal', 'calcClear', 'calcEquals', 'calcBackspace', 'markRemove', 'codexPage', 'codexBook', 'calendar', 'calendarDay', 'calendarHoliday', 'inbox', 'folder', 'folderStamped', 'pinboard', 'pinCard', 'pinnableLine', 'pinnableStamp', 'drawer', 'copy', 'question', 'questionAnswered', 'hand'],
+  aria: ['prologue', 'deskEvent', 'codex', 'codexSearch', 'bookmarks', 'lockedPage', 'paper', 'officeStamp', 'pruefvermerk', 'worksurface', 'tools', 'calculator', 'amountInput', 'markableLine', 'calcDisplay', 'calcAdd', 'calcSubtract', 'calcMultiply', 'calcDivide', 'calcDecimal', 'calcClear', 'calcEquals', 'calcBackspace', 'markRemove', 'codexPage', 'codexBook', 'calendar', 'calendarDay', 'calendarHoliday', 'inbox', 'folder', 'folderStamped', 'pinboard', 'pinCard', 'pinnableLine', 'pinnableStamp', 'drawer', 'copy', 'question', 'questionAnswered', 'hand', 'clock', 'homeCard', 'eventCard', 'closing'],
 } as const;
 
 type Keys = typeof KEYS;
@@ -74,9 +74,11 @@ export function initTexts(raw: unknown): void {
 
 export const textsReady = (): boolean => texts !== null;
 
+/** Fills `{name}` placeholders, also in texts from the content (`metagame.closing`). */
+export const fill = (s: string, params: UiParams = {}): string => s.replace(/\{(\w+)\}/g, (m, name: string) => (name in params ? String(params[name]) : m));
+
 /** The text for `key`, with `{name}` placeholders filled from `params`. */
 export function t(key: UiKey, params: UiParams = {}): string {
   if (!texts) throw new Error(`Oberflächentexte nicht geladen (${key})`);
-  const s = texts.get(key)!;
-  return s.replace(/\{(\w+)\}/g, (m, name: string) => (name in params ? String(params[name]) : m));
+  return fill(texts.get(key)!, params);
 }

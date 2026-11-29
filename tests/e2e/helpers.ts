@@ -272,7 +272,8 @@ export async function enter(page: Page, id: string, s: Solution, way: Way = 'cli
  */
 export async function closeDeskEvents(page: Page, way: 'click' | 'keys' = 'click'): Promise<string[]> {
   const seen: string[] = [];
-  const overlay = page.locator('.desk-event');
+  // Story events only; event card and closing time are dialogs of their own (SPEC 7.9).
+  const overlay = page.locator('.desk-event[data-event]');
   // An event comes right after the render that files the Akte.
   await page.waitForTimeout(30);
   while (await overlay.isVisible()) {
@@ -294,7 +295,15 @@ export async function solveNext(page: Page, answer: (id: string) => Solution = s
   return id;
 }
 
-export async function playDay(page: Page, opts: { reloadAfter?: number; answer?: (id: string) => Solution; way?: Way } = {}) {
+/** An event card on the day card gets option `option` (default the first, SPEC 11), then „Weiter“. */
+export async function chooseCard(page: Page, option = 0) {
+  await key(page, `event-option-${option}`).click();
+  await key(page, 'event-card-continue').click();
+  await expect(page.locator('[data-event-card]')).toHaveCount(0);
+}
+
+export async function playDay(page: Page, opts: { reloadAfter?: number; answer?: (id: string) => Solution; way?: Way; option?: number } = {}) {
+  if (await page.locator('[data-event-card]').isVisible()) await chooseCard(page, opts.option);
   await key(page, 'begin').click();
   let n = 0;
   while (await page.locator('.screen.desk').isVisible()) {
@@ -324,6 +333,34 @@ export interface StartOpts {
   board?: object;
   /** Events with `at` already shown, per day (SPEC 9); their unlocks count as done. */
   eventsShown?: Record<number, number[]>;
+  /**
+   * Event cards (SPEC 4c): by default every card up to and including `day` is
+   * chosen with its first option (as a perfect player would). `'open'`: the card
+   * of `day` waits for a choice. A number: that option for the cards of `day`.
+   */
+  card?: 'open' | number;
+  /** Results already filed (e.g. earlier Akten of the same day), replacing `filed`. */
+  results?: object[];
+  /** Follow-ups earned before (SPEC 4.6). */
+  pendingFollowUps?: { akteId: string; day: number }[];
+  /** Metagame of the save (SPEC 9), e.g. a late day or a backlog. */
+  meta?: { late?: number[]; backlog?: { akteId: string; day: number }[]; closingAsked?: { day: number; answer: string } | null };
+}
+
+/** Choices and flags of the event cards up to `day`, as `startAtDay` saves them. */
+function cardChoices(day: number, card: StartOpts['card']) {
+  const eventChoices: Record<string, number> = {};
+  const flags: string[] = [];
+  for (const d of raw.days) {
+    if (d.day > day || (d.day === day && card === 'open')) continue;
+    for (const e of d.storyEvents) {
+      if (e.type !== 'event') continue;
+      const option = d.day === day && typeof card === 'number' ? card : 0;
+      eventChoices[e.id] = option;
+      for (const f of e.options[option].sets) if (!flags.includes(f)) flags.push(f);
+    }
+  }
+  return { eventChoices, flags };
 }
 
 export async function startAtDay(page: Page, day: number, opts: StartOpts = {}) {
@@ -340,7 +377,7 @@ export async function startAtDay(page: Page, day: number, opts: StartOpts = {}) 
     .filter((c: { followUp?: { arrivesOnDay: number } }) => c.followUp?.arrivesOnDay === day)
     .map((c: { id: string }) => `${c.id}/folge`);
   const queue = opts.queue ?? [...followUps, ...raw.days.find((d: { day: number }) => d.day === day).cases];
-  const results = opts.filed ? filedBefore(day) : [];
+  const results = opts.results ?? (opts.filed ? filedBefore(day) : []);
   const save = {
     version: 2,
     day,
@@ -350,8 +387,13 @@ export async function startAtDay(page: Page, day: number, opts: StartOpts = {}) 
     results,
     ...(opts.board ? { board: opts.board } : {}),
     ...(opts.eventsShown ? { eventsShown: opts.eventsShown } : {}),
-    pendingFollowUps: [],
+    pendingFollowUps: opts.pendingFollowUps ?? [],
     tools,
+    ...cardChoices(day, opts.card),
+    meters: { rating: 0, gerri: 0, home: 0 },
+    late: opts.meta?.late ?? [],
+    backlog: opts.meta?.backlog ?? [],
+    closingAsked: opts.meta?.closingAsked ?? null,
     settings: { effects: opts.effects ?? 'voll', volume: 0.7, music: 0.5 },
     // Without `codex` unless given: like a save from before SPEC 0.3.2.
     ...(opts.codex ? { codex: opts.codex } : {}),

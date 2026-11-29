@@ -23,7 +23,10 @@ import type {
   ToolSchema,
   ClueSchema,
   QuestionSchema,
+  MetagameSchema,
+  ClockSchema,
 } from './schema';
+export type { Condition } from './schema';
 
 export type Stamp = z.infer<typeof StampSchema>;
 export type PositionVerdict = z.infer<typeof PositionVerdictSchema>;
@@ -51,6 +54,8 @@ export type Representative = z.infer<typeof RepresentativeSchema>;
 export type Case = z.infer<typeof CaseSchema>;
 export type Content = z.infer<typeof ContentSchema>;
 export type Texts = z.infer<typeof TextsSchema>;
+export type Metagame = z.infer<typeof MetagameSchema>;
+export type Clock = z.infer<typeof ClockSchema>;
 
 export const isAmountDecision = (d: EDecision): d is AmountDecision => 'answerType' in d;
 
@@ -140,7 +145,10 @@ export interface CaseError {
 
 export interface CaseResult {
   akteId: string;
+  /** Day the Akte was filed (and is evaluated on). */
   day: number;
+  /** For an Akte from the backlog: the day it first came (SPEC 4e). Its time follows that day. */
+  from?: number;
   answer: Answer;
   errors: CaseError[];
 }

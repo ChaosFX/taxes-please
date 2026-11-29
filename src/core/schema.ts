@@ -22,7 +22,8 @@ const text = z.string().min(1);
 export const ToolSchema = z.enum(['calculator', 'calendar', 'pinboard', 'drawer', 'marking']);
 
 export const EventEffectsSchema = z.strictObject({
-  time: z.number().int(),
+  /** Quarter hours the choice costs, ≤ 0 (SPEC 3). */
+  time: z.number().int().max(0, 'effects.time darf nicht über 0 liegen'),
   rating: z.number().int(),
   gerri: z.number().int(),
   home: z.number().int(),
@@ -41,21 +42,57 @@ const at = StoryAtSchema.optional();
 /** A cut-out article from Sedlak's folder: date and margin note (SPEC 3, 7.8). */
 export const ClippingSchema = z.strictObject({ date: text, note: text.optional(), noteFrom: text.optional() });
 
+/** Condition of a story event (SPEC 3, Bedingungen). */
+export type Condition =
+  | { flag: string }
+  | { case: string; stamp: 'bescheid' | 'ergaenzung' }
+  | { answered: string }
+  | { late: number }
+  | { not: Condition }
+  | { all: Condition[] }
+  | { any: Condition[] };
+
+export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
+  z.union([
+    z.strictObject({ flag: text }),
+    z.strictObject({ case: text, stamp: StampSchema }),
+    z.strictObject({ answered: text }),
+    z.strictObject({ late: z.number().int().positive() }),
+    z.strictObject({ not: ConditionSchema }),
+    z.strictObject({ all: z.array(ConditionSchema).min(1, 'all darf nicht leer sein') }),
+    z.strictObject({ any: z.array(ConditionSchema).min(1, 'any darf nicht leer sein') }),
+  ]),
+);
+const condition = ConditionSchema.optional();
+
+export const NoteEventSchema = z.strictObject({
+  type: z.literal('note'),
+  from: text,
+  text,
+  title: text.optional(),
+  keep: z.enum(['drawer', 'home']).optional(),
+  at,
+  condition,
+  provisional,
+});
+
 export const StoryEventSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('note'), from: text, text, title: text.optional(), keep: z.literal('drawer').optional(), at, provisional }),
-  z.strictObject({ type: z.literal('dialog'), from: text, text, at, provisional }),
-  z.strictObject({ type: z.literal('newspaper'), from: text, headline: text, text, clipping: ClippingSchema.optional(), at, provisional }),
-  z.strictObject({ type: z.literal('call'), from: text, text, at, provisional }),
+  NoteEventSchema,
+  z.strictObject({ type: z.literal('dialog'), from: text, text, at, condition, provisional }),
+  z.strictObject({ type: z.literal('newspaper'), from: text, headline: text, text, clipping: ClippingSchema.optional(), at, condition, provisional }),
+  z.strictObject({ type: z.literal('call'), from: text, text, at, condition, provisional }),
   z.strictObject({ type: z.literal('unlock'), feature: ToolSchema, at, provisional }),
   z.strictObject({
     type: z.literal('event'),
     id: text,
     text,
     at,
+    condition,
     provisional,
     options: z
-      .array(z.object({ text, effects: EventEffectsSchema, sets: z.array(text) }))
-      .min(1),
+      .array(z.strictObject({ text, effects: EventEffectsSchema, sets: z.array(text) }))
+      .min(2, 'eine Ereigniskarte braucht mindestens zwei Optionen')
+      .max(3, 'eine Ereigniskarte hat höchstens drei Optionen'),
   }),
   z.strictObject({ type: z.literal('actSummary'), act: z.number().int().positive(), provisional }),
 ]);
@@ -85,6 +122,8 @@ export const DaySchema = z.object({
   cases: z.array(text),
   storyEvents: z.array(StoryEventSchema),
   questions: z.array(QuestionSchema).optional(),
+  /** Quarter hours per Akte on this day (SPEC 3, Metagame). */
+  caseTime: z.number().int().min(1).optional(),
 });
 
 export const DocumentSchema = z.object({
@@ -172,8 +211,12 @@ export const RepresentativeSchema = z.object({
   stampVisible: z.boolean(),
 });
 
+/** Quarter hours (SPEC 3, Metagame). */
+const quarters = z.number().int().min(1);
+
 const FollowUpBase = {
   arrivesOnDay: z.number().int().positive(),
+  time: quarters.optional(),
   documents: z.array(DocumentSchema).min(1),
   correctStamp: StampSchema,
 };
@@ -189,6 +232,7 @@ const CaseBase = {
   representative: RepresentativeSchema.optional(),
   documents: z.array(DocumentSchema).min(1),
   correctStamp: StampSchema,
+  time: quarters.optional(),
 };
 
 export const WerbungskostenCaseSchema = z.object({
@@ -251,8 +295,38 @@ export const PrologueScreenSchema = z.strictObject({ title: text.optional(), tex
 /** Prologue of an act, with the first day of that act (built by the loader from `prologue` of each file). */
 export const ActPrologueSchema = z.strictObject({ act: z.number().int().positive(), firstDay: z.number().int().positive(), screens: z.array(PrologueScreenSchema).min(1) });
 
+// ---------- Metagame (SPEC 3, ab 0.7.0) ----------
+
+/** `HH:MM` on a quarter hour. */
+const clockTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):(00|15|30|45)$/, 'Uhrzeit im Format HH:MM auf einer Viertelstunde');
+
+export const ClockSchema = z.strictObject({
+  start: clockTime,
+  leave: clockTime,
+  caseTime: quarters,
+  followUpTime: quarters,
+  ergaenzungTime: z.number().int().min(0),
+});
+
+export const ClosingSchema = z.strictObject({ text, textOne: text, overtime: text, home: text, provisional });
+
+export const MetagameSchema = z.strictObject({
+  clock: ClockSchema,
+  closing: ClosingSchema,
+  home: z.strictObject({ lateNote: NoteEventSchema.optional() }).optional(),
+});
+
+/** Metagame of one act file with the days it applies to; filled by the loader. */
+export const ActMetagameSchema = z.strictObject({ act: z.number().int(), days: z.array(z.number().int().positive()), metagame: MetagameSchema });
+
 export const ContentSchema = z.object({
   meta: MetaSchema,
+  /** `metagame` of a single act file (SPEC 3). The loader turns it into `metagames`. */
+  metagame: MetagameSchema.optional(),
+  /** Metagame of all acts; filled by the loader. */
+  metagames: z.array(ActMetagameSchema).optional(),
   /** `prologue` of a single act file (SPEC 3). The loader turns it into `prologues`. */
   prologue: z.array(PrologueScreenSchema).min(1).optional(),
   /** Prologues of all acts; filled by the loader. */
