@@ -9,7 +9,7 @@
  *  1. window light from the left with the soft shadow of a box window's cross,
  *  2. the cone of the banker's lamp on the pad (and the lamp itself, seen from above),
  *  3. vignette towards the edges,
- *  4. film grain (moves only with „voll“, a little stronger at level 2),
+ *  4. film grain, a little stronger at level 2 (it stands still),
  *  5. rain from level 1.5 and only with „voll“: drop shadows running down in the window light.
  */
 import { ACCENTS } from '../palette';

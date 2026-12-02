@@ -1385,10 +1385,11 @@ html[data-effects='voll'] .reiter:hover:not(:disabled), html[data-effects='reduz
 .atmo-window { inset: 0; background: linear-gradient(105deg, var(--window-light), transparent 48%); }
 .atmo-cross {
   left: -120px; top: 40px; width: 760px; height: 700px; background: var(--window-light);
-  transform: skewX(-16deg) rotate(-4deg); filter: blur(14px); mix-blend-mode: screen; opacity: 0.9;
-  -webkit-mask-image: linear-gradient(90deg, #000 0 46%, transparent 46% 52%, #000 52%), linear-gradient(#000 0 44%, transparent 44% 50%, #000 50%), linear-gradient(90deg, #000, transparent 92%);
+  transform: skewX(-16deg) rotate(-4deg); mix-blend-mode: screen; opacity: 0.9;
+  /* Soft edges come from the gradients of the mask, not from a blur filter (cheap to repaint). */
+  -webkit-mask-image: linear-gradient(90deg, #000 0 41%, transparent 46% 52%, #000 57%), linear-gradient(#000 0 39%, transparent 44% 50%, #000 55%), radial-gradient(ellipse 60% 55% at 35% 50%, #000 40%, transparent 100%);
   -webkit-mask-composite: source-in, source-in;
-  mask-image: linear-gradient(90deg, #000 0 46%, transparent 46% 52%, #000 52%), linear-gradient(#000 0 44%, transparent 44% 50%, #000 50%), linear-gradient(90deg, #000, transparent 92%);
+  mask-image: linear-gradient(90deg, #000 0 41%, transparent 46% 52%, #000 57%), linear-gradient(#000 0 39%, transparent 44% 50%, #000 55%), radial-gradient(ellipse 60% 55% at 35% 50%, #000 40%, transparent 100%);
   mask-composite: intersect;
 }
 /* 5. Rain: drop shadows in the window light, from level 1.5 with effects „voll“. */
@@ -1399,10 +1400,8 @@ html[data-effects='voll'] .atmo-rain { transition: opacity 1.5s linear; }
 .atmo-lamp-glow { inset: 0; background: radial-gradient(ellipse 520px 380px at 560px 520px, var(--lamp-glow), transparent 72%); mix-blend-mode: screen; }
 /* 3. Vignette towards the edges. */
 .atmo-vignette { inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 45%, var(--vignette)); }
-/* 4. Film grain, a little stronger at night; it only moves with „voll“. */
-.atmo-grain { inset: -80px; background-image: var(--grain); opacity: calc(0.55 + var(--light) * 0.3); }
-html[data-effects='voll'] .atmo-grain { animation: grain 0.9s steps(6) infinite; }
-@keyframes grain { 0% { translate: 0 0; } 20% { translate: -31px 17px; } 40% { translate: 23px -41px; } 60% { translate: -47px -13px; } 80% { translate: 37px 29px; } 100% { translate: 0 0; } }
+/* 4. Film grain, a little stronger at night. It stands still: moving it cost too much time on every render of the stage. */
+.atmo-grain { inset: 0; background-image: var(--grain); opacity: calc(0.55 + var(--light) * 0.3); }
 /* The banker's lamp at the front edge of the desk, left of the drawer, seen from above: it covers no place to put things. */
 .desk-lamp { left: 300px; top: 758px; width: 160px; height: 64px; filter: drop-shadow(5px 7px 6px rgba(0, 0, 0, 0.55)); }
 .desk-lamp .lamp-lit { opacity: calc(0.12 + var(--light) * 0.3); }
