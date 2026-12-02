@@ -312,8 +312,15 @@ export const ClockSchema = z.strictObject({
 
 export const ClosingSchema = z.strictObject({ text, textOne: text, overtime: text, home: text, provisional });
 
+/**
+ * Light curve of an act (SPEC 3, `light`, ab 0.8.0): points `["HH:MM", level]`,
+ * level 0 (morning) to 2 (night). Order and count are checked by the loader.
+ */
+export const LightSchema = z.array(z.tuple([clockTime, z.number().min(0, 'Lichtstufe mindestens 0').max(2, 'Lichtstufe höchstens 2')]));
+
 export const MetagameSchema = z.strictObject({
   clock: ClockSchema,
+  light: LightSchema.optional(),
   closing: ClosingSchema,
   home: z.strictObject({ lateNote: NoteEventSchema.optional() }).optional(),
 });

@@ -315,7 +315,7 @@ function crossCheck(c: Content): string[] {
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
-/** `metagame` of every act file (SPEC 3, Metagame): clock, placeholders of `closing`, `lateNote`, every day covered. */
+/** `metagame` of every act file (SPEC 3, Metagame): clock, light curve, placeholders of `closing`, `lateNote`, every day covered. */
 function checkMetagame(c: Content): string[] {
   const problems: string[] = [];
   const all = c.metagames ?? [];
@@ -331,6 +331,13 @@ function checkMetagame(c: Content): string[] {
       const v = m.closing[key];
       if (typeof v !== 'string') continue;
       for (const p of placeholders(v)) if (!ok.includes(p)) problems.push(`${at}: closing.${key} hat den unbekannten Platzhalter {${p}}`);
+    }
+    if (m.light) {
+      if (m.light.length < 2) problems.push(`${at}: light braucht mindestens zwei Stützpunkte`);
+      m.light.forEach(([t], i) => {
+        const prev = m.light![i - 1];
+        if (prev && minutesOf(t) <= minutesOf(prev[0])) problems.push(`${at}: light ${t} muss nach ${prev[0]} liegen (streng aufsteigend)`);
+      });
     }
     if (m.home?.lateNote && m.home.lateNote.keep !== 'home') problems.push(`${at}: home.lateNote braucht keep „home“`);
   }

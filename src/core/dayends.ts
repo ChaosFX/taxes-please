@@ -18,7 +18,7 @@ import {
   type GameState,
 } from './game';
 import { getAkte } from './loader';
-import { clockOf, leaveOf } from './metagame';
+import { clockOf, leaveOf, lightLevel } from './metagame';
 import type { Content } from './types';
 
 /*
@@ -33,6 +33,8 @@ export interface DayEnd {
   end: number;
   /** True if the day ends after `clock.leave`. */
   late: boolean;
+  /** Light level at the end of the day (SPEC 7.10, 10.5). */
+  light: number;
 }
 
 export interface DayEndReport extends DayEnd {
@@ -69,7 +71,7 @@ function playDay(content: Content, s: GameState, option: number): GameState {
 
 const endOf = (content: Content, s: GameState): DayEnd => {
   const end = clockOf(content, s);
-  return { day: s.day, end, late: end > leaveOf(content, s.day) };
+  return { day: s.day, end, late: end > leaveOf(content, s.day), light: lightLevel(content, end, s.day) };
 };
 
 /**

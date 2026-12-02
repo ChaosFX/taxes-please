@@ -145,3 +145,30 @@ export function lateNoteFor(content: Content, state: Pick<MetaState, 'late'>, da
   if (prev === null || !state.late.includes(prev)) return null;
   return metagameFor(content, day).home?.lateNote ?? null;
 }
+
+/**
+ * Light level 0 (morning) to 2 (night) at the clock `quarters` of `day`
+ * (SPEC 3, `light`; SPEC 7.10): linear between two points of `metagame.light`,
+ * the first point's level before it, the last point's after it, always 0
+ * without `light`. The code knows no hour of dusk: the curve is content.
+ */
+export function lightLevel(content: Content, quarters: number, day?: number): number {
+  const light = (day === undefined ? content.metagames?.[0]?.metagame : metagameFor(content, day))?.light;
+  if (!light?.length) return 0;
+  const points = light.map(([t, level]) => [quartersOf(t), level] as const);
+  const first = points[0]!;
+  const last = points[points.length - 1]!;
+  if (quarters <= first[0]) return first[1];
+  if (quarters >= last[0]) return last[1];
+  for (let i = 1; i < points.length; i++) {
+    const [q1, l1] = points[i]!;
+    if (quarters > q1) continue;
+    const [q0, l0] = points[i - 1]!;
+    return l0 + ((l1 - l0) * (quarters - q0)) / (q1 - q0);
+  }
+  return last[1];
+}
+
+/** Light level of the current day at its clock (SPEC 7.10): only the clock moves it. */
+export const lightOf = (content: Content, state: Pick<MetaState, 'day' | 'results' | 'eventChoices' | 'backlog'>): number =>
+  lightLevel(content, clockOf(content, state), state.day);

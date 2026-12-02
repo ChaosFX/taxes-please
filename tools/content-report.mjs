@@ -5,7 +5,8 @@
  * Autoren im Chat-Projekt; läuft ohne Browser: `npm run content:report`.
  * Ab SPEC 0.7.0 zusätzlich je Tag das Tagesende bei richtiger Lösung (je
  * Option einer Ereigniskarte), berechnet mit `src/core` selbst, und die
- * Bedingungen der Story-Ereignisse.
+ * Bedingungen der Story-Ereignisse. Ab 0.8.0 auch die Lichtkurve und die
+ * Lichtstufe am Tagesende.
  */
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,7 +31,9 @@ const provisional = [];
 /** Content as the game loads it: day ends need the whole act. */
 const content = core.loadContentFiles(files.map((name) => ({ name, data: JSON.parse(readFileSync(join(dir, name), 'utf8')) })));
 const ends = new Map(core.dayEnds(content).map((d) => [d.day, d]));
-const endText = (e) => `${core.formatClock(e.end)}${e.late ? ' (nach Dienstschluss)' : ''}`;
+/** Light level with a decimal comma (SPEC 7.10). */
+const lightText = (l) => (Math.round(l * 100) / 100).toLocaleString('de-AT');
+const endText = (e) => `${core.formatClock(e.end)}${e.late ? ' (nach Dienstschluss)' : ''}, Lichtstufe ${lightText(e.light)}`;
 /** A condition in short (SPEC 3, Bedingungen). */
 const cond = (c) =>
   'flag' in c ? `Merker ${c.flag}`
@@ -54,7 +57,9 @@ for (const name of files) {
   if (data.prologue?.length) out.push('');
   if (data.metagame) {
     const c = data.metagame.clock;
-    out.push(`Uhr: Dienstbeginn ${c.start}, Gehen ${c.leave}, je Akte ${c.caseTime}, je Folgeakte ${c.followUpTime}, Ergänzungsersuchen +${c.ergaenzungTime} (Viertelstunden)`, '');
+    out.push(`Uhr: Dienstbeginn ${c.start}, Gehen ${c.leave}, je Akte ${c.caseTime}, je Folgeakte ${c.followUpTime}, Ergänzungsersuchen +${c.ergaenzungTime} (Viertelstunden)`);
+    const light = data.metagame.light;
+    out.push(light ? `Licht: ${light.map(([t, l]) => `${t} Stufe ${lightText(l)}`).join(', ')}` : 'Licht: keine Kurve (immer Stufe 0)', '');
     if (data.metagame.closing.provisional) provisional.push(`metagame.closing: ${short(data.metagame.closing.text)}`);
     const late = data.metagame.home?.lateNote;
     if (late?.provisional) provisional.push(`metagame.home.lateNote: ${short(late.text)}`);
