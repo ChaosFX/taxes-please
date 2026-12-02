@@ -1,0 +1,295 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Auftrag 09 – Wiener Noir, Vorschau</title>
+<style>body{margin:0;padding:24px;background:#1a1612;color:#e6dcc6;font:15px/1.5 system-ui,sans-serif}h1{font-size:22px}section{margin:0 0 36px;max-width:820px}h2{font-size:17px;margin:0 0 8px}iframe{width:100%;border:0;background:#111;display:block}pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;color:#bfb49c;background:#221d18;padding:12px;margin:8px 0 0}</style></head>
+<body><h1>Auftrag 09 – Wiener Noir: Vorschau der Bauteile</h1>
+<p>Stand Design System „Taxes Please – Wiener Noir“, Entwurf 2 vom 1.12.2026. Werte: <code>09-wiener-noir-tokens.json</code>. Diese Datei ist Referenz zum Ansehen, kein Code zum Übernehmen. Lokal im Browser öffnen, die Schriften kommen von Google Fonts.</p>
+<section><h2>Das Licht folgt der Wanduhr (Schieberegler)</h2><iframe height="440" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Courier+Prime:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;background:#111;font-family:var(--font-type);color:#d9d0bc}
+.wrap{padding:12px;max-width:760px}
+.scene{position:relative;height:300px;overflow:hidden;background:var(--room);transition:background .6s}
+.wall{position:absolute;left:0;right:0;top:0;height:32%;background:var(--wall)}
+.win{position:absolute;left:5%;top:10%;width:20%;height:72%;background:var(--window);border:6px solid var(--wood-2)}
+.win:before{content:&quot;&quot;;position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2px;background:var(--wood-2)}
+.rain .win{background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.10) 0 1px,transparent 1px 7px)}
+.clock{position:absolute;left:50%;top:12%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#e9e4d6;border:3px solid #222;box-sizing:border-box}
+.clock.late{border-color:var(--stamp-red)}
+.clock i,.clock b{position:absolute;left:50%;top:50%;width:2px;margin-left:-1px;background:#111;transform-origin:50% 0}
+.clock i{height:17px}.clock b{height:11px;width:3px}
+.desk{position:absolute;left:0;right:0;top:32%;bottom:0;background:repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 2px,transparent 2px 9px),linear-gradient(180deg,var(--wood-1),var(--wood-2))}
+.pad{position:absolute;left:20%;right:10%;top:12%;bottom:10%;background:var(--pad);border:5px solid var(--pad-edge)}
+.paper{position:absolute;left:36%;top:20%;width:26%;height:60%;background:var(--paper);box-shadow:var(--shadow-paper);transform:rotate(-1.5deg);padding:10px;box-sizing:border-box;font-size:10px;line-height:14px;color:var(--ink)}
+.paper b{letter-spacing:.06em}
+.lamp{position:absolute;left:4%;top:-8%;width:80px;height:90px}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 45% 62%,var(--lamp-glow),transparent 70%);mix-blend-mode:screen;pointer-events:none}
+.winlight{position:absolute;inset:0;background:linear-gradient(110deg,var(--window-light),transparent 45%);pointer-events:none}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 58%,transparent 45%,var(--vignette));pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 2px}
+.ctl input{flex:1 1 260px;accent-color:#c9a95a}
+.t{font-weight:700;font-size:20px;color:#fff;min-width:64px}
+.ctl button{font:inherit;font-size:13px;background:#2a2520;color:#d9d0bc;border:1px solid #5a5040;padding:5px 10px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:#c9a95a;color:#1a1612;border-color:#c9a95a}
+.info{font-size:12px;color:#a89f8b;padding:0 2px}
+.info .late{color:#e0796b}
+.probe{display:none}
+&lt;/style&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+ &lt;div class=&quot;scene&quot; id=&quot;sc&quot;&gt;
+  &lt;div class=&quot;wall&quot;&gt;&lt;div class=&quot;win&quot;&gt;&lt;/div&gt;&lt;div class=&quot;clock&quot; id=&quot;ck&quot;&gt;&lt;i id=&quot;hm&quot;&gt;&lt;/i&gt;&lt;b id=&quot;hh&quot;&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;desk&quot;&gt;&lt;div class=&quot;pad&quot;&gt;&lt;/div&gt;&lt;div class=&quot;paper&quot;&gt;&lt;b&gt;PRÜFVERMERK&lt;/b&gt;&lt;br&gt;Akte 7-3 · Edlinger&lt;br&gt;Tourneelogistik&lt;br&gt;28.000,00 €&lt;/div&gt;
+   &lt;svg class=&quot;lamp&quot; viewBox=&quot;0 0 60 70&quot;&gt;&lt;rect x=&quot;27&quot; y=&quot;30&quot; width=&quot;4&quot; height=&quot;34&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;rect x=&quot;16&quot; y=&quot;62&quot; width=&quot;26&quot; height=&quot;6&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;path d=&quot;M6 30 Q29 8 54 30 Z&quot; fill=&quot;#2f6a4a&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;div class=&quot;winlight&quot;&gt;&lt;/div&gt;&lt;div class=&quot;glow&quot;&gt;&lt;/div&gt;&lt;div class=&quot;vig&quot;&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;ctl&quot;&gt;
+  &lt;span class=&quot;t&quot; id=&quot;tt&quot;&gt;7:30&lt;/span&gt;
+  &lt;input id=&quot;r&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;42&quot; step=&quot;1&quot; value=&quot;0&quot; aria-label=&quot;Uhrzeit&quot;&gt;
+  &lt;button id=&quot;apr&quot; aria-pressed=&quot;true&quot;&gt;Akt I · April&lt;/button&gt;
+  &lt;button id=&quot;dec&quot; aria-pressed=&quot;false&quot;&gt;Akt IV · Dezember&lt;/button&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;info&quot; id=&quot;inf&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;probe&quot; data-theme=&quot;morgen&quot; id=&quot;p0&quot;&gt;&lt;/div&gt;&lt;div class=&quot;probe&quot; data-theme=&quot;lampe&quot; id=&quot;p1&quot;&gt;&lt;/div&gt;&lt;div class=&quot;probe&quot; data-theme=&quot;nacht&quot; id=&quot;p2&quot;&gt;&lt;/div&gt;
+&lt;script&gt;
+(function(){
+var V=[&#x27;room&#x27;,&#x27;wall&#x27;,&#x27;window&#x27;,&#x27;wood-1&#x27;,&#x27;wood-2&#x27;,&#x27;pad&#x27;,&#x27;pad-edge&#x27;,&#x27;paper&#x27;,&#x27;paper-shade&#x27;,&#x27;manila&#x27;,&#x27;lamp-glow&#x27;,&#x27;window-light&#x27;,&#x27;vignette&#x27;];
+var CURVES={
+ apr:[[&#x27;07:30&#x27;,0],[&#x27;11:00&#x27;,0],[&#x27;14:00&#x27;,1],[&#x27;16:00&#x27;,1.2],[&#x27;17:30&#x27;,2]],
+ dec:[[&#x27;07:30&#x27;,1.4],[&#x27;09:00&#x27;,0.6],[&#x27;12:00&#x27;,0.5],[&#x27;14:30&#x27;,1],[&#x27;16:00&#x27;,1.8],[&#x27;17:00&#x27;,2]]
+};
+var cur=&#x27;apr&#x27;;
+function m(s){var p=s.split(&#x27;:&#x27;);return +p[0]*60+ +p[1]}
+function parse(c){c=c.trim();var x;
+ if(c[0]===&#x27;#&#x27;){if(c.length===4)c=&#x27;#&#x27;+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16),1]}
+ x=c.match(/[\d.]+/g);return x?[+x[0],+x[1],+x[2],x[3]!==undefined?+x[3]:1]:[0,0,0,1]}
+var stops=[0,1,2].map(function(i){var cs=getComputedStyle(document.getElementById(&#x27;p&#x27;+i));var o={};V.forEach(function(v){o[v]=parse(cs.getPropertyValue(&#x27;--&#x27;+v))});o.shadow=cs.getPropertyValue(&#x27;--shadow-paper&#x27;);return o});
+function level(min){var k=CURVES[cur];if(min&lt;=m(k[0][0]))return k[0][1];for(var i=1;i&lt;k.length;i++){var a=m(k[i-1][0]),b=m(k[i][0]);if(min&lt;=b)return k[i-1][1]+(k[i][1]-k[i-1][1])*(min-a)/(b-a)}return k[k.length-1][1]}
+function mix(a,b,f){return &#x27;rgba(&#x27;+[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*f)}).join(&#x27;,&#x27;)+&#x27;,&#x27;+(a[3]+(b[3]-a[3])*f).toFixed(3)+&#x27;)&#x27;}
+var sc=document.getElementById(&#x27;sc&#x27;);
+function render(){var q=+document.getElementById(&#x27;r&#x27;).value,min=450+q*15,L=level(min),lo=Math.min(1,Math.floor(L)),f=L-lo;
+ V.forEach(function(v){sc.style.setProperty(&#x27;--&#x27;+v,mix(stops[lo][v],stops[lo+1][v],f))});
+ sc.style.setProperty(&#x27;--shadow-paper&#x27;,stops[Math.round(L)].shadow);
+ sc.classList.toggle(&#x27;rain&#x27;,L&gt;1.5);
+ var h=Math.floor(min/60),mm=min%60,t=h+&#x27;:&#x27;+(mm&lt;10?&#x27;0&#x27;:&#x27;&#x27;)+mm;document.getElementById(&#x27;tt&#x27;).textContent=t;
+ document.getElementById(&#x27;hm&#x27;).style.transform=&#x27;rotate(&#x27;+(180+mm*6)+&#x27;deg)&#x27;;document.getElementById(&#x27;hh&#x27;).style.transform=&#x27;rotate(&#x27;+(180+(h%12)*30+mm*0.5)+&#x27;deg)&#x27;;
+ var late=min&gt;=960;document.getElementById(&#x27;ck&#x27;).classList.toggle(&#x27;late&#x27;,late);
+ var name=L&lt;0.5?&#x27;Morgen&#x27;:L&lt;1.5?&#x27;Lampe&#x27;:&#x27;Nacht&#x27;;
+ document.getElementById(&#x27;inf&#x27;).innerHTML=&#x27;Lichtstufe &#x27;+L.toFixed(2)+&#x27; (&#x27;+name+&#x27;)&#x27;+(late?&#x27; · &lt;span class=&quot;late&quot;&gt;nach Dienstschluss: Überstunden&lt;/span&gt;&#x27;:&#x27;&#x27;);}
+document.getElementById(&#x27;r&#x27;).oninput=render;
+[&#x27;apr&#x27;,&#x27;dec&#x27;].forEach(function(id){document.getElementById(id).onclick=function(){cur=id;document.getElementById(&#x27;apr&#x27;).setAttribute(&#x27;aria-pressed&#x27;,id===&#x27;apr&#x27;);document.getElementById(&#x27;dec&#x27;).setAttribute(&#x27;aria-pressed&#x27;,id===&#x27;dec&#x27;);render()}});
+render();
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Tageslicht
+
+Die Wanduhr regelt jeden Tag das Licht: Aus der Uhrzeit wird eine Lichtstufe zwischen 0 (Morgen) und 2 (Nacht), und alle Raumfarben liegen stufenlos dazwischen.
+
+**So rechnet das Spiel**
+- Die Akt-Datei trägt eine Lichtkurve als Stützpunkte, zum Beispiel `metagame.light: [[&quot;07:30&quot;, 0], [&quot;11:00&quot;, 0], [&quot;14:00&quot;, 1], [&quot;16:00&quot;, 1.2], [&quot;17:30&quot;, 2]]`. Zwischen zwei Punkten wird linear gerechnet, davor und danach gilt der Randwert. Der Code kennt keine Uhrzeit, alles steht in den Daten.
+- Aus der Stufe mischt das Spiel die Raumfarben der beiden benachbarten Themes (0–1: `morgen` zu `lampe`, 1–2: `lampe` zu `nacht`): `room`, `wall`, `window`, `wood-1`, `wood-2`, `pad`, `pad-edge`, `paper`, `paper-shade`, `manila`, `lamp-glow`, `window-light`, `vignette`. Schatten nehmen die nächstgelegene Stufe.
+- Die Akzentfarben (Stempel, Bleistift, Kodex, Fokus) mischen nie mit.
+
+**Wann sich das Licht ändert**
+- Nur wenn die Uhr vorrückt: beim Ablegen einer Akte und durch Ereigniskarten. Nachschlagen kostet keine Zeit und ändert auch das Licht nicht.
+- Der Wechsel läuft bei Effekte „voll“ über etwa 2 Sekunden, bei „reduziert“ über 0,5 Sekunden, bei „aus“ sofort. So wird das Ablegen selbst spürbar: Mit jeder Akte rückt der Abend näher.
+- Nach Dienstschluss fällt die Kurve steil Richtung Nacht. Wer bleibt, sitzt sichtbar im Dunkeln, während die Uhr rot umrandet ist.
+
+**Die Jahreszeit steckt in der Kurve.** Jeder Akt hat seine eigene Kurve. Im April (Akt I) bleibt es bis Mittag hell, die Lampe geht am Nachmittag an. Im Dezember (Akt IV) ist es beim Dienstbeginn noch dunkel, mittags nur trüb, und um 16 Uhr ist Nacht. Die Spannungskurve des Spiels ergibt sich so von selbst aus dem Kalender.
+
+Regen am Fenster ab Stufe 1,5 und nur bei Effekte „voll“.
+</pre></section>
+<section><h2>Die drei Stützpunkte</h2><iframe height="620" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Courier+Prime:wght@400;700&amp;family=EB+Garamond:wght@400;600&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;background:#111;font-family:var(--font-type)}
+.row{display:flex;gap:12px;padding:12px;flex-wrap:wrap}
+.cell{flex:1 1 260px;min-width:240px}
+.scene{position:relative;height:250px;overflow:hidden;background:var(--room)}
+.wall{position:absolute;left:0;right:0;top:0;height:34%;background:var(--wall)}
+.wall:after{content:&quot;&quot;;position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.25)}
+.win{position:absolute;left:6%;top:10%;width:24%;height:70%;background:var(--window);border:5px solid var(--wood-2);box-shadow:inset 0 0 0 2px var(--wood-1)}
+.win:before{content:&quot;&quot;;position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--wood-2)}
+[data-theme=&quot;nacht&quot;] .win{background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.10) 0 1px,transparent 1px 7px),radial-gradient(circle at 70% 30%,rgba(255,200,120,.45),transparent 40%);background-color:var(--window)}
+.clock{position:absolute;right:12%;top:16%;width:34px;height:34px;border-radius:var(--radius-round);background:#e9e4d6;border:3px solid #222}
+.clock i{position:absolute;left:50%;top:50%;width:2px;height:12px;background:#111;transform-origin:50% 0;transform:rotate(180deg)}
+.clock b{position:absolute;left:50%;top:50%;width:2px;height:9px;background:#111;transform-origin:50% 0;transform:rotate(var(--h))}
+.desk{position:absolute;left:0;right:0;top:34%;bottom:0;background:repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 2px,transparent 2px 9px),linear-gradient(180deg,var(--wood-1),var(--wood-2))}
+.pad{position:absolute;left:22%;right:12%;top:14%;bottom:10%;background:var(--pad);border:4px solid var(--pad-edge)}
+.paper{position:absolute;left:34%;top:22%;width:30%;height:56%;background:var(--paper);box-shadow:var(--shadow-paper);transform:rotate(-1.5deg);padding:8px;box-sizing:border-box;font-size:8px;line-height:11px;color:var(--ink)}
+.paper b{display:block;letter-spacing:.04em;margin-bottom:3px}
+.paper .r{color:var(--pencil-red);font-family:var(--font-hand);font-size:13px}
+.lamp{position:absolute;left:5%;top:-6%;width:60px;height:70px}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 45% 62%,var(--lamp-glow),transparent 70%);mix-blend-mode:screen;pointer-events:none}
+.winlight{position:absolute;inset:0;background:linear-gradient(110deg,var(--window-light),transparent 45%);pointer-events:none}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 58%,transparent 45%,var(--vignette));pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;pointer-events:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;120&#x27; height=&#x27;120&#x27;%3E%3Cfilter id=&#x27;n&#x27;%3E%3CfeTurbulence type=&#x27;fractalNoise&#x27; baseFrequency=&#x27;.9&#x27; numOctaves=&#x27;2&#x27;/%3E%3C/filter%3E%3Crect width=&#x27;100%25&#x27; height=&#x27;100%25&#x27; filter=&#x27;url(%23n)&#x27;/%3E%3C/svg%3E&quot;)}
+.cap{color:#cfc6b2;font-size:12px;padding:6px 2px 0}
+.cap strong{color:#fff}
+&lt;/style&gt;
+&lt;div class=&quot;row&quot;&gt;
+ &lt;div class=&quot;cell&quot; data-theme=&quot;morgen&quot;&gt;&lt;div class=&quot;scene&quot; style=&quot;--h:120deg&quot;&gt;
+  &lt;div class=&quot;wall&quot;&gt;&lt;div class=&quot;win&quot;&gt;&lt;/div&gt;&lt;div class=&quot;clock&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;desk&quot;&gt;&lt;div class=&quot;pad&quot;&gt;&lt;/div&gt;&lt;div class=&quot;paper&quot;&gt;&lt;b&gt;PRÜFVERMERK&lt;/b&gt;Fachbuch 89,00 €&lt;br&gt;Kochkurs 140,00 €&lt;br&gt;&lt;span class=&quot;r&quot;&gt;?&lt;/span&gt;&lt;/div&gt;
+   &lt;svg class=&quot;lamp&quot; viewBox=&quot;0 0 60 70&quot;&gt;&lt;rect x=&quot;27&quot; y=&quot;30&quot; width=&quot;4&quot; height=&quot;34&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;rect x=&quot;16&quot; y=&quot;62&quot; width=&quot;26&quot; height=&quot;6&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;path d=&quot;M6 30 Q29 8 54 30 Z&quot; fill=&quot;#1f4a33&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;div class=&quot;winlight&quot;&gt;&lt;/div&gt;&lt;div class=&quot;glow&quot;&gt;&lt;/div&gt;&lt;div class=&quot;vig&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grain&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cap&quot;&gt;&lt;strong&gt;Stufe 0 · Morgen&lt;/strong&gt; · April vormittags&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;cell&quot; data-theme=&quot;lampe&quot;&gt;&lt;div class=&quot;scene&quot; style=&quot;--h:60deg&quot;&gt;
+  &lt;div class=&quot;wall&quot;&gt;&lt;div class=&quot;win&quot;&gt;&lt;/div&gt;&lt;div class=&quot;clock&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;desk&quot;&gt;&lt;div class=&quot;pad&quot;&gt;&lt;/div&gt;&lt;div class=&quot;paper&quot;&gt;&lt;b&gt;PRÜFVERMERK&lt;/b&gt;Rechnung ES-2025-118&lt;br&gt;Dekoration 4.236,70 €&lt;br&gt;&lt;span class=&quot;r&quot;&gt;schon wieder?&lt;/span&gt;&lt;/div&gt;
+   &lt;svg class=&quot;lamp&quot; viewBox=&quot;0 0 60 70&quot;&gt;&lt;rect x=&quot;27&quot; y=&quot;30&quot; width=&quot;4&quot; height=&quot;34&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;rect x=&quot;16&quot; y=&quot;62&quot; width=&quot;26&quot; height=&quot;6&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;path d=&quot;M6 30 Q29 8 54 30 Z&quot; fill=&quot;#2f7a52&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;div class=&quot;winlight&quot;&gt;&lt;/div&gt;&lt;div class=&quot;glow&quot;&gt;&lt;/div&gt;&lt;div class=&quot;vig&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grain&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cap&quot;&gt;&lt;strong&gt;Stufe 1 · Lampe&lt;/strong&gt; · April gegen 14 Uhr&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;cell&quot; data-theme=&quot;nacht&quot;&gt;&lt;div class=&quot;scene&quot; style=&quot;--h:270deg&quot;&gt;
+  &lt;div class=&quot;wall&quot;&gt;&lt;div class=&quot;win&quot;&gt;&lt;/div&gt;&lt;div class=&quot;clock&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;desk&quot;&gt;&lt;div class=&quot;pad&quot;&gt;&lt;/div&gt;&lt;div class=&quot;paper&quot;&gt;&lt;b&gt;PRÜFVERMERK&lt;/b&gt;Pernold &amp;amp; Partner&lt;br&gt;Zahlung Zypern&lt;br&gt;&lt;span class=&quot;r&quot;&gt;wer zeichnet?&lt;/span&gt;&lt;/div&gt;
+   &lt;svg class=&quot;lamp&quot; viewBox=&quot;0 0 60 70&quot;&gt;&lt;rect x=&quot;27&quot; y=&quot;30&quot; width=&quot;4&quot; height=&quot;34&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;rect x=&quot;16&quot; y=&quot;62&quot; width=&quot;26&quot; height=&quot;6&quot; fill=&quot;var(--gilt)&quot;/&gt;&lt;path d=&quot;M6 30 Q29 8 54 30 Z&quot; fill=&quot;#2f7a52&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;div class=&quot;winlight&quot;&gt;&lt;/div&gt;&lt;div class=&quot;glow&quot;&gt;&lt;/div&gt;&lt;div class=&quot;vig&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grain&quot; style=&quot;opacity:.28&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cap&quot;&gt;&lt;strong&gt;Stufe 2 · Nacht&lt;/strong&gt; · Überstunden, Dezember ab 16 Uhr&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Lichtstimmung
+
+Die Szene um den Tisch, die mit Uhr und Akt dunkler wird: Ölsockel-Wand, Kastenfenster, Bankerlampe, Lichtkegel, Vignette und Körnung.
+
+**Aufbau (von hinten nach vorn):** `room` → Wand (`wall`) mit Fenster (`window`) und Uhr → Tisch (`wood-1`, `wood-2`) → Unterlage (`pad`, `pad-edge`) → Papiere mit `shadow-paper` → Fensterlicht (`window-light`, linear von links) → Lampenkegel (`lamp-glow`, radial, `mix-blend-mode: screen`) → Vignette (`vignette`) → Körnung.
+
+**Regeln**
+- Licht- und Schattenebenen tragen `pointer-events: none` und liegen unter Overlays, Fokusring und Dialogen.
+- Die Vorschau zeigt die drei Stützpunkte. Im Spiel liegt das Licht stufenlos dazwischen und folgt der Wanduhr (siehe Tageslicht).
+- Regen am Fenster ab Lichtstufe 1,5 und nur bei Effekte „voll“. Er gehört auf die Atmosphäre-Ebene (Canvas), nicht ins DOM.
+- Der Lampenkegel liegt immer auf der Unterlage, nie auf Eingang oder Stempelhalter. Was außerhalb liegt, darf dunkler sein, muss aber lesbar bleiben (Text nur auf `paper`).
+</pre></section>
+<section><h2>Optionen im Prüfvermerk</h2><iframe height="240" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Courier+Prime:wght@400;700&amp;family=EB+Garamond:wght@400;600&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;padding:16px;background:var(--pad)}
+.sheet{background:var(--paper);color:var(--ink);font-family:var(--font-type);max-width:460px;padding:var(--space-4);box-shadow:var(--shadow-paper);transform:rotate(-.3deg)}
+h2{font-size:16px;letter-spacing:.04em;margin:0 0 var(--space-3)}
+.pos{display:flex;justify-content:space-between;font-size:15px;margin-top:var(--space-2)}
+.pos .amt{font-weight:700;white-space:nowrap}
+.opts{display:flex;gap:var(--space-6);margin:var(--space-1) 0 var(--space-3) var(--space-2)}
+.opt{position:relative;font:inherit;font-size:15px;background:none;border:0;padding:4px 6px;color:var(--ink);cursor:pointer}
+.opt:before{content:&quot;&quot;;display:inline-block;width:11px;height:11px;border:1.5px solid var(--ink);margin-right:7px;vertical-align:-1px}
+.opt svg{position:absolute;left:-8px;top:-6px;width:calc(100% + 16px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+.opt.chosen:before{background:linear-gradient(45deg,transparent 42%,var(--pencil-red) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--pencil-red) 42% 58%,transparent 58%)}
+.opt.locked{color:var(--ink-muted);cursor:default}
+.opt:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 6px var(--focus-ring)}
+.note{font-family:var(--font-hand);color:var(--pencil-grey);font-size:20px;margin-top:var(--space-2)}
+&lt;/style&gt;
+&lt;div class=&quot;sheet&quot;&gt;
+ &lt;h2&gt;PRÜFVERMERK&lt;/h2&gt;
+ &lt;div class=&quot;pos&quot;&gt;&lt;span&gt;Fachbuch Bilanzierung&lt;/span&gt;&lt;span class=&quot;amt&quot;&gt;89,00 €&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;opts&quot;&gt;&lt;button class=&quot;opt chosen&quot; aria-pressed=&quot;true&quot;&gt;anerkennen&lt;svg viewBox=&quot;0 0 100 40&quot; preserveAspectRatio=&quot;none&quot;&gt;&lt;path d=&quot;M8 22 C6 6 60 2 90 10 C102 15 96 34 60 36 C25 38 4 32 10 16&quot; fill=&quot;none&quot; stroke=&quot;var(--pencil-red)&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; vector-effect=&quot;non-scaling-stroke&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;button class=&quot;opt locked&quot; aria-pressed=&quot;false&quot; disabled&gt;streichen&lt;/button&gt;&lt;/div&gt;
+ &lt;div class=&quot;pos&quot;&gt;&lt;span&gt;Thai-Kochkurs&lt;/span&gt;&lt;span class=&quot;amt&quot;&gt;140,00 €&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;opts&quot;&gt;&lt;button class=&quot;opt&quot; aria-pressed=&quot;false&quot;&gt;anerkennen&lt;/button&gt;&lt;button class=&quot;opt&quot; aria-pressed=&quot;false&quot;&gt;streichen&lt;/button&gt;&lt;/div&gt;
+ &lt;div class=&quot;note&quot;&gt;Kochkurs = Hobby?&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Entscheidung
+
+Eine Position im Prüfvermerk mit ihren Optionen als Schreibmaschinenzeile mit Kästchen; die Wahl ist ein roter Bleistift-Kringel mit Kreuz im Kästchen.
+
+- Ersetzt die weißen Buttons „anerkennen“ und „streichen“. Technisch bleibt es ein `&lt;button aria-pressed&gt;`, nur ohne Rahmen und Fläche.
+- Schrift `akte-text`, Kringel und Kreuz in `pencil-red`. Der Kringel ist gezeichnet (vorhandenes `pencil.ts`) und nie zweimal gleich.
+- Nach dem Stempeln sind die anderen Optionen gesperrt und in `ink-muted`. Kein Grau-Ausblenden mit `opacity`.
+- Fokusring wie überall: `focus` außen, `focus-ring` innen.
+- Betragsfelder (ab Tag 8) sind eine unterstrichene Lücke in der Zeile, kein Eingabekasten. Eingetippt wird in `betrag`.
+</pre></section>
+<section><h2>Reiter und Papierlaschen</h2><iframe height="180" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Courier+Prime:wght@400;700&amp;family=EB+Garamond:wght@400;600&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;padding:20px;background:var(--wood-2);display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.tab{position:relative;font-family:var(--font-type);font-weight:700;font-size:14px;letter-spacing:.06em;color:var(--ink);background:var(--manila);border:0;border-radius:var(--radius-card) var(--radius-card) 0 0;padding:10px 18px 14px;cursor:pointer;box-shadow:var(--shadow-paper);transform:rotate(-1deg)}
+.tab:after{content:&quot;&quot;;position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--manila);filter:brightness(.88)}
+.tab:hover{transform:rotate(-1deg) translateY(-3px)}
+.tab:focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 7px var(--focus-ring)}
+.slip{font-family:var(--font-type);font-size:14px;color:var(--ink);background:var(--paper);border:0;padding:8px 22px 8px 14px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);cursor:pointer;box-shadow:var(--shadow-paper)}
+.slip:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.lbl{display:block;color:var(--label-wood);font-family:var(--font-type);font-size:11px;letter-spacing:.14em;margin-top:8px}
+&lt;/style&gt;
+&lt;div&gt;&lt;button class=&quot;tab&quot;&gt;AN DEN SCHREIBTISCH →&lt;/button&gt;&lt;span class=&quot;lbl&quot;&gt;REITER (KARTON)&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;&lt;button class=&quot;tab&quot; style=&quot;transform:rotate(.8deg)&quot;&gt;AKTE SCHLIESSEN&lt;/button&gt;&lt;span class=&quot;lbl&quot;&gt;REITER AN DER AKTE&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;&lt;button class=&quot;slip&quot;&gt;Weiter&lt;/button&gt;&lt;span class=&quot;lbl&quot;&gt;PAPIERLASCHE (VORSPANN)&lt;/span&gt;&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Reiter
+
+Karton-Reiter und Papierlaschen ersetzen die Web-Buttons am Tisch und auf Story-Bildschirmen.
+
+- **Reiter** (`manila`, `radius-card` nur oben, `stempel`-ähnliche Großschrift): für Schritte, die eine Akte oder den Tag weiterbringen („An den Schreibtisch“, „Akte schließen“, „Zur Auswertung“).
+- **Papierlasche** (`paper`, eingeschnittene Spitze rechts): für leise Schritte im Vorspann und in Ereignissen („Weiter“, „Überspringen“).
+- Hover hebt den Reiter um 3 px an, bei Effekte „aus“ nicht.
+- Es gibt keinen „primären“ grünen Button mehr. Was wichtig ist, liegt im Licht.
+- Das Einstellungsmenü behält normale Bedienelemente in `ui`, es gehört nicht zum Tisch.
+</pre></section>
+<section><h2>Stempelabdruck</h2><iframe height="200" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Courier+Prime:wght@400;700&amp;family=EB+Garamond:wght@400;600&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;padding:20px;background:var(--pad);display:flex;gap:24px;flex-wrap:wrap}
+.field{background:var(--paper);width:220px;height:130px;display:grid;place-items:center;box-shadow:var(--shadow-paper)}
+.imp{font-family:var(--font-type);font-weight:700;font-size:17px;letter-spacing:.14em;padding:8px 14px;border:3px double currentColor;transform:rotate(-7deg);opacity:.86;-webkit-mask-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;200&#x27; height=&#x27;80&#x27;%3E%3Cfilter id=&#x27;n&#x27;%3E%3CfeTurbulence type=&#x27;fractalNoise&#x27; baseFrequency=&#x27;.55&#x27; numOctaves=&#x27;3&#x27;/%3E%3CfeColorMatrix values=&#x27;0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7&#x27;/%3E%3C/filter%3E%3Crect width=&#x27;100%25&#x27; height=&#x27;100%25&#x27; filter=&#x27;url(%23n)&#x27;/%3E%3C/svg%3E&quot;);mask-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;200&#x27; height=&#x27;80&#x27;%3E%3Cfilter id=&#x27;n&#x27;%3E%3CfeTurbulence type=&#x27;fractalNoise&#x27; baseFrequency=&#x27;.55&#x27; numOctaves=&#x27;3&#x27;/%3E%3CfeColorMatrix values=&#x27;0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7&#x27;/%3E%3C/filter%3E%3Crect width=&#x27;100%25&#x27; height=&#x27;100%25&#x27; filter=&#x27;url(%23n)&#x27;/%3E%3C/svg%3E&quot;);text-align:center;line-height:1.2}
+.imp small{display:block;font-size:9px;letter-spacing:.1em;font-weight:400}
+.b{color:var(--stamp-blue)}.e{color:var(--stamp-red);transform:rotate(4deg)}
+&lt;/style&gt;
+&lt;div class=&quot;field&quot;&gt;&lt;div class=&quot;imp b&quot;&gt;&lt;small&gt;DIENSTSTELLE WIEN-MITTE&lt;/small&gt;BESCHEID&lt;small&gt;TAG 1&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;field&quot;&gt;&lt;div class=&quot;imp e&quot;&gt;&lt;small&gt;DIENSTSTELLE WIEN-MITTE&lt;/small&gt;ERGÄNZUNGSERSUCHEN&lt;/div&gt;&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Stempelabdruck
+
+Der Abdruck, den ein Stempel auf dem Stempelfeld hinterlässt: Doppelrahmen, Großschrift `stempel`, leicht gedreht, ungleichmäßig eingefärbt.
+
+- Farbe: `stamp-blue` für Bescheid, `stamp-red` für Ergänzungsersuchen. Weitere Stempel in späteren Akten bekommen eine dieser beiden Farben oder Schwarz (`ink`), keine neue.
+- Die ungleichmäßige Farbe kommt aus einer Rausch-Maske. Jeder Abdruck dreht zufällig zwischen −8° und +5°.
+- Kopfzeile ist die erfundene Dienststelle, nie ein echtes Wappen oder der Bundesadler.
+- Kein Hintergrund und keine Fläche: Der Abdruck liegt auf dem Papier, die Papierstruktur scheint durch.
+</pre></section>
+<section><h2>Dialogkarte (Porträt folgt später)</h2><iframe height="310" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Courier+Prime:wght@400;700&amp;family=EB+Garamond:wght@400;600&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;padding:18px;background:var(--pad);display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.card{position:relative;display:flex;gap:14px;background:var(--paper);color:var(--ink);font-family:var(--font-type);padding:var(--space-4);max-width:420px;box-shadow:var(--shadow-paper);transform:rotate(.4deg)}
+.photo{flex:0 0 auto;width:84px;height:112px;background:#f4efe3;padding:5px;box-shadow:1px 2px 4px rgba(0,0,0,.3);transform:rotate(-3deg);position:relative}
+.photo svg{display:block;width:100%;height:100%;background:var(--paper)}
+.clip{position:absolute;left:30px;top:-12px;width:12px;height:30px;border:2px solid #8b8b8b;border-radius:6px}
+.who{font-weight:700;letter-spacing:.06em;font-size:13px;margin:0 0 6px}
+.txt{font-size:14px;line-height:20px;margin:0}
+.ph{font-family:var(--font-hand);color:var(--pencil-grey);font-size:17px;margin-top:6px}
+.pern{width:84px;height:112px;background:#0d0c0b;position:relative;overflow:hidden;box-shadow:1px 2px 4px rgba(0,0,0,.4);transform:rotate(2deg);flex:0 0 auto;border:5px solid #f4efe3}
+&lt;/style&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;photo&quot;&gt;&lt;svg id=&quot;ht&quot; viewBox=&quot;0 0 74 102&quot;&gt;&lt;/svg&gt;&lt;div class=&quot;clip&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div&gt;&lt;p class=&quot;who&quot;&gt;GERRI&lt;/p&gt;&lt;p class=&quot;txt&quot;&gt;Brandl? Kenn ich. Netter Kerl, zahlt immer bar. Kaffee?&lt;/p&gt;&lt;p class=&quot;ph&quot;&gt;Platzhalter – Porträt folgt&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;card&quot; style=&quot;transform:rotate(-.5deg)&quot;&gt;&lt;div class=&quot;pern&quot;&gt;&lt;svg viewBox=&quot;0 0 74 102&quot; width=&quot;74&quot; height=&quot;102&quot;&gt;
+ &lt;defs&gt;&lt;radialGradient id=&quot;bl&quot; cx=&quot;55%&quot; cy=&quot;35%&quot; r=&quot;70%&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;#d9cfb6&quot; stop-opacity=&quot;.55&quot;/&gt;&lt;stop offset=&quot;.6&quot; stop-color=&quot;#3a352c&quot; stop-opacity=&quot;.2&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#000&quot; stop-opacity=&quot;0&quot;/&gt;&lt;/radialGradient&gt;&lt;/defs&gt;
+ &lt;rect width=&quot;74&quot; height=&quot;102&quot; fill=&quot;url(#bl)&quot;/&gt;
+ &lt;path d=&quot;M37 22c-8 0-13 6-13 14 0 6 3 11 7 13-12 3-21 11-23 26v27h58V75c-2-15-11-23-23-26 4-2 7-7 7-13 0-8-5-14-13-14z&quot; fill=&quot;#050505&quot;/&gt;
+ &lt;path d=&quot;M18 26h38l-3-4c-1-6-8-9-16-9s-15 3-16 9z&quot; fill=&quot;#050505&quot;/&gt;&lt;path d=&quot;M14 27h46&quot; stroke=&quot;#050505&quot; stroke-width=&quot;3&quot;/&gt;
+ &lt;path d=&quot;M50 30c3 3 3 9 0 13M60 82c-1-7-4-12-8-16&quot; fill=&quot;none&quot; stroke=&quot;#bfb397&quot; stroke-width=&quot;.8&quot; opacity=&quot;.7&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+ &lt;div&gt;&lt;p class=&quot;who&quot;&gt;UNBEKANNTE NUMMER&lt;/p&gt;&lt;p class=&quot;txt&quot;&gt;Herr Winkler, Sie machen das gründlich. Das hat der Herr Amtsrat auch.&lt;/p&gt;&lt;p class=&quot;ph&quot;&gt;Pernold: nur Silhouette&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+(function(){var s=document.getElementById(&#x27;ht&#x27;),ns=&#x27;http://www.w3.org/2000/svg&#x27;,ink=getComputedStyle(document.documentElement).getPropertyValue(&#x27;--ink&#x27;)||&#x27;#1f1c18&#x27;,step=3.2,out=&#x27;&#x27;;
+function inside(x,y){var hx=(x-37)/14,hy=(y-38)/18;if(hx*hx+hy*hy&lt;1)return 1;if(y&gt;56&amp;&amp;y&lt;102){var w=10+(y-56)*0.9;return Math.abs(x-37)&lt;Math.min(w,34)?1:0}if(y&gt;50&amp;&amp;y&lt;=56&amp;&amp;Math.abs(x-37)&lt;6)return 1;return 0}
+for(var y=step/2;y&lt;102;y+=step)for(var x=step/2;x&lt;74;x+=step){var on=inside(x,y),d;
+ if(on){d=0.35+0.55*Math.max(0,Math.min(1,(x-28)/30))+0.15*((y-20)/90);}else{d=0.12+0.10*(x/74);}
+ d=Math.min(0.95,d);var r=Math.sqrt(d)*step*0.55;out+=&#x27;&lt;circle cx=&quot;&#x27;+x.toFixed(1)+&#x27;&quot; cy=&quot;&#x27;+y.toFixed(1)+&#x27;&quot; r=&quot;&#x27;+r.toFixed(2)+&#x27;&quot;/&gt;&#x27;;}
+s.innerHTML=&#x27;&lt;g fill=&quot;&#x27;+ink.trim()+&#x27;&quot;&gt;&#x27;+out+&#x27;&lt;/g&gt;&#x27;;})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Dialogkarte
+
+Ein Satz einer Figur als Schreibmaschinentext auf Papier, mit dem Porträt der Figur als Foto am linken Rand.
+
+- Ersetzt die Sprechblase. Name in Großbuchstaben (`akte-titel`, kleiner), Text in `akte-text`.
+- **Porträt**: Passfoto 3:4 mit weißem Rand, Büroklammer, leicht gedreht. Inhalt im Halbton-Raster aus `ink` auf `paper`, Licht von links oben (rechte Gesichtshälfte dunkler). Der Platzhalter zeigt nur, wie Raster und Licht wirken, nicht das Gesicht.
+- **Pernold** bekommt nie ein Raster-Porträt: schwarze Silhouette mit Hut im Gegenlicht, Kopfzeile „Unbekannte Nummer“ bis Akt II, danach sein Name.
+- Figuren ohne Porträt (Füllfiguren, Kanzleien) bekommen keine leere Fotoecke, die Karte beginnt dann direkt mit dem Namen.
+- Johannas Nachrichten sind keine Dialogkarte, sondern ein Zettel in `ink-blue` (siehe Randnotiz).
+</pre></section>
+<section><h2>Handschrift</h2><iframe height="210" srcdoc="&lt;!doctype html&gt;&lt;html data-theme=&quot;morgen&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;:root,[data-theme=&quot;morgen&quot;]{--room:#2a2622;--wall:#7f8a78;--window:#b9c3c6;--wood-1:#4a3626;--wood-2:#3a2a1e;--pad:#33473a;--pad-edge:#24332a;--paper:#ece6d6;--paper-shade:#d9d1bd;--manila:#c9ad74;--ink:#1f1c18;--ink-muted:#514a40;--label-wood:#d8c9a9;--lamp-glow:rgba(241, 217, 166, 0.06);--window-light:rgba(205, 216, 222, 0.22);--vignette:rgba(12, 10, 8, 0.30);--stamp-blue:#2a3f78;--stamp-red:#9b2418;--pencil-red:#b0362a;--pencil-grey:#4a4a4f;--ink-blue:#34508a;--linen:#5e1713;--gilt:#c9a95a;--note-yellow:#e6d68a;--focus:#ffbf47;--focus-ring:#1b3f8f;--shadow-paper:1px 2px 6px rgba(0, 0, 0, 0.25);--shadow-lifted:4px 10px 22px rgba(0, 0, 0, 0.30);}[data-theme=&quot;lampe&quot;]{--room:#17130f;--wall:#4b5345;--window:#5f6e7a;--wood-1:#3b2a1d;--wood-2:#2a1e15;--pad:#2a3b30;--pad-edge:#1b271f;--paper:#efe4c9;--paper-shade:#cdbf9f;--manila:#c4a062;--ink:#1f1a14;--ink-muted:#4f463a;--label-wood:#cdb994;--lamp-glow:rgba(255, 204, 128, 0.30);--window-light:rgba(120, 140, 160, 0.10);--vignette:rgba(6, 5, 4, 0.62);--shadow-paper:4px 6px 10px rgba(0, 0, 0, 0.45);--shadow-lifted:10px 16px 26px rgba(0, 0, 0, 0.50);}[data-theme=&quot;nacht&quot;]{--room:#0c0b0a;--wall:#262a26;--window:#1d2733;--wood-1:#241d17;--wood-2:#17120e;--pad:#1f2a24;--pad-edge:#121914;--paper:#e4ddcc;--paper-shade:#a9a190;--manila:#9c8661;--ink:#141210;--ink-muted:#3e3a34;--label-wood:#b8a888;--lamp-glow:rgba(255, 210, 145, 0.34);--window-light:rgba(90, 112, 140, 0.16);--vignette:rgba(0, 0, 0, 0.80);--shadow-paper:7px 9px 6px rgba(0, 0, 0, 0.65);--shadow-lifted:14px 20px 18px rgba(0, 0, 0, 0.70);}:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-none:0;--radius-card:2px;--radius-round:50%;--font-type:&quot;Courier Prime&quot;, &quot;Courier New&quot;, Courier, monospace;--font-book:&quot;EB Garamond&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-press:&quot;Old Standard TT&quot;, Georgia, &quot;Times New Roman&quot;, serif;--font-hand:Caveat, &quot;Segoe Print&quot;, cursive;--font-ui:system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Courier+Prime:wght@400;700&amp;family=EB+Garamond:wght@400;600&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;padding:18px;background:var(--pad);display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.clip{background:var(--paper);width:240px;padding:12px 14px;font-family:var(--font-press);font-size:13px;line-height:18px;color:var(--ink);clip-path:polygon(0 3%,100% 0,98% 100%,2% 96%);padding-bottom:16px;transform:rotate(-2deg)}
+.clip b{font-size:17px;display:block;margin-bottom:4px}
+.hand{font-family:var(--font-hand);font-weight:500;font-size:23px;line-height:24px}
+.g{color:var(--pencil-grey);margin-top:8px;transform:rotate(-3deg);font-family:var(--font-hand)}
+.home{background:#f3eee2;width:200px;padding:14px;transform:rotate(3deg);box-shadow:var(--shadow-paper)}
+.home .hand{color:var(--ink-blue)}
+&lt;/style&gt;
+&lt;div&gt;&lt;div class=&quot;clip&quot;&gt;&lt;b&gt;Abgesagte Konzerte: Agentur schweigt&lt;/b&gt;Für Dekoration und Service sorgte nach Angaben des Hauses die Eventservice GmbH.&lt;div class=&quot;hand g&quot;&gt;schon wieder die! – S.&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;home&quot;&gt;&lt;div class=&quot;hand&quot;&gt;Hochzeit im Juni ist abgesagt.&lt;br&gt;Ruf an, wenn du kannst. J.&lt;/div&gt;&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><pre># Randnotiz
+
+Handschrift in Caveat (`randnotiz`): Grafit in `pencil-grey` für Sedlak und Daniel, Kugelschreiber in `ink-blue` für Johanna und Mia.
+
+- Höchstens zwei Zeilen, leicht schräg (−4° bis +4°). Sedlak unterschreibt mit „S.“, Johanna mit „J.“.
+- Randnotizen stehen neben dem Text, nie darüber. Der gedruckte Text muss lesbar bleiben.
+- Rot (`pencil-red`) ist dem Prüferstift vorbehalten: Kringel, Rahmen, Unterstreichung. Rote Handschrift gibt es nicht.
+- Mias Zeichnungen sind keine Randnotiz, sondern ein eigenes Bild in Wachsmalkreide (kommt mit Claude Design).
+</pre></section>
+</body></html>

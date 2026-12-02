@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "akt": 1,
     "veranlagungsjahr": 2025,
     "kalenderStart": "2026-04",
@@ -14,6 +14,7 @@
       "followUpTime": 2,
       "ergaenzungTime": 1
     },
+    "light": [["07:30", 0], ["11:00", 0], ["14:00", 1], ["16:00", 1.2], ["17:30", 2]],
     "closing": {
       "provisional": true,
       "text": "Es ist {time}. Im Eingang liegen noch {count} Akten. Der Kindergarten sperrt um halb fünf, und bis dorthin ist es eine halbe Stunde.",

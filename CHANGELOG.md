@@ -2,6 +2,11 @@
 
 Gemeinsame Dateien (`SPEC.md`, `content/*.json`) werden im Claude-Projekt und in diesem Repo parallel geführt. Jede Änderung steht hier mit Datum, Datei und Version.
 
+## 02.12.2026
+
+- `SPEC.md` 0.8.0 (Auftrag 09, Look „Wiener Noir“): Lichtkurve `metagame.light` mit Loader-Prüfungen (Abschnitt 3), das Licht folgt der Wanduhr, Palette und Lichtebenen (neuer Abschnitt 7.10, Abschnitt 8 ohne Stub), Schriften mit Caveat für Handschrift, Reiter und Papierlaschen statt Buttons, Optionen ohne Button-Fläche, Dialogkarte statt Sprechblase (Abschnitte 3, 7, 7.8, 7.9), Screenshots (Abschnitt 10), Abnahmekriterien (Abschnitt 11), Abgrenzung (Abschnitt 12). `auftraege/09-wiener-noir.md`, `auftraege/09-wiener-noir-tokens.json` und `auftraege/09-wiener-noir-vorschau.html` angelegt. Liegt auf dem Branch `auftrag-09-wiener-noir`.
+- `content/akt1.json` 0.6.0: `metagame.light` mit der Lichtkurve für April (7:30 und 11:00 Stufe 0, 14:00 Stufe 1, 16:00 Stufe 1,2, 17:30 Stufe 2). Sonst unverändert.
+
 ## 28.11.2026
 
 - `SPEC.md` 0.7.0 (Auftrag 08): erste Stufe des Metagames. Uhr in Viertelstunden (`metagame.clock`, `Day.caseTime`, `Case.time`, `followUp.time`), Dienstschluss mit Bleiben oder Gehen (`metagame.closing`), Rückstand, Verspätung, Zuhause-Karte (`keep: "home"`, `metagame.home.lateNote`), Ereigniskarte dargestellt (`effects.time` ≤ 0), Bedingungen (`condition`) für Story-Ereignisse, Uhr und Zuhause-Karte zählen nicht als Werkzeuge, Spielstand um `flags`, `meters`, `eventChoices`, `late`, `backlog`, `closingAsked`, Inhaltsbericht mit Tagesende. Kartei kommt mit Akt II (Abschnitt 12). `auftraege/08-uhr-zuhause-dienstschluss.md` angelegt. Liegt auf dem Branch `auftrag-08-uhr-zuhause`.

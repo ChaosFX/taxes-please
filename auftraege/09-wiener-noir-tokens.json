@@ -1,0 +1,87 @@
+{
+  "name": "Taxes Please – Wiener Noir",
+  "version": 1,
+  "color": {
+    "themes": [
+      {"id": "morgen", "name": "Morgen (Routine, Kottan)"},
+      {"id": "lampe", "name": "Lampe (Unbehagen)"},
+      {"id": "nacht", "name": "Nacht (Thriller, Der dritte Mann)"}
+    ],
+    "tokens": [
+      {"name": "room", "value": {"morgen": "#2a2622", "lampe": "#17130f", "nacht": "#0c0b0a"}, "usage": "Raumdunkel hinter und um den Tisch. Nie für Text-Hintergrund."},
+      {"name": "wall", "value": {"morgen": "#7f8a78", "lampe": "#4b5345", "nacht": "#262a26"}, "usage": "Ölsockel-Anstrich der Amtswand (graugrün), sichtbar über dem Tisch und hinter der Wanduhr."},
+      {"name": "window", "value": {"morgen": "#b9c3c6", "lampe": "#5f6e7a", "nacht": "#1d2733"}, "usage": "Scheibe des Kastenfensters. Morgen hellgrau, abends Dämmerblau, nachts Regenblau mit Laternenlicht."},
+      {"name": "wood-1", "value": {"morgen": "#4a3626", "lampe": "#3b2a1d", "nacht": "#241d17"}, "usage": "Tischplatte, helle Maserung. Ersetzt das bisherige Mittelbraun (#6b4428)."},
+      {"name": "wood-2", "value": {"morgen": "#3a2a1e", "lampe": "#2a1e15", "nacht": "#17120e"}, "usage": "Tischplatte, dunkle Maserung und Kanten, Grund für Fächer (Stempelhalter, Ausgangskorb)."},
+      {"name": "pad", "value": {"morgen": "#33473a", "lampe": "#2a3b30", "nacht": "#1f2a24"}, "usage": "Grüne Schreibunterlage (Flaschengrün statt Billardgrün). Ersetzt #2f5a3f."},
+      {"name": "pad-edge", "value": {"morgen": "#24332a", "lampe": "#1b271f", "nacht": "#121914"}, "usage": "Lederkante der Unterlage."},
+      {"name": "paper", "value": {"morgen": "#ece6d6", "lampe": "#efe4c9", "nacht": "#e4ddcc"}, "usage": "Papier der Akten und Belege, leicht vergilbt. Grund für ink und ink-muted."},
+      {"name": "paper-shade", "value": {"morgen": "#d9d1bd", "lampe": "#cdbf9f", "nacht": "#a9a190"}, "usage": "Papier außerhalb des Lichtkegels und Blattkanten. Kein Text-Hintergrund."},
+      {"name": "manila", "value": {"morgen": "#c9ad74", "lampe": "#c4a062", "nacht": "#9c8661"}, "usage": "Aktendeckel aus Manilakarton, Reiter."},
+      {"name": "ink", "value": {"morgen": "#1f1c18", "lampe": "#1f1a14", "nacht": "#141210"}, "usage": "Schreibmaschinentext auf paper und manila."},
+      {"name": "ink-muted", "value": {"morgen": "#514a40", "lampe": "#4f463a", "nacht": "#3e3a34"}, "usage": "Nebentext auf paper (Formularbeschriftung, Kürzel). Nur auf paper, nicht auf paper-shade."},
+      {"name": "label-wood", "value": {"morgen": "#d8c9a9", "lampe": "#cdb994", "nacht": "#b8a888"}, "usage": "Gravierte Beschriftung auf Holz und Messing (STEMPEL, AUSGANGSKORB, LADE)."},
+      {"name": "lamp-glow", "value": {"morgen": "rgba(241, 217, 166, 0.06)", "lampe": "rgba(255, 204, 128, 0.30)", "nacht": "rgba(255, 210, 145, 0.34)"}, "usage": "Lichtkegel der Bankerlampe, als radial-gradient über der Unterlage. Morgens fast aus."},
+      {"name": "window-light", "value": {"morgen": "rgba(205, 216, 222, 0.22)", "lampe": "rgba(120, 140, 160, 0.10)", "nacht": "rgba(90, 112, 140, 0.16)"}, "usage": "Kaltes Fensterlicht von links, als linear-gradient über Tisch und Wand."},
+      {"name": "vignette", "value": {"morgen": "rgba(12, 10, 8, 0.30)", "lampe": "rgba(6, 5, 4, 0.62)", "nacht": "rgba(0, 0, 0, 0.80)"}, "usage": "Abdunkelung zu den Bildrändern. Liegt über allem außer Overlays und Fokusring."},
+      {"name": "stamp-blue", "value": "#2a3f78", "usage": "Stempelfarbe „Bescheid“ (Abdruck und Gummi)."},
+      {"name": "stamp-red", "value": "#9b2418", "usage": "Stempelfarbe „Ergänzungsersuchen“. Neben Bleistiftrot die einzige laute Farbe am Tisch."},
+      {"name": "pencil-red", "value": "#b0362a", "usage": "Roter Prüferstift: Kringel, Markierrahmen, Unterstreichung, Nummern."},
+      {"name": "pencil-grey", "value": "#4a4a4f", "usage": "Grafitstift: Randnotizen von Sedlak und Daniel."},
+      {"name": "ink-blue", "value": "#34508a", "usage": "Kugelschreiber von zu Hause (Johanna, Mia). Grenzt Zuhause sichtbar vom Amt ab."},
+      {"name": "linen", "value": "#5e1713", "usage": "Kodex-Einband, dunkelrotes Leinen."},
+      {"name": "gilt", "value": "#c9a95a", "usage": "Goldprägung am Kodex, Messing an Lampe, Ladengriff und Uhr."},
+      {"name": "note-yellow", "value": "#e6d68a", "usage": "Fragezettel an der Pinnwand, entsättigt (vorher #f6e27a)."},
+      {"name": "focus", "value": "#ffbf47", "usage": "Fokusring außen. Bleibt in jeder Lichtstufe gleich hell, Barrierefreiheit geht vor Stimmung."},
+      {"name": "focus-ring", "value": "#1b3f8f", "usage": "Zweiter Fokusring innen, damit der Fokus auf Papier und auf Holz sichtbar ist."}
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "type": "\"Courier Prime\", \"Courier New\", Courier, monospace",
+      "book": "\"EB Garamond\", Georgia, \"Times New Roman\", serif",
+      "press": "\"Old Standard TT\", Georgia, \"Times New Roman\", serif",
+      "hand": "Caveat, \"Segoe Print\", cursive",
+      "ui": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    },
+    "groups": [
+      {"name": "Akten", "family": "type", "styles": [
+        {"name": "akte-titel", "fontSize": "20px", "lineHeight": "26px", "fontWeight": 700, "letterSpacing": "0.04em", "sample": "Prüfvermerk", "usage": "Überschrift auf Prüfvermerk und Formular."},
+        {"name": "akte-text", "fontSize": "15px", "lineHeight": "22px", "fontWeight": 400, "sample": "Thai-Kochkurs, 3 Abende", "usage": "Alles, was in einer Akte steht, auch die Entscheidungsoptionen."},
+        {"name": "betrag", "fontSize": "15px", "lineHeight": "22px", "fontWeight": 700, "sample": "4.236,70 €", "usage": "Beträge, rechtsbündig, ohne Umbruch."},
+        {"name": "stempel", "fontSize": "14px", "lineHeight": "16px", "fontWeight": 700, "letterSpacing": "0.14em", "sample": "BESCHEID", "usage": "Stempelabdruck und gravierte Beschriftung, immer Großbuchstaben."}
+      ]},
+      {"name": "Kodex", "family": "book", "styles": [
+        {"name": "kodex-titel", "fontSize": "24px", "lineHeight": "28px", "fontWeight": 600, "sample": "§ 16 Werbungskosten", "usage": "Regelüberschrift im Kodex."},
+        {"name": "kodex-text", "fontSize": "17px", "lineHeight": "23px", "fontWeight": 400, "sample": "Werbungskosten sind Aufwendungen zur Erwerbung, Sicherung oder Erhaltung der Einnahmen.", "usage": "Fließtext im Kodex, Blocksatz mit Silbentrennung."}
+      ]},
+      {"name": "Zeitung", "family": "press", "styles": [
+        {"name": "schlagzeile", "fontSize": "26px", "lineHeight": "28px", "fontWeight": 700, "sample": "Wirte investieren in Küchentechnik", "usage": "Schlagzeile im Donau-Kurier."},
+        {"name": "zeitung-text", "fontSize": "14px", "lineHeight": "19px", "fontWeight": 400, "sample": "Die Branche erwartet einen starken Winter.", "usage": "Zeitungsspalte und Ausschnitt."}
+      ]},
+      {"name": "Handschrift", "family": "hand", "styles": [
+        {"name": "randnotiz", "fontSize": "23px", "lineHeight": "24px", "fontWeight": 500, "sample": "Wer arbeitet dort?", "usage": "Randnotizen, Zettel von zu Hause, Bleistift auf Ereigniskarten."}
+      ]},
+      {"name": "Einstellungen", "family": "ui", "styles": [
+        {"name": "ui", "fontSize": "14px", "lineHeight": "20px", "fontWeight": 400, "sample": "Effekte: reduziert", "usage": "Nur Einstellungsmenü und Fehlermeldungen. Nie am Tisch."}
+      ]}
+    ]
+  },
+  "spacing": {"tokens": [
+    {"name": "space-1", "value": "4px", "usage": "Abstand Kringel zu Text, Stempelrand."},
+    {"name": "space-2", "value": "8px", "usage": "Zeilenabstand zwischen Optionen."},
+    {"name": "space-3", "value": "12px", "usage": "Innenabstand von Belegen."},
+    {"name": "space-4", "value": "16px", "usage": "Innenabstand von Prüfvermerk und Karten."},
+    {"name": "space-6", "value": "24px", "usage": "Abstand zwischen Gegenständen am Tisch."}
+  ]},
+  "radius": {"tokens": [
+    {"name": "radius-none", "value": "0", "usage": "Papier. Papier hat nie runde Ecken."},
+    {"name": "radius-card", "value": "2px", "usage": "Karton, Reiter, Karteikarten."},
+    {"name": "radius-round", "value": "50%", "usage": "Uhr, Stempelgriff, Reißnägel."}
+  ]},
+  "shadow": {"note": "Das Licht kommt von der Lampe links oben: Schatten fallen nach rechts unten und werden mit der Lichtstufe länger und härter.", "tokens": [
+    {"name": "shadow-paper", "value": {"morgen": "1px 2px 6px rgba(0, 0, 0, 0.25)", "lampe": "4px 6px 10px rgba(0, 0, 0, 0.45)", "nacht": "7px 9px 6px rgba(0, 0, 0, 0.65)"}, "usage": "Papier und Akte, die auf der Unterlage liegen."},
+    {"name": "shadow-lifted", "value": {"morgen": "4px 10px 22px rgba(0, 0, 0, 0.30)", "lampe": "10px 16px 26px rgba(0, 0, 0, 0.50)", "nacht": "14px 20px 18px rgba(0, 0, 0, 0.70)"}, "usage": "Papier, das gerade gezogen wird."}
+  ]}
+}
