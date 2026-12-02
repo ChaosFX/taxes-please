@@ -121,7 +121,7 @@ export function eventCardOverlay(env: EventCardEnv): HTMLElement {
           ),
         ),
       ),
-      chosen !== null && env.canContinue ? h('button', { class: 'primary', 'data-key': 'event-card-continue', onclick: env.next }, t('intro.continue')) : null,
+      chosen !== null && env.canContinue ? h('button', { class: 'reiter step', 'data-key': 'event-card-continue', onclick: env.next }, t('intro.continue')) : null,
     ),
   );
 }
@@ -144,8 +144,8 @@ export function closingOverlay(closing: Metagame['closing'], quarters: number, c
       h(
         'div',
         { class: 'closing-buttons' },
-        h('button', { class: 'primary', 'data-key': 'closing-overtime', onclick: stay }, closing.overtime),
-        h('button', { 'data-key': 'closing-home', onclick: leave }, closing.home),
+        h('button', { class: 'choice', 'data-key': 'closing-overtime', onclick: stay }, closing.overtime),
+        h('button', { class: 'choice', 'data-key': 'closing-home', onclick: leave }, closing.home),
       ),
     ),
   );

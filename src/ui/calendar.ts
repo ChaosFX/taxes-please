@@ -109,7 +109,7 @@ export function openCalendar(cal: CalendarContent, view: CalendarView, a: Calend
       h('button', { class: 'cal-nav', 'data-key': 'cal-prev', 'aria-label': t('calendar.prevMonth'), onclick: () => a.month(-1) }, chevron(-1)),
       h('h2', { class: 'cal-title' }, title),
       h('button', { class: 'cal-nav', 'data-key': 'cal-next', 'aria-label': t('calendar.nextMonth'), onclick: () => a.month(1) }, chevron(1)),
-      h('button', { class: 'put-back', 'data-key': 'cal-putback', onclick: a.putBack }, t('desk.putBack')),
+      h('button', { class: 'lasche put-back', 'data-key': 'cal-putback', onclick: a.putBack }, t('desk.putBack')),
     ),
     h('div', { class: 'cal-grid' }, weekdayNames().map((n, i) => h('span', { class: `cal-wd${i >= 5 ? ' weekend' : ''}`, 'aria-hidden': 'true' }, n)), cells),
     h('p', { class: 'cal-count', role: 'status', 'aria-live': 'polite' }, countText(view.sel)),

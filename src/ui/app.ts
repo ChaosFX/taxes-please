@@ -9,6 +9,7 @@ import { PinboardView, openDrawer } from './pinboard';
 import { h } from './dom';
 import { closingOverlay, eventCardOverlay, homeCard, wallClock } from './metagame';
 import { EFFECT_LEVELS, applyEffects, defaultSettings, loadSavedGame, loadSettings, saveSettings } from './settings';
+import { RoomLight } from './light';
 import { fitPaperLines } from './paper-interaction';
 import { SLOTS, fitStage, stageScale } from './stage';
 import { Table } from './table';
@@ -55,6 +56,9 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
   const pencil = new PencilMarks(() => sound.play('pencil'));
   /** A render asked for while an object is dragged waits for the drop. */
   let renderWaiting = false;
+  /** Light of the room after the wall clock (SPEC 7.10); the atmosphere follows every step. */
+  const light = new RoomLight();
+  light.onChange((level) => safely(() => atmosphere.setLevel(level)));
 
   applyEffects(settings.effects);
   const sound = createSound(settings.volume, settings.music);
@@ -73,6 +77,7 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
   function setEffects(level: EffectsLevel) {
     settings = { ...settings, effects: level };
     applyEffects(level);
+    safely(() => atmosphere.setQuality(level));
     saveSettings(store, settings);
     if (state) update({ ...state, settings });
     else render();
@@ -695,6 +700,14 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     sound.play('phone');
   }
 
+  /**
+   * Light level of what is shown (SPEC 7.10): at the desk from the clock of the
+   * day, on the start and story screens the lamp (level 1).
+   */
+  function lightLevel(): number {
+    return screen === 'game' && state?.phase === 'desk' ? core.lightOf(content, state) : 1;
+  }
+
   /** Full re-render. Focus is restored via `data-key` so keyboard play keeps its place. */
   function render(): void {
     if (table.dragging) {
@@ -708,8 +721,10 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     const main = view();
     if (screenOverlay) main.inert = true;
     root.replaceChildren(settingsPanel(), main, ...(screenOverlay ? [screenOverlay] : []));
+    light.set(lightLevel(), settings.effects);
     const stage = root.querySelector<HTMLElement>('.stage');
     if (stage) {
+      safely(() => atmosphere.attach(stage));
       fitStage(stage);
       stage.querySelectorAll<HTMLElement>('.paper.doc').forEach(fitPaperLines);
       table.afterRender(stage);
@@ -719,7 +734,7 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     pencil.apply(root, cardId ? `event:${cardId}` : screen === 'game' && state?.phase === 'desk' ? (state.current?.akteId ?? null) : null, settings.effects);
     let target = key ? root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null;
     if (target && (target as HTMLButtonElement).disabled) target = null;
-    target ??= root.querySelector<HTMLElement>('main button.primary:not([disabled]), main h1');
+    target ??= root.querySelector<HTMLElement>('main button.step:not([disabled]), main h1');
     // An event over the desk takes the focus (SPEC 7.8).
     const overlay = root.querySelector<HTMLElement>('.desk-event');
     if (overlay && !(target && overlay.contains(target))) target = overlay.querySelector<HTMLElement>('[data-key="event-continue"]') ?? overlay.querySelector<HTMLElement>('button:not([disabled])');
@@ -746,7 +761,18 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
   // A render asked for during a drag happens once the object is dropped.
   window.addEventListener('pointerup', () => queueMicrotask(() => renderWaiting && !table.dragging && render()));
 
-  atmosphere.mount(root);
-  atmosphere.setQuality(settings.effects);
+  safely(() => {
+    atmosphere.mount(root);
+    atmosphere.setQuality(settings.effects);
+  });
   render();
+}
+
+/** The atmosphere is decoration: an error in it leaves the game and the palette as they are (SPEC 8). */
+function safely(fn: () => void): void {
+  try {
+    fn();
+  } catch (e) {
+    console.error(e);
+  }
 }

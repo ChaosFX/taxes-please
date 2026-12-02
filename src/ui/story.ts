@@ -34,13 +34,13 @@ export function storyEvent(e: StoryEvent): HTMLElement | null {
     case 'note':
       return h(
         'figure',
-        { class: 'note' },
+        { class: `note${e.keep === 'home' ? ' from-home' : ''}` },
         e.title ? h('h2', { class: 'note-title' }, e.title) : null,
         h('blockquote', {}, e.text),
         h('figcaption', {}, t('intro.noteFrom', { from: e.from })),
       );
     case 'dialog':
-      return h('figure', { class: 'dialog' }, h('figcaption', {}, t('intro.speaker', { from: e.from })), h('blockquote', {}, e.text));
+      return h('figure', { class: 'dialog dialog-card' }, h('figcaption', {}, t('intro.speaker', { from: e.from })), h('blockquote', {}, e.text));
     case 'newspaper':
       return newspaperSheet(e, { class: 'newspaper intro-paper' });
     case 'call':
@@ -48,7 +48,7 @@ export function storyEvent(e: StoryEvent): HTMLElement | null {
         'figure',
         { class: 'call' },
         h('div', { class: 'phone', 'aria-hidden': 'true' }),
-        h('div', { class: 'dialog' }, h('figcaption', {}, t('intro.call', { from: e.from })), h('blockquote', {}, e.text)),
+        h('div', { class: 'dialog dialog-card' }, h('figcaption', {}, t('intro.call', { from: e.from })), h('blockquote', {}, e.text)),
       );
     case 'unlock':
       if (e.feature === 'calculator') return h('p', { class: 'unlock calculator-unlock' }, t('intro.unlockCalculator'));

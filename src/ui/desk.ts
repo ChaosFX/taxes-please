@@ -498,10 +498,20 @@ function pruefvermerk(content: Content, akte: Akte, answer: Answer, ui: DeskUi, 
         'aria-label': t('desk.stampField'),
       },
       answer.stamp
-        ? h('div', { class: `stamp-imprint ${answer.stamp}`, role: 'status' }, stampLabel(content, answer.stamp))
+        ? h('div', { class: `stamp-imprint ${answer.stamp}`, role: 'status', style: `--tilt:${imprintTilt(akte.id)}deg` }, stampLabel(content, answer.stamp))
         : h('span', { class: 'stamp-field-label', 'aria-hidden': 'true' }, t('desk.stampField')),
     ),
   );
+}
+
+/**
+ * Tilt of the stamp imprint (SPEC 7.10): between −8° and +5°, chosen by chance
+ * once per Akte, so it stays the same on every render and on the folder lid.
+ */
+export function imprintTilt(akteId: string): number {
+  let x = 2166136261;
+  for (let i = 0; i < akteId.length; i++) x = Math.imul(x ^ akteId.charCodeAt(i), 16777619);
+  return Math.round((((x >>> 0) % 1300) / 100 - 8) * 10) / 10;
 }
 
 // ---------- Folder ----------
@@ -520,7 +530,7 @@ function closedFolder(content: Content, akte: Akte, stamp: Stamp | undefined, at
     h('span', { class: 'folder-tab', 'aria-hidden': 'true' }, akteLabel(akte)),
     h('b', { class: 'folder-name', 'aria-hidden': 'true' }, akte.taxpayer.name),
     akte.taxpayer.job ? h('small', { 'aria-hidden': 'true' }, akte.taxpayer.job) : null,
-    stamp ? h('span', { class: `folder-imprint ${stamp}`, 'aria-hidden': 'true' }, stampLabel(content, stamp)) : null,
+    stamp ? h('span', { class: `folder-imprint ${stamp}`, 'aria-hidden': 'true', style: `--tilt:${imprintTilt(akte.id)}deg` }, stampLabel(content, stamp)) : null,
   );
 }
 
@@ -547,7 +557,7 @@ function openFolder(content: Content, akte: Akte, answer: Answer, ui: DeskUi, ma
       { class: 'folder-bar' },
       h('span', { class: 'folder-tab' }, akteLabel(akte)),
       h('span', { class: 'folder-name' }, akte.taxpayer.name),
-      h('button', { class: 'close-akte', 'data-key': 'close-akte', onclick: hooks.closeAkte }, t('desk.closeAkte')),
+      h('button', { class: 'reiter close-akte', 'data-key': 'close-akte', onclick: hooks.closeAkte }, t('desk.closeAkte')),
     ),
     h(
       'div',
@@ -735,7 +745,7 @@ function openTool(tool: ToolId, at: Placed, env: ToolEnv): HTMLElement | null {
       'div',
       { class: 'obj tool open tool-calculator', 'data-fx': 'tool-calculator' },
       renderCalculator(env.ui.calc, env.a.calc),
-      h('button', { class: 'put-back', 'data-key': 'calc-putback', onclick: () => hooks.putBack('calculator') }, t('desk.putBack')),
+      h('button', { class: 'lasche put-back', 'data-key': 'calc-putback', onclick: () => hooks.putBack('calculator') }, t('desk.putBack')),
     );
   }
   place(el, at, TOOL_ROTATION[tool], at.z);
@@ -769,7 +779,7 @@ function deskEventOverlay(ev: DeskEvent): HTMLElement {
       'section',
       { class: 'desk-event-card sheet' },
       storyEvent(ev.event),
-      h('button', { class: 'primary', 'data-key': 'event-continue', onclick: ev.close }, t('intro.continue')),
+      h('button', { class: 'lasche step', 'data-key': 'event-continue', onclick: ev.close }, t('intro.continue')),
     ),
   );
 }
@@ -820,7 +830,7 @@ export function deskView(env: DeskEnv): HTMLElement {
         'div',
         { class: 'obj desk-folder', 'data-fx': `akte-${akte.id}` },
         f,
-        h('button', { class: 'lid-outbox', 'data-key': 'folder-outbox', onclick: a.file }, t('desk.outboxButton')),
+        h('button', { class: 'reiter lid-outbox', 'data-key': 'folder-outbox', onclick: a.file }, t('desk.outboxButton')),
       );
       objects.push(place(grabbable(lid, { kind: 'folder' }, hooks), table.folder ?? { x: PAD.x + 40, y: PAD.y + 40 }, -1, table.folder?.z ?? 0));
     }

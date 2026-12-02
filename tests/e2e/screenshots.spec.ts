@@ -428,3 +428,72 @@ test('Screenshots Uhr, Zuhause und Dienstschluss (Auftrag 08)', async ({ page })
   await calm(page);
   await page.screenshot({ path: shot('80-ende-akt1-rueckstand'), fullPage: true });
 });
+
+/** Wiener Noir (SPEC 7.10, 10.3, 11): the light after the wall clock and the story screens. Output: screenshots/noir-*.png. */
+test('Screenshots Wiener Noir', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const filed = (ids: string[], day: number, stamp?: string) => ids.map((akteId) => ({ akteId, day, answer: { positions: {}, stamp: stamp ?? solutionFor(akteId).stamp }, errors: [] }));
+  const late = { closingAsked: { day: 9, answer: 'overtime' } };
+
+  // Start screen and prologue in the lamp light.
+  await freshStart(page);
+  await calm(page);
+  await page.screenshot({ path: shot('noir-01-startbildschirm') });
+  await key(page, 'new-game').click();
+  await calm(page);
+  await page.screenshot({ path: shot('noir-02-vorspann') });
+
+  // Light level 0: day 1 at 7:30.
+  await startAtDay(page, 1, { effects: 'aus' });
+  await key(page, 'begin').click();
+  await calm(page);
+  await page.screenshot({ path: shot('noir-03-tisch-stufe0-tag1-0730') });
+
+  // Light level about 1: day 7 shortly before 14:30, the last Akte open.
+  const day7 = raw.days.find((d: { day: number }) => d.day === 7).cases as string[];
+  await startAtDay(page, 7, { effects: 'aus', queue: day7.slice(-1), results: filed(day7.slice(0, -1), 7) });
+  await key(page, 'begin').click();
+  await openAkte(page);
+  await calm(page);
+  await page.screenshot({ path: shot('noir-04-tisch-stufe1-tag7') });
+
+  // Day 9 after „Bleiben“ at 17:00 (9-1 to 9-5 filed, 9-1 to 9-4 with an Ergänzungsersuchen), rain with effects „voll“.
+  const day9 = ['9-1', '9-2', '9-3', '9-4', '9-5'];
+  const results9 = day9.map((id, i) => ({ ...filed([id], 9)[0]!, answer: { positions: {}, stamp: i < 4 ? 'ergaenzung' : solutionFor(id).stamp } }));
+  await startAtDay(page, 9, { card: 1, queue: ['9-6'], results: results9, meta: late });
+  await key(page, 'begin').click();
+  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '17:00');
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: shot('noir-05-tag9-bleiben-1700') });
+
+  // The same open Akte (9-6) at level 0 and level 2.
+  await startAtDay(page, 9, { card: 0, queue: ['9-6'], effects: 'aus' });
+  await key(page, 'begin').click();
+  await openAkte(page);
+  await pullOut(page, 0);
+  await calm(page);
+  await page.screenshot({ path: shot('noir-06-akte-9-6-stufe0') });
+  await startAtDay(page, 9, { card: 1, queue: ['9-6'], results: filed([...day9, '8-1'], 9, 'ergaenzung'), effects: 'aus', meta: late });
+  await key(page, 'begin').click();
+  // Past 17:30, where the April curve reaches the night.
+  await expect(page.locator('html')).toHaveAttribute('data-light', '2');
+  await openAkte(page);
+  await pullOut(page, 0);
+  await calm(page);
+  await page.screenshot({ path: shot('noir-07-akte-9-6-stufe2') });
+
+  // Event card on the day card, closing time over the desk.
+  await startAtDay(page, 9, { card: 'open', effects: 'aus' });
+  await calm(page);
+  await page.screenshot({ path: shot('noir-08-ereigniskarte') });
+  await startAtDay(page, 9, { card: 1, queue: ['9-5', '9-6'], results: filed(['9-1', '9-2', '9-3', '9-4'], 9), pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects: 'aus' });
+  await key(page, 'begin').click();
+  await enter(page, await openAkte(page), solutionFor('9-5'));
+  await expect(page.getByRole('dialog', { name: 'Dienstschluss' })).toBeVisible();
+  await calm(page);
+  await page.screenshot({ path: shot('noir-09-dienstschluss') });
+  await key(page, 'closing-home').click();
+  await calm(page);
+  await page.screenshot({ path: shot('noir-10-tagesauswertung'), fullPage: true });
+});

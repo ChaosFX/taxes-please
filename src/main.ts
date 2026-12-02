@@ -6,6 +6,7 @@ import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/eb-garamond/latin-600.css';
 import '@fontsource/eb-garamond/latin-700.css';
+import '@fontsource/caveat/latin-500.css';
 import './ui/style.css';
 import { ContentError } from './core/loader';
 import { startApp } from './ui/app';

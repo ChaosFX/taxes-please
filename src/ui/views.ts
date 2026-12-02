@@ -89,8 +89,8 @@ export function startView(content: Content, canContinue: boolean, a: ScreenActio
     h(
       'div',
       { class: 'buttons' },
-      h('button', { class: 'primary', 'data-key': 'new-game', onclick: a.newGame }, t('title.newGame')),
-      h('button', { 'data-key': 'continue', disabled: !canContinue, onclick: a.continueGame }, t('title.continue')),
+      h('button', { class: 'reiter step', 'data-key': 'new-game', onclick: a.newGame }, t('title.newGame')),
+      h('button', { class: 'reiter', 'data-key': 'continue', disabled: !canContinue, onclick: a.continueGame }, t('title.continue')),
     ),
   );
 }
@@ -112,8 +112,8 @@ export function prologueView(content: Content, state: GameState, step: number, a
     h(
       'div',
       { class: 'buttons' },
-      h('button', { class: 'primary', 'data-key': 'prologue-next', onclick: a.prologueNext }, t(last ? 'prologue.start' : 'prologue.next')),
-      last ? null : h('button', { 'data-key': 'prologue-skip', 'aria-keyshortcuts': 'Escape', onclick: a.prologueSkip }, t('prologue.skip')),
+      h('button', { class: 'lasche step', 'data-key': 'prologue-next', onclick: a.prologueNext }, t(last ? 'prologue.start' : 'prologue.next')),
+      last ? null : h('button', { class: 'lasche', 'data-key': 'prologue-skip', 'aria-keyshortcuts': 'Escape', onclick: a.prologueSkip }, t('prologue.skip')),
     ),
   );
   el.addEventListener('click', (e) => {
@@ -146,7 +146,7 @@ export function introView(content: Content, state: GameState, a: ScreenActions):
       introItems(content, state).map((it) => (it.event.type === 'event' ? null : storyEvent(it.event))),
       // New questions on the pinboard come after the story events (SPEC 4.9).
       !waiting && state.tools.includes('pinboard') ? newQuestionsOfDay(content, d.day).map(questionNotice) : null,
-      waiting ? null : h('button', { class: 'primary', 'data-key': 'begin', onclick: a.beginWork }, t('intro.begin')),
+      waiting ? null : h('button', { class: 'reiter step', 'data-key': 'begin', onclick: a.beginWork }, t('intro.begin')),
     ),
   );
 }
@@ -259,7 +259,7 @@ export function summaryView(content: Content, state: GameState, a: ScreenActions
         h('details', { open: !ok }, h('summary', {}, t('evaluation.solution')), solution(content, akte, r.answer, a)),
       );
     }),
-    h('button', { class: 'primary', 'data-key': 'advance', onclick: a.advanceDay }, t('evaluation.closeDay')),
+    h('button', { class: 'reiter step', 'data-key': 'advance', onclick: a.advanceDay }, t('evaluation.closeDay')),
   );
 }
 
@@ -284,7 +284,7 @@ export function actEndView(content: Content, state: GameState, a: ScreenActions)
     state.backlog.length
       ? h('p', { class: 'backlog-note', 'data-testid': 'end-backlog' }, state.backlog.length === 1 ? t('end.backlogOne') : t('end.backlog', { count: state.backlog.length }))
       : null,
-    h('button', { class: 'primary', 'data-key': 'to-start', onclick: a.toStart }, t('end.toStart')),
+    h('button', { class: 'reiter step', 'data-key': 'to-start', onclick: a.toStart }, t('end.toStart')),
   );
 }
 

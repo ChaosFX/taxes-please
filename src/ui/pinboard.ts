@@ -124,7 +124,7 @@ export class PinboardView {
 
     this.live = h('p', { class: 'pb-live', role: 'status', 'aria-live': 'polite' });
     this.body = h('div', { class: 'pb-body' });
-    const closeBtn = h('button', { class: 'pb-close', 'data-key': 'pb-close', 'aria-keyshortcuts': 'P' }, t('pinboard.close'));
+    const closeBtn = h('button', { class: 'lasche pb-close', 'data-key': 'pb-close', 'aria-keyshortcuts': 'P' }, t('pinboard.close'));
     closeBtn.addEventListener('click', () => this.close());
     const dialog = h(
       'dialog',
@@ -367,7 +367,7 @@ export class PinboardView {
 
   private copyView(akteId: string): HTMLElement {
     const akte = core.getAkte(this.host.content, akteId);
-    const close = h('button', { class: 'pb-copy-close', 'data-key': 'copy-close' }, t('pinboard.copyClose'));
+    const close = h('button', { class: 'lasche pb-copy-close', 'data-key': 'copy-close' }, t('pinboard.copyClose'));
     close.addEventListener('click', () => this.escape());
     const stampPinnable = !!akte.representative?.stampVisible;
     return h(
@@ -510,7 +510,7 @@ export class PinboardView {
 /** The drawer view: notes kept with `keep: "drawer"`, to read and zoom. No own save. */
 export function openDrawer(notes: KeptNote[], host: Pick<BoardHost, 'sound' | 'closed'>): void {
   if (document.querySelector('dialog.drawer-dialog')) return;
-  const closeBtn = h('button', { class: 'drawer-close', 'data-key': 'drawer-close' }, t('drawer.close'));
+  const closeBtn = h('button', { class: 'lasche drawer-close', 'data-key': 'drawer-close' }, t('drawer.close'));
   const dialog = h(
     'dialog',
     { class: 'drawer-dialog', 'aria-modal': 'true', 'aria-labelledby': 'drawer-heading' },

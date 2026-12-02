@@ -294,8 +294,8 @@ export class CodexBook {
     this.ribbonRule = env.progress.lastRuleId;
     this.laidOut = false;
     this.buildBook();
-    const readBtn = h('button', { class: 'book-tool', 'data-key': 'codex-read' }, t('codex.readMode'));
-    const backBtn = h('button', { class: 'book-tool put-back', 'data-key': 'codex-putback' }, t('desk.putBack'));
+    const readBtn = h('button', { class: 'lasche book-tool', 'data-key': 'codex-read' }, t('codex.readMode'));
+    const backBtn = h('button', { class: 'lasche book-tool put-back', 'data-key': 'codex-putback' }, t('desk.putBack'));
     readBtn.addEventListener('click', actions.readMode);
     backBtn.addEventListener('click', actions.putBack);
     this.shell = h('div', { ...attrs, class: `${attrs.class ?? ''} desk-book`, tabindex: '0', role: 'group', 'aria-label': t('aria.codex') }, h('div', { class: 'book-tools' }, readBtn, backBtn), this.book);
