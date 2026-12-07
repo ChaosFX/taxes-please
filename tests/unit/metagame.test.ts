@@ -31,7 +31,7 @@ import { ContentError, getAkte, loadContent } from '../../src/core/loader';
 import { clockOf, conditionMet, formatClock, quartersOf } from '../../src/core/metagame';
 import { loadGame, saveGame } from '../../src/core/save';
 import type { Content } from '../../src/core/types';
-import { MemoryStore, clone, rawContentFiles, realContent } from './helpers';
+import { MemoryStore, clone, rawContentFiles, realContent, nextDay } from './helpers';
 
 const content = realContent();
 const raw = () => clone(rawContentFiles()[0]!.data) as any;
@@ -92,7 +92,7 @@ function reach(d: number, c: Content = content): GameState {
       s = work(s, c);
       if (closingDue(c, s)) s = stayLate(c, s);
     }
-    s = advanceDay(c, s);
+    s = nextDay(c, s);
   }
   expect(s.day).toBe(d);
   return s;
@@ -115,14 +115,15 @@ describe('Uhr (SPEC 4b)', () => {
       expect(s.phase).toBe('summary');
       expect(clockOf(content, s)).toBe(report.get(s.day));
       ends[s.day] = formatClock(clockOf(content, s));
-      s = advanceDay(content, s);
+      s = nextDay(content, s);
     }
     expect(s.late).toEqual([]);
     expect(s.closingAsked).toBeNull();
-    expect(ends).toEqual({ 1: '14:15', 2: '14:30', 3: '14:45', 4: '14:30', 5: '15:15', 6: '14:30', 7: '14:30', 8: '14:15', 9: '15:45', 10: '15:00' });
+    // Auftrag 10: a needed Ergänzungsersuchen costs no time in Akt I any more.
+    expect(ends).toEqual({ 1: '14:15', 2: '14:30', 3: '14:30', 4: '14:15', 5: '15:00', 6: '14:15', 7: '14:15', 8: '14:15', 9: '15:30', 10: '15:00' });
   });
 
-  it('Ergänzungsersuchen kostet ergaenzungTime, auch ein unnötiges; Kodex, Zoom, Rechner, Kalender und Pinnwand bewegen die Uhr nicht', () => {
+  it('ein unnötiges Ergänzungsersuchen kostet unnecessaryErgaenzungTime; Kodex, Zoom, Rechner, Kalender und Pinnwand bewegen die Uhr nicht', () => {
     let s = begin(reach(3));
     const start = clockOf(content, s);
     expect(formatClock(start)).toBe('7:30');
@@ -165,11 +166,12 @@ describe('Ereigniskarte und Dienstschluss an Tag 9 (SPEC 4c, 4d, 11)', () => {
     expect(beginWork(s, content).phase).toBe('desk');
   });
 
-  it('Option 2: nach 9-5 kommt die Frage um 16:15 mit einer Akte; Bleiben macht Tag 9 zu spät, an Tag 10 kommt lateNote und die neue Zeichnung', () => {
+  it('Option 2: nach 9-5 kommt die Frage um 16:00 mit einer Akte; Bleiben macht Tag 9 zu spät, an Tag 10 kommt lateNote und die neue Zeichnung', () => {
     let s = work(begin(day9, 1));
     expect(closingDue(content, s)).toBe(true);
     expect(s.results.at(-1)!.akteId).toBe('9-5');
-    expect(formatClock(clockOf(content, s))).toBe('16:15');
+    // Auftrag 10: 16:00 instead of 16:15, the Ergänzungsersuchen at 9-2 costs no time any more.
+    expect(formatClock(clockOf(content, s))).toBe('16:00');
     expect(s.queue).toEqual(['9-6']);
     expect(drawNext(s, content)).toBe(s);
     s = stayLate(content, s);
@@ -177,7 +179,7 @@ describe('Ereigniskarte und Dienstschluss an Tag 9 (SPEC 4c, 4d, 11)', () => {
     expect(closingDue(content, s)).toBe(false);
     s = work(s);
     expect(s.phase).toBe('summary');
-    expect(formatClock(clockOf(content, s))).toBe('16:45');
+    expect(formatClock(clockOf(content, s))).toBe('16:30');
     s = advanceDay(content, s);
     const items = introItems(content, s);
     expect(items[0]).toEqual({ index: null, event: lateNote });
@@ -190,7 +192,7 @@ describe('Ereigniskarte und Dienstschluss an Tag 9 (SPEC 4c, 4d, 11)', () => {
     expect(s.phase).toBe('summary');
     expect(s.late).toEqual([]);
     expect(s.backlog).toEqual([{ akteId: '9-6', day: 9 }]);
-    expect(formatClock(clockOf(content, s))).toBe('16:15');
+    expect(formatClock(clockOf(content, s))).toBe('16:00');
     s = advanceDay(content, s);
     expect(s.queue.slice(0, 2)).toEqual(['9-6', '9-2/folge']);
     expect(s.backlog).toHaveLength(1);
@@ -254,8 +256,8 @@ describe('Bedingungen (SPEC 3)', () => {
   });
 
   it('answered: erst wenn alle Hinweise der Frage hängen', () => {
-    const q = content.days.flatMap((d) => d.questions ?? []).find((x) => x.clues.some((k) => k.given))!;
-    const open = q.clues.filter((k) => !k.given).map(clueKey);
+    const q = content.days.flatMap((d) => d.questions ?? []).find((x) => x.clues.some((k) => 'given' in k && k.given))!;
+    const open = q.clues.filter((k) => !('given' in k && k.given)).map(clueKey);
     expect(open.length).toBeGreaterThan(0);
     const board = (keys: string[]) => ({ ...base, board: { placed: { [q.id]: keys }, pinned: [], seenClues: [], seenAnswers: [], misses: 0 } });
     expect(conditionMet(content, board([]), { answered: q.id })).toBe(false);

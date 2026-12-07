@@ -1,6 +1,7 @@
 import { isAnswered } from './board';
 import type { BoardState } from './board';
-import { FOLLOW_UP_SUFFIX } from './loader';
+import { hangoverOn, restedOn, standing as eveningStanding, type Evenings, type Standing } from './evening';
+import { FOLLOW_UP_SUFFIX, getAkte } from './loader';
 import type { CaseResult, Condition, Content, Metagame, StoryEvent } from './types';
 
 /*
@@ -35,7 +36,12 @@ export interface MetaState {
   late: readonly number[];
   backlog: readonly BacklogEntry[];
   board: BoardState;
+  /** Ab 0.9.0; missing in states built by older tests: no evening yet. */
+  evenings?: Evenings;
 }
+
+/** What the clock of a day reads from the game state. */
+export type ClockState = Pick<MetaState, 'day' | 'results' | 'eventChoices' | 'backlog'> & Partial<Pick<MetaState, 'evenings' | 'flags' | 'late' | 'board'>>;
 
 /** The metagame of the act file the day belongs to. */
 export function metagameFor(content: Content, day: number): Metagame {
@@ -61,8 +67,10 @@ function scheduledDay(content: Content, caseId: string): number | undefined {
 /**
  * Quarter hours an Akte takes (SPEC 3, Metagame): `Case.time`, else
  * `Day.caseTime` of the day it first came, else `clock.caseTime`; for a
- * follow-up `followUp.time`, else `clock.followUpTime`. Plus `ergaenzungTime`
- * when the Ergänzungsersuchen was stamped, right or wrong.
+ * follow-up `followUp.time`, else `clock.followUpTime`. Plus, when the
+ * Ergänzungsersuchen was stamped, `ergaenzungTime` if the Akte has an open
+ * point in the data (it needs one), else `unnecessaryErgaenzungTime` (ab 0.9.0,
+ * without it `ergaenzungTime`).
  */
 export function akteTime(content: Content, akteId: string, onDay: number, stamp?: string, originDay?: number): number {
   const clock = metagameFor(content, onDay).clock;
@@ -75,7 +83,14 @@ export function akteTime(content: Content, akteId: string, onDay: number, stamp?
     const from = originDay ?? scheduledDay(content, caseId) ?? onDay;
     base = k?.time ?? content.days.find((d) => d.day === from)?.caseTime ?? clock.caseTime;
   }
-  return base + (stamp === 'ergaenzung' ? clock.ergaenzungTime : 0);
+  if (stamp !== 'ergaenzung') return base;
+  let needed = true;
+  try {
+    needed = getAkte(content, akteId).correctStamp === 'ergaenzung';
+  } catch {
+    /* an Akte no longer in the content: as a needed one */
+  }
+  return base + (needed ? clock.ergaenzungTime : (clock.unnecessaryErgaenzungTime ?? clock.ergaenzungTime));
 }
 
 /** Event card with this id and the day it belongs to. */
@@ -87,14 +102,24 @@ export function eventCard(content: Content, id: string): { day: number; index: n
   return null;
 }
 
-/**
- * The clock of a day in quarter hours since midnight (SPEC 4b): `clock.start`
- * plus every Akte filed that day plus the time of the event cards chosen that
- * day. Codex, zoom, calculator, calendar and pinboard never move it.
- */
-export function clockOf(content: Content, state: Pick<MetaState, 'day' | 'results' | 'eventChoices' | 'backlog'>, day = state.day): number {
+/** Start of the day (SPEC 4.2, 4b): `clock.startRested` after an evening at home, else `clock.start`. */
+export function startOf(content: Content, state: Pick<ClockState, 'evenings'>, day: number): number {
   const clock = metagameFor(content, day).clock;
-  let q = quartersOf(clock.start);
+  return quartersOf(clock.startRested !== undefined && restedOn(content, state, day) ? clock.startRested : clock.start);
+}
+
+/**
+ * The clock of a day in quarter hours since midnight (SPEC 4b): the start
+ * (`clock.start`, ausgeschlafen `clock.startRested`) plus every Akte filed that
+ * day plus the time of the event cards chosen that day, plus `hangoverTime` for
+ * the first Akte after the fifth Achterl. Codex, zoom, calculator, calendar and
+ * pinboard never move it.
+ */
+export function clockOf(content: Content, state: ClockState, day = state.day): number {
+  const clock = metagameFor(content, day).clock;
+  let q = startOf(content, state, day);
+  const filed = state.results.filter((r) => r.day === day);
+  if (filed.length && clock.hangoverTime && hangoverOn(content, withDefaults(state), day)) q += clock.hangoverTime;
   for (const r of state.results) {
     if (r.day !== day) continue;
     // A backlog Akte filed today keeps the time of the day it first came (SPEC 3).
@@ -108,15 +133,35 @@ export function clockOf(content: Content, state: Pick<MetaState, 'day' | 'result
   return q;
 }
 
+/** The parts of the state the evening reads, with empty defaults for states built without them. */
+function withDefaults(state: ClockState) {
+  return { ...state, flags: state.flags ?? [], late: state.late ?? [], board: state.board ?? { placed: {}, pinned: [], seenClues: [], seenAnswers: [], misses: 0 } };
+}
+
 /** `clock.leave` of the day, in quarter hours since midnight. */
 export const leaveOf = (content: Content, day: number): number => quartersOf(metagameFor(content, day).clock.leave);
 
 /** True once the clock of the day stands at `clock.leave` or later. */
-export const pastLeave = (content: Content, state: Pick<MetaState, 'day' | 'results' | 'eventChoices' | 'backlog'>): boolean => clockOf(content, state) >= leaveOf(content, state.day);
+export const pastLeave = (content: Content, state: ClockState): boolean => clockOf(content, state) >= leaveOf(content, state.day);
 
-/** True if the condition of a story event holds now (SPEC 3, Bedingungen). Without condition always. */
-export function conditionMet(content: Content, state: Pick<MetaState, 'results' | 'flags' | 'late' | 'board'>, cond: Condition | undefined): boolean {
+/** What a condition reads from the game state. */
+export type ConditionState = Pick<MetaState, 'results' | 'flags' | 'late' | 'board'> & Partial<Pick<MetaState, 'evenings' | 'eventChoices' | 'backlog' | 'day'>>;
+
+/**
+ * True if the condition of a story event holds now (SPEC 3, Bedingungen).
+ * Without condition always. `trust`, `leak` and `hunch` read the evenings so
+ * far, or `now` inside an evening. `slot`, `listening` and `loose` hold only
+ * inside an evening (`evening.ts`); here they never hold.
+ */
+export function conditionMet(content: Content, state: ConditionState, cond: Condition | undefined, now?: Standing): boolean {
   if (cond === undefined) return true;
+  const st = (): Standing =>
+    now ?? eveningStanding(content, { day: state.day ?? Number.POSITIVE_INFINITY, eventChoices: state.eventChoices ?? {}, backlog: state.backlog ?? [], ...state });
+  if ('trust' in cond) return (st().trust[cond.trust[0]] ?? content.figures?.find((f) => f.id === cond.trust[0])?.trust ?? 0) >= cond.trust[1];
+  if ('leak' in cond) return st().leaks.some((l) => l.id === cond.leak);
+  if ('hunch' in cond) return st().hunches.includes(cond.hunch);
+  if ('evening' in cond) return state.evenings?.[cond.evening]?.choice === 'beisl';
+  if ('slot' in cond || 'listening' in cond || 'loose' in cond) return false;
   if ('flag' in cond) return state.flags.includes(cond.flag);
   if ('stamp' in cond) return state.results.some((r) => r.akteId === cond.case && r.answer.stamp === cond.stamp);
   if ('answered' in cond) {
@@ -124,13 +169,13 @@ export function conditionMet(content: Content, state: Pick<MetaState, 'results' 
     return q !== undefined && isAnswered(state.board, q);
   }
   if ('late' in cond) return state.late.includes(cond.late);
-  if ('not' in cond) return !conditionMet(content, state, cond.not);
-  if ('all' in cond) return cond.all.every((c) => conditionMet(content, state, c));
-  return cond.any.some((c) => conditionMet(content, state, c));
+  if ('not' in cond) return !conditionMet(content, state, cond.not, now);
+  if ('all' in cond) return cond.all.every((c) => conditionMet(content, state, c, now));
+  return cond.any.some((c) => conditionMet(content, state, c, now));
 }
 
 /** True if a story event appears given its condition. */
-export const eventMet = (content: Content, state: Pick<MetaState, 'results' | 'flags' | 'late' | 'board'>, e: StoryEvent): boolean =>
+export const eventMet = (content: Content, state: ConditionState, e: StoryEvent): boolean =>
   conditionMet(content, state, 'condition' in e ? e.condition : undefined);
 
 /** The day before `day` in the content, if any. */
@@ -170,5 +215,5 @@ export function lightLevel(content: Content, quarters: number, day?: number): nu
 }
 
 /** Light level of the current day at its clock (SPEC 7.10): only the clock moves it. */
-export const lightOf = (content: Content, state: Pick<MetaState, 'day' | 'results' | 'eventChoices' | 'backlog'>): number =>
+export const lightOf = (content: Content, state: ClockState): number =>
   lightLevel(content, clockOf(content, state), state.day);

@@ -1,6 +1,7 @@
 import { boardFromSave } from './board';
 import { codexProgress } from './codex';
-import { EMPTY_META, STATE_VERSION, dayInfo, settleDesk, startDay, toolsUntil, type GameState } from './game';
+import type { EveningRecord, EveningStep, Evenings } from './evening';
+import { EMPTY_META, STATE_VERSION, dayInfo, settleDesk, settleEvening, startDay, toolsUntil, type GameState } from './game';
 import { atStart } from './timeline';
 import type { Content } from './types';
 
@@ -34,7 +35,7 @@ export function saveGame(store: KeyValueStore | null, state: GameState): boolean
 }
 
 /** Shape shared by both save versions. */
-type MetaKeys = 'flags' | 'meters' | 'eventChoices' | 'late' | 'backlog' | 'closingAsked';
+type MetaKeys = 'flags' | 'meters' | 'eventChoices' | 'late' | 'backlog' | 'closingAsked' | 'evenings';
 
 interface StoredState extends Omit<GameState, 'version' | 'phase' | 'tools' | 'codex' | 'board' | 'prologueSeen' | 'eventsShown' | MetaKeys> {
   version: 1 | typeof STATE_VERSION;
@@ -54,6 +55,8 @@ interface StoredState extends Omit<GameState, 'version' | 'phase' | 'tools' | 'c
   late?: unknown;
   backlog?: unknown;
   closingAsked?: unknown;
+  /** Missing in saves before SPEC 0.9.0. */
+  evenings?: unknown;
 }
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -71,7 +74,7 @@ export function metaFromSave(content: Content, saved: Pick<StoredState, 'day' | 
     if (pastCard && content.days.some((d) => d.day === saved.day)) {
       for (const e of dayInfo(content, saved.day).storyEvents) if (e.type === 'event' && atStart(e)) eventChoices[e.id] = null;
     }
-    return { ...EMPTY_META, meters: { ...EMPTY_META.meters }, eventChoices };
+    return { ...EMPTY_META, meters: { ...EMPTY_META.meters }, eventChoices, evenings: eveningsFromSave(saved.evenings) };
   }
   const eventChoices: Record<string, number | null> = {};
   if (typeof saved.eventChoices === 'object' && saved.eventChoices !== null) {
@@ -91,7 +94,62 @@ export function metaFromSave(content: Content, saved: Pick<StoredState, 'day' | 
         })
       : [],
     closingAsked: c && isNum(c.day) && (c.answer === 'overtime' || c.answer === 'home') ? { day: c.day, answer: c.answer } : null,
+    evenings: eveningsFromSave(saved.evenings),
   };
+}
+
+const isIndexList = (v: unknown): v is number[] => Array.isArray(v) && v.every((i) => Number.isInteger(i) && i >= 0);
+
+/** One step of an evening from a save, or null if it has no known shape. */
+function stepFromSave(v: unknown): EveningStep | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const x = v as Record<string, unknown>;
+  if ('opening' in x) return isIndexList(x.opening) ? { opening: [...x.opening] } : null;
+  if ('talk' in x) {
+    if (typeof x.talk !== 'string' || !isIndexList(x.answers)) return null;
+    return x.escaped === true ? { talk: x.talk, answers: [...x.answers], escaped: true } : { talk: x.talk, answers: [...x.answers] };
+  }
+  if (x.newspaper === true) return { newspaper: true };
+  if (x.fifth === 'accept' || x.fifth === 'decline') return { fifth: x.fifth };
+  if (x.left === true) return { left: true };
+  return null;
+}
+
+/**
+ * Evenings of a save (SPEC 9). A save before 0.9.0 gets none (trust from the
+ * start values). Steps of unknown shape fall away; a talk whose node or answer
+ * is no longer in the content counts as ended when it is replayed.
+ */
+export function eveningsFromSave(raw: unknown): Evenings {
+  const out: Evenings = {};
+  if (typeof raw !== 'object' || raw === null) return out;
+  for (const [d, v] of Object.entries(raw)) {
+    const day = Number(d);
+    const rec = v as Partial<EveningRecord> | null;
+    if (!Number.isInteger(day) || !rec || (rec.choice !== 'beisl' && rec.choice !== 'home')) continue;
+    out[day] = rec.choice === 'home' ? { choice: 'home' } : { choice: 'beisl', steps: (Array.isArray(rec.steps) ? rec.steps : []).flatMap((s) => stepFromSave(s) ?? []) };
+  }
+  return out;
+}
+
+/**
+ * A phase of the evening that the save cannot back (no evening of that day, or
+ * none chosen) goes back to the summary, from where the evening card comes again.
+ */
+function eveningPhaseFromSave(content: Content, state: GameState): GameState {
+  const ev = content.days.find((d) => d.day === state.day)?.evening;
+  const rec = state.evenings[state.day];
+  switch (state.phase) {
+    case 'evening':
+      return ev && !rec ? state : { ...state, phase: 'summary' };
+    case 'home':
+      return ev && rec?.choice === 'home' ? state : { ...state, phase: 'summary' };
+    case 'beisl':
+    case 'mat':
+      return ev?.beisl && rec?.choice === 'beisl' ? settleEvening(content, state) : { ...state, phase: 'summary' };
+    default:
+      return state;
+  }
 }
 
 /**
@@ -207,7 +265,7 @@ export function loadGame(store: KeyValueStore | null, content: Content): GameSta
       ...timelineFromSave(content, saved),
       ...metaFromSave(content, saved),
     } as GameState;
-    return settleDesk(content, shelveUnstamped({ ...loaded, tools: withEarlierUnlocks(content, loaded) }));
+    return eveningPhaseFromSave(content, settleDesk(content, shelveUnstamped({ ...loaded, tools: withEarlierUnlocks(content, loaded) })));
   } catch {
     return null;
   }

@@ -12,12 +12,12 @@ const light = (page: Page) => page.evaluate(() => Number(document.documentElemen
 const shown = (page: Page) => page.evaluate(() => Number(getComputedStyle(document.documentElement).getPropertyValue('--light')));
 const paperColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim());
 
-/** Tag 9 mit Option 2 der Ereigniskarte und 9-1 bis 9-4 abgelegt: 14:45. */
+/** Tag 9 mit Option 2 der Ereigniskarte und 9-1 bis 9-4 abgelegt: 14:30 (das nötige Ergänzungsersuchen bei 9-2 kostet ab 0.9.0 keine Zeit). */
 async function day9(page: Page, effects: 'aus' | 'voll' = 'aus') {
   const done = ['9-1', '9-2', '9-3', '9-4'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
   await startAtDay(page, 9, { card: 1, queue: ['9-5', '9-6'], results: done, pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects });
   await key(page, 'begin').click();
-  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '14:45');
+  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '14:30');
 }
 
 test('Licht rückt beim Ablegen weiter, bei „aus“ ohne Übergang, Regen nur bei „voll“ @smoke', SMOKE, async ({ page }) => {
@@ -25,19 +25,19 @@ test('Licht rückt beim Ablegen weiter, bei „aus“ ohne Übergang, Regen nur 
   await startAtDay(page, 9, { effects: 'aus' });
   expect(await light(page)).toBe(1);
   await day9(page);
-  // April curve: 14:00 → 1, 16:00 → 1.2, so 14:45 → 1.075.
-  expect(await light(page)).toBeCloseTo(1.075, 3);
-  expect(await shown(page)).toBeCloseTo(1.075, 3);
+  // April curve: 14:00 → 1, 16:00 → 1.2, so 14:30 → 1.05.
+  expect(await light(page)).toBeCloseTo(1.05, 3);
+  expect(await shown(page)).toBeCloseTo(1.05, 3);
   const before = await paperColour(page);
   const id = await openAkte(page);
   // Opening, the codex and the calculator do not move the light.
   await page.keyboard.press('k');
   await page.keyboard.press('Escape');
-  expect(await light(page)).toBeCloseTo(1.075, 3);
+  expect(await light(page)).toBeCloseTo(1.05, 3);
   await enter(page, id, solutionFor(id));
-  // 9-5 takes six quarters: 16:15 → 1.2 + 0.8 · 15/90.
-  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:15');
-  const after = 1.2 + (0.8 * 15) / 90;
+  // 9-5 takes six quarters: 16:00 → 1.2.
+  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:00');
+  const after = 1.2;
   expect(await light(page)).toBeCloseTo(after, 3);
   // „aus“: the colours jump at once, nothing animates.
   expect(await shown(page)).toBeCloseTo(after, 3);
@@ -48,15 +48,17 @@ test('Licht rückt beim Ablegen weiter, bei „aus“ ohne Übergang, Regen nur 
 });
 
 test('Regen ab Stufe 1,5 nur bei „voll“, das Licht wandert dort langsam', async ({ page }) => {
-  // After „Bleiben“ at 16:15 another Akte lies in the inbox, so the desk stays after 9-6.
+  // After „Bleiben“ at 16:00 two more Akten: 9-6 ends at 16:30 (level 1.47, no rain yet), 10-1 later; a third keeps the desk.
   const done = ['9-1', '9-2', '9-3', '9-4', '9-5'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
-  await startAtDay(page, 9, { card: 1, queue: ['9-6', '10-1'], results: done, effects: 'voll', meta: { closingAsked: { day: 9, answer: 'overtime' } } });
+  await startAtDay(page, 9, { card: 1, queue: ['9-6', '10-1', '10-2'], results: done, effects: 'voll', meta: { closingAsked: { day: 9, answer: 'overtime' } } });
   await key(page, 'begin').click();
-  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:15');
-  await expect(page.locator('.atmosphere')).not.toHaveClass(/raining/);
-  const id = await openAkte(page);
-  await enter(page, id, solutionFor(id));
-  await expect(page.getByTestId('wall-clock')).not.toHaveAttribute('data-time', '16:15');
+  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:00');
+  for (const at of ['16:30', null]) {
+    await expect(page.locator('.atmosphere')).not.toHaveClass(/raining/);
+    const id = await openAkte(page);
+    await enter(page, id, solutionFor(id));
+    if (at) await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', at);
+  }
   const target = await light(page);
   expect(target).toBeGreaterThanOrEqual(1.5);
   // „voll“: the colours follow over about 2 s, then it rains.

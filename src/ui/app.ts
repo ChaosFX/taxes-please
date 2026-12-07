@@ -8,6 +8,7 @@ import { PencilMarks } from './pencil';
 import { PinboardView, openDrawer } from './pinboard';
 import { h } from './dom';
 import { closingOverlay, eventCardOverlay, homeCard, wallClock } from './metagame';
+import { BeislScreen, deskMat, eveningCardOverlay, homeEveningView, matEndView } from './beisl';
 import { EFFECT_LEVELS, applyEffects, defaultSettings, loadSavedGame, loadSettings, saveSettings } from './settings';
 import { RoomLight } from './light';
 import { fitPaperLines } from './paper-interaction';
@@ -17,6 +18,9 @@ import { t, type UiKey } from './text';
 import { actEndView, introView, prologueView, startView, summaryView, type ScreenActions } from './views';
 
 type Screen = 'start' | 'game';
+
+/** The beer mat at the place of the home card (SPEC 7.9): round, a little higher than the card. */
+const MAT_SLOT = { x: SLOTS.home.x, y: SLOTS.home.y - 18, w: 82, h: 82 };
 
 const EFFECT_LABELS = {
   aus: 'settings.effectsAus',
@@ -46,6 +50,8 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
   let clockShown: { day: number; quarters: number } | null = null;
   /** An event card just chosen: it stays with its loop until „Weiter“ (not saved, SPEC 7.9). */
   let cardShown: { id: string; option: number; ready: boolean } | null = null;
+  /** „Heim“ on the evening card asked `missWarning` (not saved, SPEC 7.11). */
+  let eveningWarning = false;
   /** Dialog over a screen other than the desk (event card on the day card), set by `view`. */
   let screenOverlay: HTMLElement | null = null;
   const book = new CodexBook('reader');
@@ -155,10 +161,16 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
       // Notes kept in the drawer from the start of the day have gone there (SPEC 7.7), a drawing from home to the edge of the pad (SPEC 7.9).
       if (items.some((it) => it.event.type === 'note' && it.event.keep === 'drawer')) table.say('drawer.stored');
       if (items.some((it) => it.event.type === 'note' && it.event.keep === 'home')) table.say('desk.homeStored');
+      // The beer mat of last night has taken the place of the home card (SPEC 7.9).
+      else if (state.phase === 'desk') {
+        const k = core.keepsake(content, state);
+        if (k?.kind === 'mat' && k.day === core.previousDay(content, state.day)) table.say('beisl.matStored');
+      }
     },
     readRule: (ruleId) => openCodexAt(ruleId),
     advanceDay: () => {
       if (!state) return;
+      eveningWarning = false;
       update(core.advanceDay(content, state));
     },
     toStart() {
@@ -189,6 +201,19 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     state = core.rememberCodexPlace(state, lastRuleId);
     core.saveGame(store, state);
   }
+
+  /** The room of the Beisl; keeps its ticker and what is shown but not saved (SPEC 7.11). */
+  const beisl = new BeislScreen({
+    content,
+    state: () => state,
+    update,
+    render: () => render(),
+    effects: () => settings.effects,
+    chime: (name) => sound.chime(name),
+    focus: (key) => {
+      focusNext = key;
+    },
+  });
 
   const table: Table = new Table({
     content,
@@ -378,15 +403,17 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
    * returns to where it was.
    */
   function openCodex(): void {
-    if (!state || state.phase !== 'desk' || book.isOpen) return;
-    if (deskBook.isOpen) rememberPlace(deskBook.place());
-    const back = (document.activeElement as HTMLElement | null)?.dataset.key ?? (deskBook.isOpen ? 'codex-read' : 'codex-book');
+    // In the Beisl too (SPEC 7.11): K opens the reading mode and costs nothing.
+    const atDesk = state?.phase === 'desk';
+    if (!state || (!atDesk && state.phase !== 'beisl') || book.isOpen) return;
+    if (atDesk && deskBook.isOpen) rememberPlace(deskBook.place());
+    const back = (document.activeElement as HTMLElement | null)?.dataset.key ?? (atDesk && deskBook.isOpen ? 'codex-read' : 'codex-book');
     const day = state.day;
     book.open({
       ...codexEnv(day),
       onClose: (lastRuleId) => {
         if (!state) return;
-        deskBook.showRule(lastRuleId);
+        if (atDesk) deskBook.showRule(lastRuleId);
         focusNext = back;
         update(core.rememberCodexPlace(state, lastRuleId));
       },
@@ -411,6 +438,20 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
       },
     });
   }
+
+  // The room of the Beisl: digits answer, Escape ends a talk, K opens the codex (SPEC 7.11).
+  window.addEventListener('keydown', (e) => {
+    if (screen !== 'game' || state?.phase !== 'beisl' || book.isOpen || document.querySelector('dialog[open]')) return;
+    if (beisl.key(e)) {
+      e.preventDefault();
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if ((e.key === 'k' || e.key === 'K') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !target?.closest('input, textarea, select')) {
+      e.preventDefault();
+      openCodex();
+    }
+  });
 
   // Escape closes an event at the desk and skips the prologue (SPEC 7.8).
   window.addEventListener('keydown', (e) => {
@@ -594,8 +635,11 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     const from = clockShown?.day === s.day ? clockShown.quarters : null;
     clockShown = { day: s.day, quarters };
     const clock = wallClock(SLOTS.clock, quarters, quarters >= core.leaveOf(content, s.day), from, settings.effects);
-    const note = core.homeNote(content, s);
-    return { clock, home: note ? homeCard(SLOTS.home, note, (el) => table.zoom(el)) : null };
+    const k = core.keepsake(content, s);
+    const mat = k?.kind === 'mat' ? core.beerMat(content, s, k.day) : null;
+    const zoom = (el: HTMLElement) => table.zoom(el);
+    if (mat) return { clock, home: deskMat(MAT_SLOT, mat, zoom) };
+    return { clock, home: k?.kind === 'note' ? homeCard(SLOTS.home, k.note, zoom) : null };
   }
 
   function view(): HTMLElement {
@@ -621,7 +665,37 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
         return summaryView(content, state, screenActions);
       case 'actEnd':
         return actEndView(content, state, screenActions);
+      case 'evening':
+        screenOverlay = eveningCardOverlay({
+          content,
+          state,
+          warning: eveningWarning,
+          warn: (on) => {
+            eveningWarning = on;
+            focusNext = 'evening-home-anyway';
+            render();
+          },
+          choose: (choice) => {
+            if (!state) return;
+            eveningWarning = false;
+            if (choice === 'home') focusNext = 'next-morning';
+            update(core.chooseEvening(content, state, choice));
+          },
+        });
+        return summaryView(content, state, screenActions);
+      case 'home':
+        return homeEveningView(content, state, toMorning);
+      case 'beisl':
+        return beisl.view(state);
+      case 'mat':
+        return matEndView(content, state, toMorning);
     }
+  }
+
+  /** „Zum nächsten Morgen“ after the evening at home or the beer mat. */
+  function toMorning(): void {
+    if (!state) return;
+    update(core.nextMorning(content, state));
   }
 
   /** Scrolls the Prüfvermerk (only it, never the stage) so `el` and, with the question choice, the whole choice are visible. */
@@ -705,7 +779,15 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
    * day, on the start and story screens the lamp (level 1).
    */
   function lightLevel(): number {
-    return screen === 'game' && state?.phase === 'desk' ? core.lightOf(content, state) : 1;
+    if (screen !== 'game' || !state) return 1;
+    if (state.phase === 'desk') return core.lightOf(content, state);
+    if (state.phase === 'beisl') {
+      // The light at the hour of the current slot (SPEC 7.11).
+      const b = core.beislOf(content, state.day);
+      const r = core.replayEvening(content, state);
+      if (b && r) return core.lightLevel(content, core.quartersOf(b.slots[Math.min(r.slot, b.slots.length - 1)]!), state.day);
+    }
+    return 1;
   }
 
   /** Full re-render. Focus is restored via `data-key` so keyboard play keeps its place. */
@@ -722,7 +804,13 @@ export function startApp(root: HTMLElement, content: Content, calendar: Calendar
     if (screenOverlay) main.inert = true;
     root.replaceChildren(settingsPanel(), main, ...(screenOverlay ? [screenOverlay] : []));
     light.set(lightLevel(), settings.effects);
-    const stage = root.querySelector<HTMLElement>('.stage');
+    sound.duck(screen === 'game' && state?.phase === 'beisl');
+    const room = root.querySelector<HTMLElement>('.stage.beisl-stage');
+    if (room) {
+      fitStage(room);
+      beisl.afterRender(room);
+    }
+    const stage = root.querySelector<HTMLElement>('.stage:not(.beisl-stage)');
     if (stage) {
       safely(() => atmosphere.attach(stage));
       fitStage(stage);

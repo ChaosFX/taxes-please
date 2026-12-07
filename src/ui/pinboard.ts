@@ -33,6 +33,11 @@ const DRAG_THRESHOLD = 5;
 
 /** Card title and line of a place, as on the desk. */
 export function cardParts(content: Content, ref: ClueRef): { title: string; line: string; value: string } {
+  // A hunch from the Beisl: the short name of its figure as the head, the text below (SPEC 7.6).
+  if (core.isHunchClue(ref)) {
+    const hunch = core.hunchOf(content, ref.hunch);
+    return { title: (hunch && core.figureOf(content, hunch.from)?.short) ?? '', line: '', value: core.clueValue(content, ref) };
+  }
   const akte = core.getAkte(content, ref.followUp ? ref.case + core.FOLLOW_UP_SUFFIX : ref.case);
   return {
     title: t('pinboard.cardTitle', { id: akteLabel(akte), name: akte.taxpayer.name }),
@@ -44,11 +49,12 @@ export function cardParts(content: Content, ref: ClueRef): { title: string; line
 /** A clue card: Akte and name, paper and line, value. */
 function card(content: Content, ref: ClueRef, attrs: Record<string, string | number | boolean | null> = {}, ...extra: (HTMLElement | null)[]): HTMLElement {
   const p = cardParts(content, ref);
+  const hunch = core.isHunchClue(ref);
   return h(
     'div',
-    { class: 'clue-card', ...attrs },
+    { class: 'clue-card', ...attrs, ...(hunch ? { class: `${String(attrs.class ?? 'clue-card')} hunch`, 'data-hunch': ref.hunch } : {}) },
     h('span', { class: 'clue-title' }, p.title),
-    h('span', { class: 'clue-line' }, p.line),
+    hunch ? null : h('span', { class: 'clue-line' }, p.line),
     h('b', { class: 'clue-value' }, p.value),
     ...extra,
   );
@@ -193,7 +199,7 @@ export class PinboardView {
     const s = this.host.state();
     if (!this.dialog || !s) return;
     const key = focusKey ?? (document.activeElement as HTMLElement | null)?.dataset.key;
-    const ctx = core.boardContext(s);
+    const ctx = core.gameBoard(this.host.content, s);
     // Carbon copies and needle only once a question needs pinning (SPEC 7.6).
     const needles = core.hasNeedles(this.host.content, s);
     const parts = [h('div', { class: `pb-main${needles ? '' : ' no-archive'}` }, this.wallView(ctx), needles ? this.archiveView(s) : null), this.handView(ctx)];
@@ -258,7 +264,7 @@ export class PinboardView {
       'div',
       { class: 'q-hanging' },
       wq.hanging.map((c: Clue) =>
-        card(content, core.refOf(c), { class: 'clue-card hanging' }, c.given && q.from ? h('span', { class: 'clue-given' }, t('pinboard.given', { from: q.from })) : null),
+        card(content, core.refOf(c), { class: 'clue-card hanging' }, 'given' in c && c.given && q.from ? h('span', { class: 'clue-given' }, t('pinboard.given', { from: q.from })) : null),
       ),
     );
     let answer: HTMLElement | null = null;
@@ -299,7 +305,7 @@ export class PinboardView {
                   'data-key': `card-${c.key}`,
                   'data-clue': c.key,
                   'aria-pressed': String(this.selected === c.key),
-                  'aria-label': t('aria.pinCard', { text: [p.title, p.line, p.value].join(', ') }),
+                  'aria-label': t('aria.pinCard', { text: [p.title, p.line, p.value].filter(Boolean).join(', ') }),
                 },
                 this.seenAtOpen.has(c.key) ? null : h('span', { class: 'clue-new' }, t('pinboard.new')),
                 c.auto ? null : h('button', { class: 'clue-discard', 'data-key': `discard-${c.key}`, onclick: () => this.discard(c.key) }, t('pinboard.discard')),
@@ -418,7 +424,7 @@ export class PinboardView {
     this.host.save(r.state);
     this.host.sound('paper');
     this.say(r.result === 'answered' ? 'pinboard.solvedNotice' : 'pinboard.placed');
-    const next = core.hand(this.host.content, core.boardContext(r.state))[0];
+    const next = core.hand(this.host.content, core.gameBoard(this.host.content, r.state))[0];
     this.render(next ? `card-${next.key}` : `q-${questionId}`);
   }
 

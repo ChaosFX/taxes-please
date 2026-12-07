@@ -27,7 +27,7 @@ import {
 import { getAkte } from '../../src/core/loader';
 import { loadGame, saveGame } from '../../src/core/save';
 import type { Answer } from '../../src/core/types';
-import { MemoryStore, begin, realContent, settle } from './helpers';
+import { MemoryStore, begin, realContent, settle, nextDay } from './helpers';
 
 const content = realContent();
 
@@ -64,7 +64,7 @@ function playAll(answer: (id: string) => Answer, store?: MemoryStore): GameState
   while (s.phase !== 'actEnd') {
     s = playDay(s, answer, store);
     expect(s.phase).toBe('summary');
-    s = advanceDay(content, s);
+    s = nextDay(content, s);
   }
   return s;
 }
@@ -119,7 +119,7 @@ describe('Tagesablauf Akt I', () => {
 
   it('Tag 4 ist ein normaler Spieltag', () => {
     let s = newGame(content);
-    for (let d = 1; d <= 3; d++) s = advanceDay(content, playDay(s, perfect));
+    for (let d = 1; d <= 3; d++) s = nextDay(content, playDay(s, perfect));
     expect(s.day).toBe(4);
     expect(s.queue).toEqual(['3-4/folge', '4-1', '4-2', '4-3', '4-4', '4-5']);
     expect(dayInfo(content, 4).stamps).toEqual(['bescheid', 'ergaenzung']);
@@ -136,7 +136,7 @@ describe('Tagesablauf Akt I', () => {
     const tools: Record<number, string[]> = {};
     while (s.phase !== 'actEnd') {
       tools[s.day] = s.tools;
-      s = advanceDay(content, playDay(s, perfect));
+      s = nextDay(content, playDay(s, perfect));
     }
     expect(tools[3]).toEqual([]);
     expect(tools[4]).toEqual(['calendar']);

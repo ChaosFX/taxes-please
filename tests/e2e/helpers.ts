@@ -343,6 +343,8 @@ export interface StartOpts {
   results?: object[];
   /** Follow-ups earned before (SPEC 4.6). */
   pendingFollowUps?: { akteId: string; day: number }[];
+  /** Evenings of the save (SPEC 9), e.g. day 5 in the Beisl. */
+  evenings?: Record<number, { choice: 'beisl' | 'home'; steps?: EveningStep[] }>;
   /** Metagame of the save (SPEC 9), e.g. a late day or a backlog. */
   meta?: { late?: number[]; backlog?: { akteId: string; day: number }[]; closingAsked?: { day: number; answer: string } | null };
 }
@@ -364,6 +366,34 @@ function cardChoices(day: number, card: StartOpts['card']) {
 }
 
 export async function startAtDay(page: Page, day: number, opts: StartOpts = {}) {
+  await loadSave(page, saveFor(day, opts));
+  await expect(page.locator('.day-card h1')).toHaveText(`Tag ${day}`);
+}
+
+/** The steps of an evening in the Beisl as saved (SPEC 9). */
+export type EveningStep = { opening: number[] } | { talk: string; answers: number[]; escaped?: true } | { newspaper: true } | { fifth: 'accept' | 'decline' } | { left: true };
+
+/**
+ * Starts after the summary of `day`, all its Akten solved: on the evening card,
+ * or (with `evenings[day]`) at home, in the Beisl or on the beer mat (SPEC 4.5a, 9).
+ * `evenings` holds the evenings of the days before as well (e.g. day 4 „home“).
+ */
+export async function startAtEvening(page: Page, day: number, opts: StartOpts & { phase?: 'evening' | 'home' | 'beisl' | 'mat' } = {}) {
+  const save = { ...saveFor(day, { filed: true, ...opts }), phase: opts.phase ?? 'evening', queue: [], results: opts.results ?? filedBefore(day + 1), evenings: opts.evenings ?? {} };
+  await loadSave(page, save);
+}
+
+async function loadSave(page: Page, save: object) {
+  await page.goto('./');
+  await page.evaluate((s) => {
+    localStorage.clear();
+    localStorage.setItem('taxes-please/save/v1', JSON.stringify(s));
+  }, save);
+  await page.reload();
+  await key(page, 'continue').click();
+}
+
+function saveFor(day: number, opts: StartOpts) {
   const tools: string[] = [];
   for (const d of raw.days) {
     if (d.day > day) continue;
@@ -397,15 +427,9 @@ export async function startAtDay(page: Page, day: number, opts: StartOpts = {}) 
     settings: { effects: opts.effects ?? 'voll', volume: 0.7, music: 0.5 },
     // Without `codex` unless given: like a save from before SPEC 0.3.2.
     ...(opts.codex ? { codex: opts.codex } : {}),
+    ...(opts.evenings ? { evenings: opts.evenings } : {}),
   };
-  await page.goto('./');
-  await page.evaluate((s) => {
-    localStorage.clear();
-    localStorage.setItem('taxes-please/save/v1', JSON.stringify(s));
-  }, save);
-  await page.reload();
-  await key(page, 'continue').click();
-  await expect(page.locator('.day-card h1')).toHaveText(`Tag ${day}`);
+  return save;
 }
 
 /** Results of all Akten (and follow-ups) of the days before `day`, solved correctly. */
@@ -437,4 +461,30 @@ export async function newGame(page: Page) {
   await key(page, 'new-game').click();
   await key(page, 'prologue-skip').click();
   await expect(page.locator('.day-card h1')).toHaveText('Tag 1');
+}
+
+/** A button by click, or with the keyboard only (focus, Enter). */
+const use = (page: Page, k: string, way: Way) => (way === 'keys' ? press(page, k) : key(page, k).click());
+
+/**
+ * After „Feierabend“ of a day with an evening (SPEC 4.5a): `home` goes home
+ * (past `missWarning`), `beisl` answers the opening and goes home at once, both
+ * on to the next morning.
+ */
+export async function throughEvening(page: Page, choice: 'home' | 'beisl', way: Way = 'click') {
+  await expect(page.getByRole('dialog', { name: 'Feierabend: Beisl oder heim' })).toBeVisible();
+  if (choice === 'home') {
+    await use(page, 'evening-home', way);
+    if (await key(page, 'evening-home-anyway').isVisible()) await use(page, 'evening-home-anyway', way);
+    await expect(page.getByTestId('home-evening')).toBeVisible();
+  } else {
+    await use(page, 'evening-beisl', way);
+    await expect(page.getByTestId('beisl-dialog')).toBeVisible();
+    await page.keyboard.press('1');
+    await expect(page.getByTestId('beisl-dialog')).toHaveCount(0);
+    await use(page, 'beisl-home', way);
+    await use(page, 'beisl-home', way);
+    await expect(page.getByTestId('mat-end')).toBeVisible();
+  }
+  await use(page, 'next-morning', way);
 }

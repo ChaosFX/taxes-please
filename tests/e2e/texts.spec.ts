@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LONG, drawUntil, enter, fileAkte, freshStart, key, longTest, markKey, playDay, pullOut, solutionFor, solveNext, startAtDay, stampAkte, zoomNewspaper } from './helpers';
+import { LONG, drawUntil, enter, fileAkte, freshStart, key, longTest, markKey, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
 
 /**
  * Auftrag 02: Jeder Text, den der Spieler sieht oder ein Screenreader vorliest,
@@ -48,7 +48,7 @@ const TYPED = 'abc';
 atoms.add(TYPED);
 
 const AMOUNT = /^−?\d{1,3}(\.\d{3})*,\d{2} €$/;
-const NUMBER = /^\d+$/;
+const NUMBER = /^\d+(,5)?$/;
 /** Calculator display: Austrian number format, possibly unfinished (`4.236,`). */
 const CALC_NUMBER = /^−?\d{1,3}(\.\d{3})*(,\d*)?$/;
 /** Clock times `H:MM` are formatting, not text (SPEC 7.9). */
@@ -69,6 +69,8 @@ function allowed(s: string, depth = 3): boolean {
   s = s.trim();
   if (s === '' || atoms.has(s) || AMOUNT.test(s) || NUMBER.test(s) || CALC_NUMBER.test(s) || CLOCK.test(s) || ROMAN.test(s) || LONG_DATE(s)) return true;
   if (depth === 0) return false;
+  // A list joined with commas (words of the beer mat) is formatting: each part must be allowed.
+  if (s.includes(', ') && s.split(', ').every((part) => allowed(part, depth - 1))) return true;
   for (const p of patterns) {
     for (const re of [p.re, new RegExp(p.re.source.replaceAll('(.+?)', '(.+)'))]) {
       const m = re.exec(s);
@@ -308,4 +310,34 @@ test('jeder sichtbare und vorgelesene Text stammt aus ui.json oder dem Inhalt', 
 
   // Coverage: the walk reached the labels that used to be raw enum values.
   for (const t of ['anerkennen', 'streichen', 'voll', 'reduziert', 'aus']) expect([...seen]).toContain(t);
+});
+
+test('Abend: Abendkarte, Heimabend, Gaststube, Dialog, Angebot, Bierdeckel und Morgen ohne Text im Code', async ({ page }) => {
+  // Day 4 at home.
+  await startAtEvening(page, 4, { effects: 'aus' });
+  await check(page, 'Abendkarte Tag 4');
+  await key(page, 'evening-home').click();
+  await check(page, 'Heimabend');
+  // Day 5: card with missWarning, then a talk with stage directions.
+  await startAtEvening(page, 5, { evenings: { 4: { choice: 'home' } }, effects: 'aus' });
+  await key(page, 'evening-home').click();
+  await check(page, 'Abendkarte mit missWarning');
+  await startAtEvening(page, 5, { phase: 'beisl', evenings: { 4: { choice: 'home' }, 5: { choice: 'beisl', steps: [{ opening: [0] }, { talk: 't5-schweiger', answers: [2, 0] }] } }, effects: 'aus' });
+  await check(page, 'Dialog mit Regieanweisung');
+  await page.keyboard.press('1');
+  await check(page, 'letzte Antwort');
+  // 20:00: four Achterl gone, Pepi's hunch in the hand; the offer of the fifth.
+  const steps = [{ opening: [0] }, { talk: 't5-schweiger', answers: [2, 0, 0] }, { talk: 't5-pepi-ruhig', answers: [0, 0] }, { newspaper: true }, { talk: 't5-pepi-stammtisch', answers: [2, 0] }, { talk: 't5-kehrwisch', answers: [0, 0] }];
+  await startAtEvening(page, 5, { phase: 'beisl', evenings: { 4: { choice: 'home' }, 5: { choice: 'beisl', steps } }, effects: 'aus' });
+  await check(page, 'Gaststube 20:00 mit Ahnung');
+  await key(page, 'figure-schmaehtandler').click();
+  await check(page, 'Angebot fünftes Achterl');
+  await page.keyboard.press('1');
+  await check(page, 'Gespräch nach dem fünften');
+  await page.keyboard.press('Escape');
+  await check(page, 'Bierdeckel');
+  await key(page, 'next-morning').click();
+  await key(page, 'begin').click();
+  await key(page, 'home-card').press('Enter');
+  await check(page, 'Bierdeckel am Morgen');
 });

@@ -10,12 +10,12 @@ import { SMOKE, enter, key, newGame, openAkte, solutionFor, startAtDay, savedSta
 const clock = (page: Page) => page.getByTestId('wall-clock');
 const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
 
-/** Tag 9 vor 9-5, Option 2 gewählt: 7:30 + 1:00 + 9-1 bis 9-4 (6 + 7 + 6 + 6 Viertelstunden) = 14:45. */
+/** Tag 9 vor 9-5, Option 2 gewählt: 7:30 + 1:00 + 9-1 bis 9-4 (je 6 Viertelstunden, das nötige Ergänzungsersuchen bei 9-2 kostet ab 0.9.0 keine Zeit) = 14:30. */
 async function day9BeforeClosing(page: Page) {
   const done = ['9-1', '9-2', '9-3', '9-4'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
   await startAtDay(page, 9, { card: 1, queue: ['9-5', '9-6'], results: done, pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects: 'aus' });
   await key(page, 'begin').click();
-  await expect(clock(page)).toHaveAttribute('data-time', '14:45');
+  await expect(clock(page)).toHaveAttribute('data-time', '14:30');
   const id = await openAkte(page);
   expect(id).toBe('9-5');
   await enter(page, id, solutionFor(id));
@@ -44,7 +44,7 @@ test('Dienstschluss an Tag 9 mit „Gehen“: 9-6 liegt an Tag 10 obenauf @smoke
   await day9BeforeClosing(page);
   const dialog = page.getByRole('dialog', { name: 'Dienstschluss' });
   await expect(dialog).toBeVisible();
-  await expect(page.getByTestId('closing-text')).toContainText('16:15');
+  await expect(page.getByTestId('closing-text')).toContainText('16:00');
   // Effects off: neither the clock nor the dialog move (SPEC 7.9).
   expect(await running(page)).toBe(0);
   await expect(clock(page)).toHaveClass(/late/);
@@ -53,7 +53,7 @@ test('Dienstschluss an Tag 9 mit „Gehen“: 9-6 liegt an Tag 10 obenauf @smoke
   await expect(dialog).toBeVisible();
   await key(page, 'closing-home').click();
   await expect(page.locator('.screen.summary')).toBeVisible();
-  await expect(page.getByTestId('left-at')).toHaveText('Feierabend um 16:15');
+  await expect(page.getByTestId('left-at')).toHaveText('Feierabend um 16:00');
   await key(page, 'advance').click();
   await expect(page.getByTestId('backlog-note')).toHaveText('Von gestern liegt eine Akte obenauf.');
   await expect(page.locator('.day-card')).not.toContainText('Mia sitzt allein');
@@ -72,7 +72,7 @@ test('Dienstschluss an Tag 9 mit „Bleiben“: zu spät, an Tag 10 lateNote und
   const id = await openAkte(page);
   expect(id).toBe('9-6');
   await enter(page, id, solutionFor(id));
-  await expect(page.getByTestId('left-at')).toHaveText('Feierabend um 16:45');
+  await expect(page.getByTestId('left-at')).toHaveText('Feierabend um 16:30');
   await key(page, 'advance').click();
   const note = page.locator('.day-card .note').first();
   await expect(note).toContainText('Mia sitzt allein');

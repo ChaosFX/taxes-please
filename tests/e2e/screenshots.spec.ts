@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dragTo, raw, drawUntil, enter, freshStart, key, markKey, openAkte, playDay, pullOut, solutionFor, startAtDay, stampAkte, zoomNewspaper, newGame } from './helpers';
+import { dragTo, raw, drawUntil, enter, freshStart, key, markKey, openAkte, playDay, pullOut, solutionFor, startAtDay, startAtEvening, stampAkte, zoomNewspaper, newGame, type EveningStep } from './helpers';
 
 /** Screenshots of the main views (SPEC section 10.3). Output: screenshots/. */
 const shot = (name: string) => `screenshots/${name}.png`;
@@ -458,12 +458,12 @@ test('Screenshots Wiener Noir', async ({ page }) => {
   await calm(page);
   await page.screenshot({ path: shot('noir-04-tisch-stufe1-tag7') });
 
-  // Day 9 after „Bleiben“ at 17:00 (9-1 to 9-5 filed, 9-1 to 9-4 with an Ergänzungsersuchen), rain with effects „voll“.
+  // Day 9 after „Bleiben“ at 16:45 (9-1 to 9-5 filed, 9-1 to 9-4 with an Ergänzungsersuchen; the one at 9-2 is needed and costs no time from 0.9.0), rain with effects „voll“.
   const day9 = ['9-1', '9-2', '9-3', '9-4', '9-5'];
   const results9 = day9.map((id, i) => ({ ...filed([id], 9)[0]!, answer: { positions: {}, stamp: i < 4 ? 'ergaenzung' : solutionFor(id).stamp } }));
   await startAtDay(page, 9, { card: 1, queue: ['9-6'], results: results9, meta: late });
   await key(page, 'begin').click();
-  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '17:00');
+  await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:45');
   await page.waitForTimeout(2600);
   await page.screenshot({ path: shot('noir-05-tag9-bleiben-1700') });
 
@@ -496,4 +496,77 @@ test('Screenshots Wiener Noir', async ({ page }) => {
   await key(page, 'closing-home').click();
   await calm(page);
   await page.screenshot({ path: shot('noir-10-tagesauswertung'), fullPage: true });
+});
+
+/** Abend im Beisl (SPEC 7.11, Auftrag 10). Output: screenshots/beisl-*.png. */
+test('Screenshots Abend im Beisl', async ({ page }) => {
+  test.setTimeout(120_000);
+  const home4 = { 4: { choice: 'home' as const } };
+  const beisl5 = (steps: EveningStep[], effects: 'aus' | 'voll' = 'aus') =>
+    startAtEvening(page, 5, { phase: 'beisl', evenings: { ...home4, 5: { choice: 'beisl', steps } }, effects });
+  const room = async (name: string) => {
+    await calm(page);
+    await page.screenshot({ path: shot(name) });
+  };
+
+  // Evening card on day 5, with and without missWarning; evening at home on day 4.
+  await startAtEvening(page, 5, { evenings: home4, effects: 'aus' });
+  await room('beisl-01-abendkarte-tag5');
+  await key(page, 'evening-home').click();
+  await room('beisl-02-abendkarte-tag5-misswarning');
+  await startAtEvening(page, 4, { effects: 'aus' });
+  await key(page, 'evening-home').click();
+  await room('beisl-03-heimabend-tag4');
+
+  // The room at 15:00 (opening), 17:00 (the hat hangs) and 19:00.
+  await beisl5([]);
+  await room('beisl-04-gaststube-1500-opening');
+  const s1500: EveningStep[] = [{ opening: [0] }];
+  const s1700: EveningStep[] = [...s1500, { talk: 't5-schweiger', answers: [2, 0, 0] }, { talk: 't5-pepi-ruhig', answers: [0, 0] }];
+  await beisl5(s1700);
+  await room('beisl-05-gaststube-1700-hut');
+  const s1900: EveningStep[] = [...s1700, { newspaper: true }, { talk: 't5-pepi-stammtisch', answers: [2, 0] }];
+  await beisl5(s1900);
+  await room('beisl-06-gaststube-1900');
+
+  // Schweiger before and after a chalk stroke.
+  await beisl5([...s1500, { talk: 't5-schweiger', answers: [] }], 'voll');
+  await room('beisl-07-dialog-schweiger-vorher');
+  await page.keyboard.press('3');
+  await room('beisl-08-dialog-schweiger-nachher');
+
+  // The loose version after Schmähtandler's round (fifth Achterl).
+  await beisl5([...s1900, { talk: 't5-schmaehtandler', answers: [0] }]);
+  await room('beisl-09-dialog-locker');
+
+  // A hunch flying into the hand (effects „voll“), Pepi at the Stammtisch with trust 2.
+  await beisl5([...s1700, { newspaper: true }, { talk: 't5-pepi-stammtisch', answers: [] }], 'voll');
+  await calm(page);
+  await page.keyboard.press('3');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: shot('beisl-10-ahnung-fliegt') });
+
+  // The beer mat at the end, and the morning of day 6 at the desk.
+  await beisl5([...s1900, { talk: 't5-schmaehtandler', answers: [0, 2, 0] }, { talk: 't5-kehrwisch', answers: [0, 0] }]);
+  await room('beisl-11-bierdeckel-ende');
+  await key(page, 'next-morning').click();
+  await key(page, 'begin').click();
+  await room('beisl-12-tag6-bierdeckel-am-tisch');
+  await key(page, 'home-card').press('Enter');
+  await room('beisl-13-tag6-bierdeckel-zoom');
+  await page.keyboard.press('Escape');
+
+  // Hand of the pinboard on day 7 with the hunch.
+  await startAtDay(page, 7, { filed: true, effects: 'aus', evenings: { ...home4, 5: { choice: 'beisl', steps: s1900 } } });
+  await key(page, 'begin').click();
+  await key(page, 'pinboard').click();
+  await room('beisl-14-pinnwand-tag7-ahnung');
+  await page.keyboard.press('Escape');
+
+  // The room at 1280 × 720 and 1024 × 768.
+  for (const [w, hgt] of [[1280, 720], [1024, 768]] as const) {
+    await page.setViewportSize({ width: w, height: hgt });
+    await beisl5([...s1700, { newspaper: true }, { talk: 't5-schmaehtandler', answers: [0] }]);
+    await room(`beisl-15-gaststube-${w}x${hgt}`);
+  }
 });

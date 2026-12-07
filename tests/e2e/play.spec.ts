@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { LONG, SMOKE, drawUntil, enter, fileAkte, freshStart, inboxCount, key, longTest, markKey, openAkte, playDay, pullOut, raw, solutionFor, solveNext, stampAkte, startAtDay, zoomNewspaper, newGame } from './helpers';
+import { LONG, SMOKE, drawUntil, enter, fileAkte, freshStart, inboxCount, key, longTest, markKey, openAkte, playDay, pullOut, raw, solutionFor, solveNext, stampAkte, startAtDay, throughEvening, zoomNewspaper, newGame } from './helpers';
 
 const FOLLOW_UP_DAYS: Record<number, string> = { 4: '3-4/folge', 5: '4-1/folge', 6: '5-3/folge', 7: '6-3/folge', 8: '7-3/folge', 10: '9-2/folge' };
 /** Events on the card of the day: those without `at` (later ones appear at the desk, Auftrag 07). */
@@ -27,6 +27,9 @@ test(`Akt I richtig durchspielen (${way === 'drag' ? 'Maus mit Ziehen' : 'nur Ta
     await expect(page.locator('.result')).toHaveCount(raw.days[day - 1].cases.length + (FOLLOW_UP_DAYS[day] ? 1 : 0));
     if (FOLLOW_UP_DAYS[day]) await expect(page.locator('.result').first()).toHaveAttribute('data-akte', FOLLOW_UP_DAYS[day]!);
     await key(page, 'advance').click();
+    // Day 4 home, day 5 in the Beisl, home right after the opening (Auftrag 10).
+    if (day === 4) await throughEvening(page, 'home', way);
+    if (day === 5) await throughEvening(page, 'beisl', way);
   }
   await expect(page.locator('.screen.finished h1')).toHaveText('Ende von Akt I');
   const rows = page.locator('.overview tbody tr');
@@ -77,6 +80,7 @@ test('Bescheid statt Ergänzungsersuchen: keine Folgeakte am nächsten Tag', asy
   await playDay(page, { answer: (id) => (id === '5-3' ? { ...solutionFor(id), stamp: 'bescheid', marks: [] } : solutionFor(id)) });
   await expect(page.getByTestId('errors-total')).toHaveText('Fehler heute: 1');
   await key(page, 'advance').click();
+  await throughEvening(page, 'home');
   await key(page, 'begin').click();
   await openAkte(page);
   await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '6-1');

@@ -42,15 +42,30 @@ const at = StoryAtSchema.optional();
 /** A cut-out article from Sedlak's folder: date and margin note (SPEC 3, 7.8). */
 export const ClippingSchema = z.strictObject({ date: text, note: text.optional(), noteFrom: text.optional() });
 
-/** Condition of a story event (SPEC 3, Bedingungen). */
+/**
+ * Condition of a story event (SPEC 3, Bedingungen). `slot`, `listening` and
+ * `loose` exist only in the nodes and answers of an evening (ab 0.9.0; the loader checks).
+ */
 export type Condition =
   | { flag: string }
   | { case: string; stamp: 'bescheid' | 'ergaenzung' }
   | { answered: string }
   | { late: number }
+  | { trust: [string, number] }
+  | { leak: string }
+  | { hunch: string }
+  | { evening: number }
+  | { slot: string }
+  | { listening: boolean }
+  | { loose: boolean }
   | { not: Condition }
   | { all: Condition[] }
   | { any: Condition[] };
+
+/** `HH:MM` on a quarter hour. */
+const clockTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):(00|15|30|45)$/, 'Uhrzeit im Format HH:MM auf einer Viertelstunde');
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
   z.union([
@@ -58,6 +73,13 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.strictObject({ case: text, stamp: StampSchema }),
     z.strictObject({ answered: text }),
     z.strictObject({ late: z.number().int().positive() }),
+    z.strictObject({ trust: z.tuple([text, z.number()]) }),
+    z.strictObject({ leak: text }),
+    z.strictObject({ hunch: text }),
+    z.strictObject({ evening: z.number().int().positive() }),
+    z.strictObject({ slot: clockTime }),
+    z.strictObject({ listening: z.boolean() }),
+    z.strictObject({ loose: z.boolean() }),
     z.strictObject({ not: ConditionSchema }),
     z.strictObject({ all: z.array(ConditionSchema).min(1, 'all darf nicht leer sein') }),
     z.strictObject({ any: z.array(ConditionSchema).min(1, 'any darf nicht leer sein') }),
@@ -97,10 +119,14 @@ export const StoryEventSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('actSummary'), act: z.number().int().positive(), provisional }),
 ]);
 
-/** Where a clue is found: a line of a paper, or the office stamp of the representative (SPEC 3, Fragen). */
+/**
+ * Where a clue is found: a line of a paper, or the office stamp of the
+ * representative (SPEC 3, Fragen); ab 0.9.0 also a hunch from the Beisl.
+ */
 export const ClueSchema = z.union([
   z.strictObject({ case: text, document: text, line: text, given: z.literal(true).optional(), source: z.enum(['auto', 'pin']).optional() }),
   z.strictObject({ case: text, field: text, given: z.literal(true).optional(), source: z.enum(['auto', 'pin']).optional() }),
+  z.strictObject({ hunch: text }),
 ]);
 
 /** An open question on the pinboard (SPEC 3, 7.6). */
@@ -115,6 +141,93 @@ export const QuestionSchema = z.strictObject({
   provisional,
 });
 
+
+// ---------- Evening in the Beisl (SPEC 3, ab 0.9.0) ----------
+
+/** A text, or variants `{ if, text }` of which the first that holds counts; the last has no `if`. */
+export const VariantTextSchema = z.union([text, z.array(z.strictObject({ if: ConditionSchema.optional(), text })).min(1)]);
+
+export const MoodSchema = z.enum(['neutral', 'freundlich', 'verschlossen']);
+
+/** Change of trust: a multiple of 0.5 between −3 and 3 (the step is checked by the loader). */
+const trustDelta = z.number().min(-3).max(3);
+
+export const TalkAnswerSchema = z.strictObject({
+  tone: text.optional(),
+  text,
+  if: ConditionSchema.optional(),
+  loose: z.strictObject({ text, leak: text.optional(), mat: text.optional() }).optional(),
+  reply: VariantTextSchema.optional(),
+  mood: MoodSchema.optional(),
+  next: text.optional(),
+  trust: trustDelta.optional(),
+  leak: text.optional(),
+  mat: text.optional(),
+  breach: z.literal(true).optional(),
+  fifth: z.literal(true).optional(),
+  hunch: text.optional(),
+});
+
+export const TalkNodeSchema = z.strictObject({
+  text: VariantTextSchema,
+  mood: MoodSchema.optional(),
+  mat: text.optional(),
+  hunch: text.optional(),
+  skip: ConditionSchema.optional(),
+  skipTo: text.optional(),
+  answers: z.array(TalkAnswerSchema).min(1, 'ein Knoten mit answers braucht mindestens eine Antwort').max(4, 'höchstens vier Antworten').optional(),
+});
+
+const nodes = z.record(z.string(), TalkNodeSchema);
+
+export const SeatSchema = z.enum(['schank', 'stammtisch1', 'stammtisch2', 'stammtisch3', 'ecktisch']);
+
+export const OpeningSchema = z.strictObject({ figure: text, start: text, nodes });
+
+export const TalkSchema = z.strictObject({ id: text, figure: text, from: clockTime, to: clockTime, start: text, nodes });
+
+export const BeislEveningSchema = z.strictObject({
+  board: text,
+  present: z.array(
+    z.strictObject({ figure: text, seat: SeatSchema, from: clockTime, to: clockTime, hatFrom: clockTime.optional(), hatTo: clockTime.optional() }),
+  ),
+  ticker: z.array(z.strictObject({ at: clockTime, text })).optional(),
+  opening: OpeningSchema,
+  talks: z.array(TalkSchema),
+  maxTalks: z.number().int().min(1).optional(),
+  closeText: text,
+  mat: z.strictObject({ note: text, noteFrom: text }).optional(),
+});
+
+export const EveningSchema = z.strictObject({
+  kind: z.enum(['gross', 'kurz', 'besonders', 'daheim']),
+  card: text,
+  missWarning: text.optional(),
+  home: z.strictObject({
+    text,
+    note: z.strictObject({ type: z.literal('note'), from: text, text, title: text.optional(), provisional }).optional(),
+  }),
+  beisl: BeislEveningSchema.optional(),
+  provisional,
+});
+
+/** A figure of the Beisl (SPEC 3, Figuren). The code knows none of them. */
+export const FigureSchema = z.strictObject({
+  id: text,
+  name: text,
+  short: text,
+  role: text,
+  initials: text,
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Farbe im Format #rrggbb'),
+  trust: z.number().min(0).max(3),
+  hat: z.strictObject({ shape: z.enum(['kappe', 'hut', 'schirm']), label: text }).optional(),
+  listens: z.literal(true).optional(),
+  busy: text.optional(),
+  provisional,
+});
+
+export const HunchSchema = z.strictObject({ id: text, from: text, text, provisional });
+
 export const DaySchema = z.object({
   day: z.number().int().positive(),
   intro: text,
@@ -124,6 +237,8 @@ export const DaySchema = z.object({
   questions: z.array(QuestionSchema).optional(),
   /** Quarter hours per Akte on this day (SPEC 3, Metagame). */
   caseTime: z.number().int().min(1).optional(),
+  /** The evening after the day (SPEC 3, Abend, ab 0.9.0). */
+  evening: EveningSchema.optional(),
 });
 
 export const DocumentSchema = z.object({
@@ -275,6 +390,8 @@ export const TextsSchema = z.object({
   /** Required as soon as an Akte has `discrepancies` (checked in the loader). */
   missedDiscrepancy: text.optional(),
   falseDiscrepancy: text.optional(),
+  /** Display name per tone word of the answers in the Beisl (ab 0.9.0). */
+  tones: z.record(z.string(), text).optional(),
 });
 
 export const MetaSchema = z.object({
@@ -297,17 +414,18 @@ export const ActPrologueSchema = z.strictObject({ act: z.number().int().positive
 
 // ---------- Metagame (SPEC 3, ab 0.7.0) ----------
 
-/** `HH:MM` on a quarter hour. */
-const clockTime = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):(00|15|30|45)$/, 'Uhrzeit im Format HH:MM auf einer Viertelstunde');
-
 export const ClockSchema = z.strictObject({
   start: clockTime,
   leave: clockTime,
   caseTime: quarters,
   followUpTime: quarters,
   ergaenzungTime: z.number().int().min(0),
+  /** Ab 0.9.0: an Ergänzungsersuchen on an Akte without open point; without it like `ergaenzungTime`. */
+  unnecessaryErgaenzungTime: z.number().int().min(0).optional(),
+  /** Ab 0.9.0: start of a day after an evening at home („ausgeschlafen“). */
+  startRested: clockTime.optional(),
+  /** Ab 0.9.0: extra quarter hours of the first Akte after the fifth Achterl (Kater). */
+  hangoverTime: z.number().int().min(0).optional(),
 });
 
 export const ClosingSchema = z.strictObject({ text, textOne: text, overtime: text, home: text, provisional });
@@ -323,6 +441,27 @@ export const MetagameSchema = z.strictObject({
   light: LightSchema.optional(),
   closing: ClosingSchema,
   home: z.strictObject({ lateNote: NoteEventSchema.optional() }).optional(),
+  /** Ab 0.9.0: the Beisl of the act (SPEC 3, `beisl`). */
+  beisl: z
+    .strictObject({
+      commute: z.number().int().min(0),
+      slots: z.array(clockTime).min(1),
+      close: clockTime,
+      phases: z.array(z.strictObject({ from: clockTime, label: text })).min(1),
+      glasses: z.number().int().min(1),
+      fifth: z
+        .strictObject({
+          from: text,
+          text,
+          accept: z.strictObject({ tone: text, text }),
+          decline: z.strictObject({ tone: text, text }),
+          provisional,
+        })
+        .optional(),
+      newspaper: text,
+      provisional,
+    })
+    .optional(),
 });
 
 /** Metagame of one act file with the days it applies to; filled by the loader. */
@@ -339,6 +478,9 @@ export const ContentSchema = z.object({
   /** Prologues of all acts; filled by the loader. */
   prologues: z.array(ActPrologueSchema).optional(),
   texts: TextsSchema,
+  /** Figures and hunches of all files (SPEC 3, ab 0.9.0). */
+  figures: z.array(FigureSchema).optional(),
+  hunches: z.array(HunchSchema).optional(),
   rules: z.array(RuleSchema).min(1),
   days: z.array(DaySchema).min(1),
   cases: z.array(CaseSchema).min(1),
