@@ -83,7 +83,11 @@ export function startView(content: Content, canContinue: boolean, a: ScreenActio
   return h(
     'main',
     { class: 'screen start sheet' },
-    h('h1', {}, t('title.heading')),
+    h(
+      'h1',
+      { class: 'logo' },
+      h('img', { src: `${import.meta.env.BASE_URL}titel-stempel.webp`, alt: t('title.heading'), width: 960, height: 430 }),
+    ),
     h('p', { class: 'subtitle' }, t('title.year', { year: content.meta.veranlagungsjahr })),
     h('div', { class: 'disclaimer', role: 'note' }, h('p', {}, content.meta.hinweis)),
     h(

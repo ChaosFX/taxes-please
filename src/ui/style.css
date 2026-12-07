@@ -126,6 +126,8 @@ button:disabled { cursor: default; }
 
 .start { max-width: 640px; margin-top: 8vh; text-align: center; padding: 2.5rem 2rem; }
 .start h1 { font-family: var(--type); font-size: 3rem; letter-spacing: 0.02em; }
+.start h1.logo { margin: 0 0 0.5rem; line-height: 0; }
+.start h1.logo img { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; transform: rotate(-2deg); mix-blend-mode: multiply; }
 .subtitle { color: var(--ink-muted); font-family: var(--type); }
 .disclaimer { border: 1px dashed var(--line); padding: 0.8rem 1rem; margin: 1.5rem 0; text-align: left; }
 .disclaimer p { margin: 0.3rem 0; }
