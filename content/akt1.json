@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.6.0",
+    "version": "0.7.0",
     "akt": 1,
     "veranlagungsjahr": 2025,
     "kalenderStart": "2026-04",
@@ -9,10 +9,13 @@
   "metagame": {
     "clock": {
       "start": "07:30",
+      "startRested": "07:00",
       "leave": "16:00",
       "caseTime": 4,
       "followUpTime": 2,
-      "ergaenzungTime": 1
+      "ergaenzungTime": 0,
+      "unnecessaryErgaenzungTime": 1,
+      "hangoverTime": 1
     },
     "light": [["07:30", 0], ["11:00", 0], ["14:00", 1], ["16:00", 1.2], ["17:30", 2]],
     "closing": {
@@ -31,8 +34,106 @@
         "provisional": true,
         "text": "Eine neue Zeichnung. Mia sitzt allein auf der Bank im Gang vom Kindergarten. Über ihr hängt eine Uhr, die größer ist als sie."
       }
+    },
+    "beisl": {
+      "commute": 2,
+      "slots": ["15:00", "16:00", "17:00", "18:00", "19:00", "20:00"],
+      "close": "21:00",
+      "phases": [
+        {
+          "from": "15:00",
+          "label": "ruhige Stunde"
+        },
+        {
+          "from": "18:00",
+          "label": "Stammtisch"
+        }
+      ],
+      "glasses": 4,
+      "fifth": {
+        "from": "pepi",
+        "text": "Leer? Geh, eins no, Herr Finanz.",
+        "accept": {
+          "tone": "offen",
+          "text": "Na gut. Eins noch."
+        },
+        "decline": {
+          "tone": "verschlossen",
+          "text": "Danke, Pepi. Ich hab genug."
+        },
+        "provisional": true
+      },
+      "newspaper": "Zeitung an der Schank. Im Donau-Kurier nichts Neues.",
+      "provisional": true
     }
   },
+  "figures": [
+    {
+      "id": "pepi",
+      "name": "Josef „Pepi“ Bonhuber",
+      "short": "Pepi",
+      "role": "Wirt",
+      "initials": "PB",
+      "color": "#d39a5c",
+      "trust": 1,
+      "busy": "Pepi zapft. „Später, Herr Finanz.“",
+      "provisional": true
+    },
+    {
+      "id": "schweiger",
+      "name": "Walter Schweiger",
+      "short": "Schweiger",
+      "role": "Amtsrat i. R.",
+      "initials": "WS",
+      "color": "#9aa4a8",
+      "trust": 0,
+      "hat": {
+        "shape": "kappe",
+        "label": "graue Schiebermütze"
+      },
+      "busy": "Der Amtsrat liest Zeitung.",
+      "provisional": true
+    },
+    {
+      "id": "schmaehtandler",
+      "name": "KR Leopold Schmähtandler",
+      "short": "KR Schmähtandler",
+      "role": "Kommerzialrat",
+      "initials": "LS",
+      "color": "#7fa35e",
+      "trust": 1,
+      "hat": {
+        "shape": "hut",
+        "label": "grüner Hut mit Feder"
+      },
+      "listens": true,
+      "busy": "Der Kommerzialrat erzählt gerade einen Witz.",
+      "provisional": true
+    },
+    {
+      "id": "kehrwisch",
+      "name": "Hermine Kehrwisch",
+      "short": "Frau Kehrwisch",
+      "role": "Hausbesorgerin",
+      "initials": "HK",
+      "color": "#c48ba3",
+      "trust": 0.5,
+      "hat": {
+        "shape": "schirm",
+        "label": "Schirm"
+      },
+      "busy": "Frau Kehrwisch redet mit dem Nebentisch.",
+      "provisional": true
+    }
+  ],
+  "hunches": [
+    {
+      "id": "A2",
+      "from": "pepi",
+      "text": "„Fest machen, Rest bar.“ Die Eventservice hat 2023 auch bei Pepi angeklopft.",
+      "provisional": true
+    }
+  ],
   "prologue": [
     {
       "title": "Küche, kurz nach sieben",
@@ -114,7 +215,14 @@
     "emptyDay": "Heute ist keine Post gekommen. Ein ruhiger Tag.",
     "wrongInquiry": "Diese Frage klärt den offenen Punkt nicht.",
     "missedDiscrepancy": "Widerspruch nicht benannt",
-    "falseDiscrepancy": "kein Widerspruch"
+    "falseDiscrepancy": "kein Widerspruch",
+    "tones": {
+      "offen": "offen",
+      "neugierig": "neugierig",
+      "müde": "müde",
+      "witzig": "witzig",
+      "verschlossen": "verschlossen"
+    }
   },
   "rules": [
     {
@@ -652,7 +760,49 @@
           "type": "unlock",
           "feature": "calendar"
         }
-      ]
+      ],
+      "evening": {
+        "kind": "daheim",
+        "card": "Im Beisl ist heute nichts los. Morgen ist Freitag, da ist Stammtisch, und der Amtsrat sitzt bis sechs an seinem Ecktisch.",
+        "home": {
+          "text": "Daniel kocht Nudeln, blättert noch ein wenig im Kodex und liegt vor zehn im Bett. Morgen ist er früh im Amt."
+        },
+        "beisl": {
+          "board": "Heute: Gulasch mit Semmel",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": "Heut is nix los, Herr Finanz. Morgen, da is Stammtisch. Und der Amtsrat fragt scho nach Ihnen.",
+                "answers": [
+                  {
+                    "text": "Dann trink ich heut nur eins."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [],
+          "closeText": "21:00. Pepi stellt die Sessel auf die Tische."
+        },
+        "provisional": true
+      }
     },
     {
       "day": 5,
@@ -688,7 +838,539 @@
           "title": "Nachricht",
           "text": "Die Hochzeit im Juni ist abgesagt. Das war mein größter Auftrag für den Sommer."
         }
-      ]
+      ],
+      "evening": {
+        "kind": "gross",
+        "card": "Freitag. Ab sechs ist Stammtisch. Der Amtsrat sitzt bis sechs an seinem Ecktisch.",
+        "missWarning": "Heute ist Stammtisch, und der Amtsrat hat nach Ihnen gefragt. Trotzdem heim?",
+        "home": {
+          "text": "Daniel bleibt oben. Durch den Boden hört er bis spät das Lachen vom Stammtisch."
+        },
+        "beisl": {
+          "board": "Heute: Krautfleckerl mit Salat. Ab 18 Uhr Stammtisch.",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "18:00",
+              "to": "20:00",
+              "hatFrom": "17:00"
+            },
+            {
+              "figure": "kehrwisch",
+              "seat": "stammtisch2",
+              "from": "19:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "17:00",
+              "text": "Die Tür geht. An der Garderobe hängt ein Hut mehr."
+            },
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat legt das Geld auf den Tisch und geht. Am Stammtisch wird es laut."
+            },
+            {
+              "at": "19:00",
+              "text": "Frau Kehrwisch kommt, den Schirm unterm Arm."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": [
+                  {
+                    "if": {
+                      "slot": "15:00"
+                    },
+                    "text": "Servus, Herr Finanz! Heut san S’ aber früh. Der Amtsrat sitzt eh scho in seim Eck, der geht um sechse. Ab sechs is Stammtisch, dann wird’s laut."
+                  },
+                  {
+                    "text": "Na servas, Herr Finanz. Der Amtsrat is no bis sechse da, dann geht er. Ab sechs is Stammtisch."
+                  }
+                ],
+                "answers": [
+                  {
+                    "text": "Grüß Gott, Pepi. Ein Achterl, bitte."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t5-pepi-ruhig",
+              "figure": "pepi",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Freitag! Wie war die Woch, Herr Finanz?",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Lang. Die halbe Woche nur Wirte auf dem Tisch. Ich kann kein Schnitzel mehr sehen.",
+                      "trust": 1,
+                      "leak": "M1",
+                      "mat": "Wirte",
+                      "reply": "Dann passt’s ja: Heut gibt’s Krautfleckerl. *Er grinst.* Wirte, des is a eigene Rass’. I muss es wissen.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Lang. Ich mag heut an keine Rechnung mehr denken.",
+                      "trust": 0.5,
+                      "reply": "Des kenn i. Bei mir san’s die Lieferscheine. Die vermehren sich in der Nacht.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Fünf Tage Stempeln geübt. Jetzt treff ich sogar das Kastl.",
+                      "trust": 0.5,
+                      "reply": "Respekt. I hab fünf Jahr braucht, bis i a Krügerl ohne Schaumberg zapfen hab können. Und dann hat’s keiner mehr wollen.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Passt schon. Reden wir von was anderem.",
+                      "reply": "Eh. Dann red i. Des kann i eh besser.",
+                      "next": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "freundlich",
+                  "text": "Wissen S’, i hab selber beim Brandl glernt. Im Goldenen Hirschen, vom Lehrbuam bis zum Koch. Dann hab i des Beisl da aufgmacht.",
+                  "mat": "Hirschen",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Warum sind Sie dort weg?",
+                      "trust": 0.5,
+                      "reply": "Weil i mei eigenes Lokal wollt. Und weil ma ned überall mittun muss. *Er stellt ein Glas ins Regal.* Prost."
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Der Brandl? Dessen Akt liegt grad bei mir am Tisch.",
+                      "trust": -0.5,
+                      "breach": true,
+                      "mood": "verschlossen",
+                      "reply": "Halt! Des hab i ned ghört, Herr Finanz. Und Sie haben’s ned gsagt."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Dann kochen Sie mir einmal ein Schnitzel wie im Hirschen.",
+                      "trust": 0.5,
+                      "reply": "Wie im Hirschen? Na. Besser. Beim Hirschen war der Daumen vom Chef immer mit auf der Waag’."
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Klingt nach langen Abenden.",
+                      "reply": "Lange Abend’, kurze Nächt’. Und am Montag um sechse am Großmarkt. *Er gähnt demonstrativ.*"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t5-schweiger",
+              "figure": "schweiger",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": [
+                    {
+                      "if": {
+                        "slot": "17:00"
+                      },
+                      "text": "*Er isst und schaut nicht auf.* Sie san der vom Zweiten. Der auf meinem Sessel."
+                    },
+                    {
+                      "text": "Sie san der vom Zweiten. Der auf meinem Sessel. Setzen S’ Ihna, wenn S’ wollen."
+                    }
+                  ],
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Woher wissen Sie das?",
+                      "trust": 0.5,
+                      "reply": "Im Grätzl weiß ma alles. Die Frau Kehrwisch hat’s am Montag beim Fleischhauer erzählt. Der Fleischhauer mir.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Der Sessel quietscht übrigens.",
+                      "trust": 0.5,
+                      "reply": "Nur wenn S’ Ihna nach links lehnen. Nach rechts is er still. Merken S’ Ihna des.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Ich bin erst ein paar Tage da. Viel Arbeit, wenig Ahnung.",
+                      "trust": 1,
+                      "reply": "Ehrlich. Des is selten. Die meisten haben am Anfang wenig Arbeit und viel Ahnung.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Ich wollt nur in Ruhe mein Achterl trinken.",
+                      "reply": "Recht haben S’. *Er schaut wieder in die Zeitung.*",
+                      "next": "c"
+                    }
+                  ]
+                },
+                "b": {
+                  "skip": {
+                    "slot": "17:00"
+                  },
+                  "skipTo": "c",
+                  "mood": "neutral",
+                  "text": "Klemmt die Lade no?",
+                  "mat": "Lade",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Was ist da drin?",
+                      "trust": 0.5,
+                      "reply": "Nix, was Sie heut brauchen. *Er lächelt kurz.*",
+                      "next": "c"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Ich hab’s mit dem Lineal probiert.",
+                      "trust": 0.5,
+                      "reply": "Mit dem Lineal hab i’s a probiert. *Fast ein Lachen.* Zwei Lineal hat’s mi kost’.",
+                      "next": "c"
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Ehrlich gesagt hab ich andere Sorgen.",
+                      "reply": "Die Sorgen kommen von selber. Die Lade geht irgendwann auf. Meistens in der falschen Reihenfolge.",
+                      "next": "c"
+                    }
+                  ]
+                },
+                "c": {
+                  "mood": "verschlossen",
+                  "text": [
+                    {
+                      "if": {
+                        "listening": true
+                      },
+                      "text": "*Sein Blick geht kurz zur Garderobe. Dann leiser:* Eins no, Herr Kollege. Im Beisl haben die Wände Ohren."
+                    },
+                    {
+                      "text": "*Er beugt sich vor.* Eins no, Herr Kollege. Im Beisl haben die Wände Ohren."
+                    }
+                  ],
+                  "mat": "Wände",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Danke. Ich merk’s mir.",
+                      "trust": 0.5,
+                      "reply": "Merken is guat. Danach handeln is besser."
+                    },
+                    {
+                      "tone": "neugierig",
+                      "text": "Welche Wände?",
+                      "reply": [
+                        {
+                          "if": {
+                            "listening": true
+                          },
+                          "text": "Alle. *Er widmet sich wieder seinem Teller.*"
+                        },
+                        {
+                          "text": "Alle."
+                        }
+                      ]
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Dann red ich halt nur mit dem Achterl.",
+                      "trust": 0.5,
+                      "reply": "Des Achterl is verschwiegen. Bis zum vierten."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t5-pepi-stammtisch",
+              "figure": "pepi",
+              "from": "18:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": "*An der Schank, zwischen zwei Bestellungen.* Kurz nur, Herr Finanz, die Hütt’n is voll. Alles in Ordnung bei Ihnen?",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Geht so. Die ganze Woche Wirte am Tisch, und jetzt sitz ich schon wieder bei einem.",
+                      "trust": 1,
+                      "leak": "M1",
+                      "mat": "Wirte",
+                      "reply": "Bei mir san S’ privat. Da is der Wirt nur der Wirt.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Solang das Achterl kalt ist.",
+                      "loose": {
+                        "text": "Solang das Achterl kalt ist und mir heut kein Wirt mehr was vorrechnet.",
+                        "leak": "M1",
+                        "mat": "Wirte"
+                      },
+                      "trust": 0.5,
+                      "reply": "Kalt is es. Und vorrechnen tu i nur die Zech’.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Alles bestens.",
+                      "reply": "Des sagen alle. Sogar der Herr Kommerzialrat, und der hat drei Kredite.",
+                      "next": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "skip": {
+                    "not": {
+                      "trust": ["pepi", 2]
+                    }
+                  },
+                  "skipTo": "b2",
+                  "mood": "freundlich",
+                  "text": "*Er beugt sich über die Schank, leiser.* Weil S’ vom Amt san: Wissen S’, was mir passiert is, wie i aufgsperrt hab? Kommt a Herr von einer Eventservice. „Wir machen Ihnen ein Fest, den Rest regeln wir bar.“ Hab i nein gsagt.",
+                  "mat": "Eventservice?",
+                  "hunch": "A2",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Welche Eventservice?",
+                      "reply": "Eventservice GmbH. Mehr weiß i ned, und mehr will i a ned wissen."
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Gut, dass Sie nein gesagt haben.",
+                      "trust": 0.5,
+                      "reply": "Guat für mei Gwissen. Schlecht für mei Kassa."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Und ich hab geglaubt, ein Fest macht man zum Feiern.",
+                      "reply": "Die schon. Nur ned für die, die zahlen."
+                    }
+                  ]
+                },
+                "b2": {
+                  "mood": "neutral",
+                  "text": "*Ein Ruf vom Stammtisch: „Pepi, a Runde!“* Später, Herr Finanz."
+                }
+              }
+            },
+            {
+              "id": "t5-schmaehtandler",
+              "figure": "schmaehtandler",
+              "from": "18:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Herr Finanz! Da her zu uns! Pepi, a Runde für den ganzen Tisch, geht auf mi!",
+                  "mat": "Runde KR",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Da sag ich nicht nein.",
+                      "trust": 0.5,
+                      "fifth": true,
+                      "reply": "So g’hört si des! Prost!",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Ein Kommerzialrat, der zahlt? Das schreib ich mir auf.",
+                      "trust": 0.5,
+                      "fifth": true,
+                      "reply": "Haha! Pepi, der Herr Finanz führt scho Buch über mi!",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Danke, für mich nicht.",
+                      "reply": "Na geh! A Strenger. Wie der Amtsrat.",
+                      "next": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "freundlich",
+                  "text": "Und? Wie war die Woch? Wen haben S’ denn heut ausgnommen? *Er lacht laut.*",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Ausgenommen niemand. Aber die ganze Woche lauter Wirte.",
+                      "trust": 1,
+                      "leak": "M1",
+                      "mat": "Wirte",
+                      "reply": "Wirte! Arme Hund. Die haben’s eh schwer heutzutag.",
+                      "next": "c"
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Fragen S’ nicht. Zu viel Gastro diese Woche.",
+                      "trust": 0.5,
+                      "leak": "M1",
+                      "mat": "Wirte",
+                      "reply": "Gastro, jo. A hart’s Gschäft.",
+                      "next": "c"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Mich selber. Beim Pepi, jeden Abend.",
+                      "loose": {
+                        "text": "Mich selber, beim Pepi. Und davor a Handvoll Wirte, haha.",
+                        "leak": "M1",
+                        "mat": "Wirte"
+                      },
+                      "trust": 0.5,
+                      "reply": "Haha! Pepi, hörst? Der Finanz prüft di! *Von der Schank:* „Bei mir is alles bonniert!“",
+                      "next": "c"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Darüber red ich nicht, Herr Kommerzialrat.",
+                      "trust": -0.5,
+                      "mood": "neutral",
+                      "reply": "Ah so. No, eh recht. Dienst is Dienst.",
+                      "next": "c"
+                    }
+                  ]
+                },
+                "c": {
+                  "mood": "freundlich",
+                  "text": "Mei Bua sitzt heut no in der Kanzlei. Freitag am Abend! Die feinste Kanzlei Wiens, sag i immer.",
+                  "mat": "Berni",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Was macht er dort genau?",
+                      "trust": 0.5,
+                      "reply": "Lernt! Steuerberater wird er. Dann macht er Ihnen Konkurrenz, haha. Prost aufs Grätzl!"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Freitagabend in der Kanzlei? Da hab ich’s im Amt ja gemütlich.",
+                      "trust": 0.5,
+                      "reply": "Siehgst! Drum san Sie Beamter und er wird reich. Prost aufs Grätzl!"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Dann trink ich auf den Buam. Einer muss ja.",
+                      "trust": 0.5,
+                      "reply": "Auf’n Berni! Der trinkt eh nur Mineral. Hat er von der Mutter."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t5-kehrwisch",
+              "figure": "kehrwisch",
+              "from": "19:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Herr Winkler! Freitag im Beisl, recht so. Was machen S’ denn eigentlich die ganze Woch im Amt?",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Akten. Diese Woche lauter Wirte.",
+                      "trust": 0.5,
+                      "leak": "M1",
+                      "mat": "Wirte",
+                      "reply": "Wirte! Da hätt i Gschichten …",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Stempeln, Frau Kehrwisch. Den ganzen Tag stempeln.",
+                      "trust": 0.5,
+                      "reply": "Wie mei Seliger bei der Post. Vierzig Jahr gstempelt, und dann hat er den Brief mit der Pension ned gfunden.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Arbeiten.",
+                      "reply": "Jessas, so gsprächig. Da is ja der Amtsrat a Plaudertaschen dagegen.",
+                      "next": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "neutral",
+                  "text": "Übrigens, d’Frau Stiegl kommt am Montag kassieren. Bar, wie immer, im Stiegenhaus. Haben S’ es parat?",
+                  "mat": "Miete Mo",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Danke, gut zu wissen.",
+                      "trust": 0.5,
+                      "reply": "I sag’s nur. Genau is sie, die Frau Stiegl."
+                    },
+                    {
+                      "tone": "neugierig",
+                      "text": "Bar? Immer noch?",
+                      "reply": "Seit i denken kann. Der Bank traut s’ ned."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Dann leg ich’s unter die Fußmatte.",
+                      "trust": 0.5,
+                      "reply": "Unterstehen S’ Ihna! Unter der Fußmatte liegt scho der Schlüssel vom Dritten."
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "closeText": "21:00. Pepi dreht das Licht über dem Stammtisch ab. Daniel geht hinauf.",
+          "mat": {
+            "note": "Mo: d’Nachbarn haben Fragen.",
+            "noteFrom": "P."
+          }
+        },
+        "provisional": true
+      }
     },
     {
       "day": 6,

@@ -1,10 +1,21 @@
 # Taxes Please – Spezifikation Akt I (Tag 1 bis 10)
 
-Stand: 02.12.2026 · Version 0.8.0 · passt zu `content/akt1.json` Version 0.6.0, `content/ui.json` Version 0.7.0 und `content/kalender.json` Version 0.1.0
+Stand: 07.12.2026 · Version 0.9.0 (Entwurf) · passt zu `content/akt1.json` Version 0.7.0, `content/ui.json` Version 0.8.0 und `content/kalender.json` Version 0.1.0
 
 Ein Lernspiel im Stil von Papers Please: Der Spieler sitzt als Sachbearbeiter Daniel Winkler in einem fiktiven Wiener Finanzamt, prüft Papierakten nach einem Steuerrechts-Kodex, der täglich wächst, und stempelt Entscheidungen. Ziel ist, österreichisches Steuerrecht für die Dienstprüfung zu lernen und anderen zu vermitteln.
 
 Diese Version umfasst den ganzen Akt I: zehn Spieltage mit 48 Akten, 6 Folgeakten und 54 Kodexregeln (davon 5 Hinweise ohne eigenen Fall). Inhalt und Lösungen stehen in `content/akt1.json`, einer Datei für den ganzen Akt. Spätere Akte bekommen je eine eigene Datei (`akt2.json` usw.).
+
+Änderungen gegenüber 0.8.0 (Auftrag 10, Abend im Beisl, Metagame „Amt und Beisl“):
+- **Abend nach dem Dienst** (`Day.evening`, Abschnitte 3, 4 und 7.11): Nach der Tagesauswertung eines Tages mit `evening` kommt die Abendkarte: ins Beisl oder heim. Tage ohne `evening` enden wie bisher. In Akt I haben vorerst nur Tag 4 (Heimabend) und Tag 5 (großer Abend) einen Abend.
+- **Beisl-Bildschirm** (7.11): Gaststube mit Plätzen und Garderobe, Stunden-Plätze, Achterl, Dialogfenster mit Portrait-Platzhalter, Tonwörtern und Vertrauen als Kreidestriche, Bierdeckel und Hand. Vorlage ist der freigegebene Prototyp `auftraege/10-prototyp-beisl.html`.
+- **Figuren, Ahnungen, Tonwörter** (Abschnitt 3): `figures` und `hunches` je Akt-Datei, `texts.tones`. Gespräche bestehen aus Knoten mit Antworten. Der Code kennt keine Figur.
+- **Vertrauen, Mosaik und Verstoß** (Abschnitte 3 und 9): Vertrauen je Figur, Mosaik (`leak`) und Verstoß (`breach`) entstehen aus den Antworten. Mosaik und Verstoß sind verdeckt und haben in dieser Version nur über Bedingungen eine Wirkung.
+- **Bierdeckel** (7.9, 7.11): Nach einem Abend im Beisl steckt am nächsten Morgen der Bierdeckel an der Stelle der Zuhause-Karte.
+- **Uhr** (Abschnitt 3): `clock.startRested` (ausgeschlafen nach einem Heimabend), `clock.unnecessaryErgaenzungTime` (nur ein unnötiges Ergänzungsersuchen kostet Zeit, Akt I setzt `ergaenzungTime` auf 0), `clock.hangoverTime` (Kater nach dem fünften Achterl), `metagame.beisl` mit Heimweg und Stunden-Plätzen.
+- **Bedingungen** um `trust`, `leak`, `hunch` und `evening` erweitert, im Abend zusätzlich `slot`, `listening` und `loose` (Abschnitt 3).
+- **Ahnungen an der Pinnwand** (Abschnitte 3 und 7.6): Ahnungen liegen ab `unlock: pinboard` in der Hand. Fragen dürfen `{ "hunch": … }` als Hinweis haben, brauchen aber mindestens einen Hinweis aus einer Akte.
+- Inhalt: `akt1.json` 0.7.0, `ui.json` 0.8.0 (neue Bereiche `evening` und `beisl`, neue `aria`-Schlüssel).
 
 Änderungen gegenüber 0.7.0 (Auftrag 09, Look „Wiener Noir“):
 - **Das Licht folgt der Wanduhr** (`metagame.light`, Abschnitte 3 und 7.10): Aus der Uhrzeit wird eine Lichtstufe zwischen 0 (Morgen) und 2 (Nacht). Die Raumfarben liegen stufenlos dazwischen. Die Kurve steht im JSON, je Akt eine eigene, damit die Jahreszeit mitspielt.
@@ -127,6 +138,7 @@ Die Typen folgen exakt dem JSON in `content/`. Alles, was hier nicht als optiona
 - `meta` kommt aus der ersten Datei. Jede Datei hat ein eigenes `meta.version`, die Versionen aller Dateien werden im Fehlerfall mit ausgegeben.
 - Optional `prologue` je Datei (siehe unten). Es gehört zum Akt dieser Datei.
 - `metagame` je Akt-Datei (siehe unten), Pflicht ab 0.7.0. Es gilt für die Tage dieser Datei.
+- `figures` und `hunches` (ab 0.9.0, optional) werden aneinandergehängt. Doppelte IDs über alle Dateien sind ein Fehler. Eine Figur behält ihr Vertrauen über die Akte hinweg.
 - `rules`, `days` und `cases` werden aneinandergehängt. Doppelte Regel-IDs, Akten-IDs oder Tagesnummern sind ein Fehler.
 - `texts` wird schlüsselweise zusammengeführt. `texts.optionLabels` ist die Vereinigung aller Dateien. Kommt ein Schlüssel (auch in `optionLabels`) in zwei Dateien mit verschiedenem Wert vor, ist das ein Fehler. Pflichtschlüssel (`stampLabels`, `unnecessaryDelay`, `warning`, `emptyDay`) müssen nach dem Zusammenführen vorhanden sein, egal in welcher Datei.
 
@@ -143,7 +155,10 @@ Zeit wird in **Viertelstunden** gezählt (ganze Zahlen). Die Uhr kennt keine Sek
   - `leave` (`HH:MM`): Zeit zum Gehen. Wer danach fertig wird, ist an diesem Tag zu spät.
   - `caseTime`: Viertelstunden je Akte, wenn weder `Day.caseTime` noch `Case.time` etwas anderes sagen.
   - `followUpTime`: Viertelstunden je Folgeakte, wenn `followUp.time` nichts anderes sagt.
-  - `ergaenzungTime`: zusätzliche Viertelstunden, wenn auf eine Akte das Ergänzungsersuchen gestempelt wird (das Schreiben dauert), egal ob es richtig ist.
+  - `ergaenzungTime`: zusätzliche Viertelstunden, wenn auf eine Akte das Ergänzungsersuchen gestempelt wird und die Akte laut Daten einen offenen Punkt hat (ein **nötiges** Ergänzungsersuchen). Akt I ab 0.7.0: 0.
+  - `unnecessaryErgaenzungTime` (ab 0.9.0, optional, ganze Zahl ≥ 0, ohne Angabe wie `ergaenzungTime`): zusätzliche Viertelstunden für ein Ergänzungsersuchen bei einer Akte ohne offenen Punkt. Akt I: 1. Grundsatz „schnell heißt richtig“: Zeit kostet nur ein Fehler.
+  - `startRested` (ab 0.9.0, optional, `HH:MM` auf einer Viertelstunde, vor `start`): Dienstbeginn an einem Tag, dessen Vortag einen Abend (`Day.evening`) hatte, an dem Daniel heimgegangen ist („ausgeschlafen“). Nach einem Abend im Beisl und nach einem Tag ohne `evening` gilt `start`.
+  - `hangoverTime` (ab 0.9.0, optional, ganze Zahl ≥ 0, Standard 0): Viertelstunden, die die erste abgelegte Akte des Folgetags zusätzlich dauert, wenn Daniel am Vorabend das fünfte Achterl getrunken hat (Kater).
 - `closing`: Texte für die Abfrage zum Dienstschluss: `text` (mit `{time}` und `{count}`), `textOne` (für eine Akte, mit `{time}`), `overtime` (bleiben), `home` (gehen), optional `provisional: true`. Andere Platzhalter sind ein Ladefehler.
 - `home`: optional `lateNote`, ein Zettel (`type: "note"`, `from`, `text`, optional `title`, Pflicht `keep: "home"`, optional `provisional: true`). Er erscheint zum Tagesbeginn jedes Tages, dessen Vortag zu spät endete, als erstes Story-Ereignis.
 
@@ -151,9 +166,73 @@ Die Dauer einer Akte ist: `Case.time`, sonst `Day.caseTime` des Tages, an dem si
 
 - `light` (ab 0.8.0, optional): die Lichtkurve des Akts als Liste von Stützpunkten `[["HH:MM", Stufe], …]`. Die Stufe ist eine Zahl von 0 (Morgen) bis 2 (Nacht), Zwischenwerte erlaubt. Zwischen zwei Stützpunkten wird linear gerechnet, vor dem ersten und nach dem letzten gilt dessen Stufe. Fehlt `light`, ist die Stufe immer 0. Jeder Akt hat seine eigene Kurve, sie bildet die Jahreszeit ab (Akt I im April: hell bis Mittag, Akt IV im Dezember: dunkel bei Dienstbeginn und ab 16 Uhr).
 
-Der Loader prüft: `start` vor `leave`, beide im Format `HH:MM` und auf einer Viertelstunde; alle Zeiten ganze Zahlen ≥ 1 (`ergaenzungTime` ≥ 0); die Platzhalter in `closing`. Für `light`: mindestens zwei Stützpunkte, Uhrzeiten im Format `HH:MM` auf einer Viertelstunde und streng aufsteigend, Stufen zwischen 0 und 2.
+- `beisl` (ab 0.9.0, Pflicht, sobald ein Tag der Datei einen `evening` mit `beisl` hat):
+  - `commute`: Viertelstunden Heimweg zwischen Tagesende und Beisl (ganze Zahl ≥ 0).
+  - `slots`: Uhrzeiten der Stunden-Plätze, `HH:MM` auf einer Viertelstunde, streng aufsteigend, mindestens einer.
+  - `close`: `HH:MM` nach dem letzten Platz. Dann ist der Abend zu Ende.
+  - `phases`: Liste `{ "from": "HH:MM", "label": Text }`, aufsteigend. Die erste beginnt am ersten Platz, jede `from` ist ein Platz. Die Phasen gliedern die Plätze in der Leiste.
+  - `glasses`: Achterl je Abend (ganze Zahl ≥ 1).
+  - optional `fifth`: das Angebot des fünften Achterls mit `from` (Figur), `text`, `accept` und `decline` (je `tone` und `text`), optional `provisional: true`. Ohne `fifth` gibt es kein fünftes Achterl, auch nicht über `fifth: true` an einer Antwort (Ladefehler).
+  - `newspaper`: Text, der erscheint, wenn Daniel einen Platz mit der Zeitung an der Schank verbringt.
+  - optional `provisional: true`.
+
+**Ankunft im Beisl:** Daniel kommt am ersten Platz an, der nicht vor Tagesende plus `commute` liegt. Gibt es keinen solchen Platz, ist es für das Beisl zu spät (Abschnitt 4). Beispiel Akt I: Tagesende 14:30, Heimweg eine halbe Stunde, Ankunft 15:00. Tagesende 15:00, Ankunft 16:00.
+
+Der Loader prüft: `start` vor `leave`, beide im Format `HH:MM` und auf einer Viertelstunde; `startRested` vor `start`; für `beisl` alle Formate, `close` nach dem letzten Platz, Phasen wie oben, `fifth.from` ist eine Figur; alle Zeiten ganze Zahlen ≥ 1 (`ergaenzungTime` ≥ 0); die Platzhalter in `closing`. Für `light`: mindestens zwei Stützpunkte, Uhrzeiten im Format `HH:MM` auf einer Viertelstunde und streng aufsteigend, Stufen zwischen 0 und 2.
 
 **Grundsatz:** Die Zahlen stehen nur im JSON. Der Code kennt weder 7:30 noch 16:00 noch den Kindergarten, und auch nicht, wann es dunkel wird. Der Inhaltsbericht zeigt für jeden Tag, wann er bei richtiger Lösung endet (Abschnitt 10).
+
+### Figuren (`figures`) und Ahnungen (`hunches`, ab 0.9.0)
+
+- **Figur:** `id`, `name`, `short` (Name am Platz in der Gaststube), `role`, `initials` (für den Portrait-Platzhalter), `color` (`#rrggbb`, Farbe des Platzhalters), `trust` (Startwert von 0 bis 3 in Schritten von 0,5), optional `hat` (`shape`: `kappe`, `hut` oder `schirm`, und `label` für Screenreader und Tooltip), optional `listens: true`, optional `busy` (Text, wenn der Spieler sie anklickt und kein Gespräch mit ihr frei ist), optional `provisional: true`.
+- **`listens`:** Solange der Hut einer Figur mit `listens` an der Garderobe hängt, zählt eine Antwort mit `leak` als Mosaikstein (Abschnitt „Abend“). Die Figur muss dafür einen `hat` haben. Was das in der Geschichte bedeutet, steht nur im Konzept, nie im Code.
+- **Ahnung:** `id`, `from` (Figur), `text`, optional `provisional: true`. Eine Ahnung kommt über ein Gespräch in die Hand (Knoten oder Antwort mit `hunch`).
+
+### Abend (`Day.evening`, ab 0.9.0)
+
+Optional je Tag. Ohne `evening` endet der Tag wie bisher nach der Auswertung.
+
+- `kind`: `gross`, `kurz`, `besonders` oder `daheim`. Nur Information für Inhaltsbericht und Optik der Abendkarte, ohne Wirkung auf den Ablauf.
+- `card`: Text der Abendkarte (was der Abend bietet).
+- optional `missWarning`: Wählt der Spieler „heim“, erscheint dieser Text mit `ui.evening.homeAnyway` und `ui.evening.back`, bevor es heim geht.
+- `home`: der Heimabend mit `text` und optional `note` (ein Zettel unter der Tür, Form wie ein Story-Ereignis `note`, ohne `keep`).
+- optional `beisl` (ohne `beisl` bietet die Abendkarte nur „heim“):
+  - `board`: Text der Kreidetafel.
+  - `present`: Liste je `figure`, `seat` (`schank`, `stammtisch1`, `stammtisch2`, `stammtisch3` oder `ecktisch`), `from` und `to` (Plätze, an denen die Figur an ihrem Platz sitzt), optional `hatFrom` und `hatTo` (Plätze, an denen ihr Hut an der Garderobe hängt, ohne Angabe wie `from` und `to`; der Hut kann früher kommen als die Figur, nie später gehen). Ein Platz (`seat`) ist zur selben Zeit nur einmal besetzt.
+  - optional `ticker`: Liste je `at` (ein Platz) und `text`. Erscheint, wenn dieser Platz beginnt.
+  - `opening`: Gespräch zur Ankunft (`figure`, `start`, `nodes`). Es kostet keinen Platz und kein Achterl.
+  - `talks`: Liste der Gespräche (darf leer sein) je `id` (über alle Tage eindeutig), `figure`, `from` und `to` (Plätze, an denen das Gespräch möglich ist; die Figur sitzt dann im Raum), `start` und `nodes`.
+  - optional `maxTalks`: höchstens so viele Gespräche an diesem Abend (kurzer Abend: 1).
+  - `closeText`: Text, wenn der Abend mit dem letzten Platz endet.
+  - optional `mat`: `note` und `noteFrom`, eine Zeile unten auf dem Bierdeckel (etwa die Ankündigung für den nächsten Abend).
+- optional `provisional: true` am ganzen `evening`.
+
+**Knoten** (`nodes` ist ein Objekt, Schlüssel ist die Knoten-ID):
+
+- `text`: ein Text oder eine Liste von Fassungen `{ "if": Bedingung, "text": … }`. Es gilt die erste Fassung, deren Bedingung erfüllt ist. Die letzte Fassung hat kein `if`.
+- `mood`: `neutral`, `freundlich` oder `verschlossen` (Miene des Portraits). Standard `neutral`.
+- optional `mat` (Stichwort für den Bierdeckel), optional `hunch` (Ahnung, die beim Anzeigen in die Hand kommt).
+- optional `skip` (Bedingung) mit `skipTo` (Knoten-ID): Ist die Bedingung erfüllt, wird stattdessen `skipTo` gezeigt.
+- optional `answers`: ein bis vier Antworten. Ohne `answers` gibt es nur `ui.beisl.endTalk`.
+- In Texten steht `*so*` für eine Regieanweisung (kursiv, ohne Sternchen dargestellt). Andere Auszeichnung gibt es nicht.
+
+**Antwort:**
+
+- optional `tone` (Schlüssel aus `texts.tones`, Pflicht außer im `opening`), `text` (was Daniel sagt).
+- optional `if` (Bedingung): Die Antwort erscheint nur, wenn sie erfüllt ist.
+- optional `loose`: andere Fassung, solange Daniel das fünfte Achterl getrunken hat, mit `text` und optional `leak` und `mat`, die dann statt der Werte der Antwort gelten. Der gezeigte Text enthält, was Daniel preisgibt: Jeder Mosaikstein ist eine sichtbare eigene Wahl.
+- optional `reply` (Text oder Fassungen wie bei `text`) und `mood` (Miene dazu): die Antwort der Figur.
+- optional `next` (Knoten-ID). `reply` steht dann über dem Text des nächsten Knotens. Ohne `next` endet das Gespräch nach `reply` mit `ui.beisl.endTalk`, ohne beides sofort.
+- optional `trust` (Vielfaches von 0,5 zwischen −3 und 3): Änderung des Vertrauens der Figur des Gesprächs. Das Vertrauen bleibt zwischen 0 und 3.
+- optional `leak` (Mosaik-ID, frei wählbar), `mat` (Stichwort), `breach: true` (Verstoß), `fifth: true` (Daniel bekommt das fünfte Achterl, wenn er es noch nicht hat), `hunch` (Ahnung).
+
+**Bedingungen im Abend:** zusätzlich zu den Formen aus „Bedingungen“: `{ "slot": "HH:MM" }` (der aktuelle Platz), `{ "listening": true | false }` (ein Hut einer Figur mit `listens` hängt jetzt), `{ "loose": true | false }` (fünftes Achterl getrunken). Diese drei gibt es nur in Knoten und Antworten.
+
+**Mosaik und Verstoß:** Eine Antwort mit `leak` zählt als Mosaikstein nur, wenn zu diesem Zeitpunkt `listening` erfüllt ist. Jede Mosaik-ID zählt einmal, mit Tag und Platz des ersten Mals. Jede Antwort mit `breach` zählt als ein Verstoß. Beides ist verdeckt: Es wird nie angezeigt, auch nicht in der Auswertung. In dieser Version wirkt beides nur über Bedingungen (`leak`) und den Spielstand.
+
+**Bierdeckel:** Nach einem Abend im Beisl entsteht ein Bierdeckel mit der Zahl der getrunkenen Achterl und höchstens vier Stichworten. Die Stichworte kommen aus `mat` von Knoten und Antworten in der Reihenfolge des Abends, doppelte zählen einmal. Sind es mehr als vier, gehen vor: Stichworte einer Antwort mit gezähltem Mosaikstein, dann Stichworte eines Knotens mit `hunch`, dann der Rest.
+
+Der Loader prüft: `figure`, `from` in `fifth` und `from` an Ahnungen sind Figuren; `seat` aus der Liste und je Platz nur einmal besetzt; `from`, `to`, `hatFrom`, `hatTo`, `ticker.at` und `slot` in Bedingungen sind Plätze aus `beisl.slots`, `from` nicht nach `to`, `hatFrom` nicht nach `from`, `hatTo` nicht vor `to`; ein Gespräch liegt in der Zeit, in der seine Figur sitzt; `start`, `next` und `skipTo` zeigen auf Knoten desselben Gesprächs, jeder Knoten ist erreichbar; die letzte Fassung eines Textes hat kein `if`; ein bis vier Antworten; `tone` ist ein Schlüssel in `texts.tones`; `trust` in Schritten von 0,5; `hunch` ist eine Ahnung; `fifth: true` nur mit `beisl.fifth`; `listens` nur an Figuren mit `hat`; Gesprächs-IDs eindeutig; Sternchen in Texten paarweise. Ein Tag mit `evening.beisl` braucht `metagame.beisl` in derselben Datei.
 
 ### `texts`
 
@@ -164,6 +243,7 @@ Der Loader prüft: `start` vor `leave`, beide im Format `HH:MM` und auf einer Vi
 - `emptyDay`: Text für einen Tag ohne Akten.
 - `wrongInquiry`: Fehlertext für eine Nachfrage, die den offenen Punkt nicht klärt. Pflicht nur, wenn eine Akte eine `inquiry` hat.
 - `missedDiscrepancy`: Fehlertext für einen nicht markierten Widerspruch. Pflicht nur, wenn eine Akte `discrepancies` hat.
+- `tones` (ab 0.9.0): Anzeigename je Tonwort (Schlüssel wie in den Antworten, zum Beispiel `offen`, `neugierig`, `müde`, `witzig`, `verschlossen`). Pflicht, sobald ein Abend Antworten mit `tone` hat. Jeder Schlüssel wird verwendet.
 - `falseDiscrepancy`: Fehlertext für eine Markierung, die kein Widerspruch ist. Pflicht nur, wenn eine Akte `discrepancies` hat.
 
 ### `Rule`
@@ -172,7 +252,7 @@ Der Loader prüft: `start` vor `leave`, beide im Format `HH:MM` und auf einer Vi
 
 ### `Day`
 
-`day`, `intro`, `stamps` (verfügbare Stempel), `cases` (IDs in Reihenfolge, darf leer sein), `storyEvents` (Liste in Anzeigereihenfolge), optional `questions` (Fragen für die Pinnwand, siehe unten), optional `caseTime` (Viertelstunden je Akte an diesem Tag, ganze Zahl ≥ 1).
+`day`, `intro`, `stamps` (verfügbare Stempel), `cases` (IDs in Reihenfolge, darf leer sein), `storyEvents` (Liste in Anzeigereihenfolge), optional `questions` (Fragen für die Pinnwand, siehe unten), optional `caseTime` (Viertelstunden je Akte an diesem Tag, ganze Zahl ≥ 1), optional `evening` (ab 0.9.0, siehe „Abend“).
 
 ### Story-Ereignisse (`storyEvents`)
 
@@ -204,9 +284,13 @@ Die Felder je Typ:
 | `{ "case": "<Akten-ID>", "stamp": "bescheid" \| "ergaenzung" }` | auf diese Akte dieser Stempel gedrückt wurde. Für eine Folgeakte `"<Akten-ID>/folge"`. |
 | `{ "answered": "<Frage-ID>" }` | die Frage beantwortet ist |
 | `{ "late": <Tag> }` | Daniel an diesem Tag zu spät war |
+| `{ "trust": ["<Figur>", <Zahl>] }` (ab 0.9.0) | das Vertrauen der Figur mindestens diese Zahl ist |
+| `{ "leak": "<Mosaik-ID>" }` (ab 0.9.0) | dieser Mosaikstein gezählt ist |
+| `{ "hunch": "<Ahnungs-ID>" }` (ab 0.9.0) | die Ahnung in der Hand ist oder an einer Frage hängt |
+| `{ "evening": <Tag> }` (ab 0.9.0) | Daniel an diesem Tag im Beisl war |
 | `{ "not": <Bedingung> }`, `{ "all": [ … ] }`, `{ "any": [ … ] }` | Verneinung, alle, mindestens eine |
 
-Der Loader prüft: Jeder Merker in `flag` wird von einer Ereigniskarte an einem früheren oder demselben Tag gesetzt (am selben Tag nur vor dem Ereignis). Die Akte in `case` liegt an einem früheren Tag oder am selben Tag mit `at` nach dieser Akte im Stapel. Die Frage in `answered` steht an einem früheren oder demselben Tag. `late` nennt einen früheren Tag. `all` und `any` sind nicht leer. Eine unbekannte Form ist ein Ladefehler.
+Der Loader prüft: Jeder Merker in `flag` wird von einer Ereigniskarte an einem früheren oder demselben Tag gesetzt (am selben Tag nur vor dem Ereignis). Die Akte in `case` liegt an einem früheren Tag oder am selben Tag mit `at` nach dieser Akte im Stapel. Die Frage in `answered` steht an einem früheren oder demselben Tag. `late` nennt einen früheren Tag. `all` und `any` sind nicht leer. Ab 0.9.0: `trust` nennt eine Figur und eine Zahl von 0 bis 3; `leak` wird von einer Antwort an einem früheren Abend vergeben, `hunch` an einem früheren Abend oder (in einem Abend) an einem früheren oder demselben; `evening` nennt einen früheren Tag mit `evening.beisl`. Eine unbekannte Form ist ein Ladefehler.
 
 Ein unbekannter `type` ist ein Ladefehler. Ebenso: `at` mit einem anderen Wert als `"start"`, `"end"` oder `{ "case": … }`; `at.case` mit einer Akte, die an diesem Tag weder im Stapel steht noch als Folgeakte kommen kann; `at` an `actSummary`; `clipping` ohne `date` oder mit `note` ohne `noteFrom`. Ein Zettel mit `keep: "drawer"` darf nicht vor dem `unlock: drawer` desselben Tages erscheinen, auch nicht über `at`. `keep` gibt es nur an `note`. `effects.time` über 0 ist ein Ladefehler, ebenso eine Ereigniskarte mit weniger als zwei oder mehr als drei Optionen und zwei Ereigniskarten mit derselben `id`. Jedes Story-Ereignis und jede Frage darf `provisional: true` tragen: Der Text ist eine Arbeitsfassung. Im Spiel hat das keine Wirkung, der Inhaltsbericht (Abschnitt 10) listet sie.
 
@@ -215,7 +299,7 @@ Ein unbekannter `type` ist ein Ladefehler. Ebenso: `at` mit einem anderen Wert a
 Eine Frage gehört zu dem Tag, unter dem sie steht. Dargestellt wird sie an der Pinnwand (Abschnitt 7.6).
 
 - `id` (über alle Tage eindeutig), `text` (die Frage), `clues` (mindestens einer), `answer` (`text`, optional `from`), optional `from` (Figur, die die Frage stellt, ohne Angabe ist es Daniels eigene Frage), optional `group` (Überschrift der Spalte an der Wand, zum Beispiel ein Firmenname), optional `after` (ID einer Frage, die zuerst beantwortet sein muss), optional `provisional: true`.
-- Ein Hinweis (`clues[]`) ist eine Fundstelle: `case` und entweder `document` mit `line` oder `field` (nur `representative`, der Kanzleistempel). Dazu optional:
+- Ein Hinweis (`clues[]`) ist eine Fundstelle: `case` und entweder `document` mit `line` oder `field` (nur `representative`, der Kanzleistempel). Ab 0.9.0 auch eine Ahnung: `{ "hunch": "<ID>" }`. Sie kommt in die Hand, sobald Daniel sie bekommen hat und die Pinnwand freigeschaltet ist, und kann nicht `given` oder `pin` sein. Jede Frage braucht mindestens einen Hinweis aus einer Akte (Ahnungen allein reichen nicht). Dazu optional:
   - `given: true`: Der Hinweis hängt von Anfang an an der Frage, mit dem Vermerk `ui.pinboard.given` (Figur aus `from` der Frage). Nur an Fragen mit `from` erlaubt.
   - `source: "pin"`: Der Hinweis kommt nicht von selbst. Der Spieler muss die Stelle mit der Nadel anheften. Ohne Angabe gilt `source: "auto"`.
 - **Wann eine Frage an der Wand hängt:** ab Beginn ihres Tages, mit `after` erst, wenn die vorige Frage beantwortet ist.
@@ -288,7 +372,7 @@ Der Loader prüft wie bisher alle Querverweise und zusätzlich:
 
 1. **Startbildschirm:** Titel, Hinweis auf Fiktion und Vereinfachung, Buttons „Neues Spiel“ und „Fortsetzen“.
 1a. **Vorspann:** Nach „Neues Spiel“ und vor dem ersten Tag eines Akts zeigt das Spiel den `prologue` dieses Akts, ein Bildschirm nach dem anderen (`ui.prologue.next`, am Ende `ui.prologue.start`). `ui.prologue.skip` überspringt den Rest. Gesehen wird im Spielstand vermerkt, danach erscheint er nicht wieder. Ein Akt ohne `prologue` beginnt direkt mit dem Tag.
-2. **Tagesbeginn:** Karte mit „Tag N“ und `intro`-Text. Ein Spieldatum gibt es nicht, der Tag heißt nur „Tag N“. Daten in Belegen und Fristfällen sind Inhalt der Papiere und haben keine Wirkung auf den Ablauf. Danach, wenn der Vortag zu spät endete, `metagame.home.lateNote`, dann die Story-Ereignisse des Tages ohne `at` in ihrer Reihenfolge (Abschnitt 3), jeweils nur bei erfüllter `condition`.
+2. **Tagesbeginn:** Karte mit „Tag N“ und `intro`-Text. Ab 0.9.0 beginnt die Uhr um `clock.startRested`, wenn Daniel am Vorabend heimgegangen ist (Abschnitt 3), und die erste abgelegte Akte dauert `clock.hangoverTime` länger nach dem fünften Achterl. Ein Spieldatum gibt es nicht, der Tag heißt nur „Tag N“. Daten in Belegen und Fristfällen sind Inhalt der Papiere und haben keine Wirkung auf den Ablauf. Danach, wenn der Vortag zu spät endete, `metagame.home.lateNote`, dann die Story-Ereignisse des Tages ohne `at` in ihrer Reihenfolge (Abschnitt 3), jeweils nur bei erfüllter `condition`.
 3. **Schreibtisch:** Aufbau nach Abschnitt 7.1. Welches Werkzeug ab wann am Tisch ist, regelt Abschnitt 7, „Freischaltung der Werkzeuge“. Links der Eingang mit dem Aktenstapel und Zähler, darunter die Werkzeuge: Kodex (Abschnitt 6), ab `unlock: calendar` der Tischkalender, ab `unlock: calculator` der Tischrechner. In der Mitte die Unterlage, darunter der Griff der Lade. Rechts ab `unlock: pinboard` die Pinnwand, darunter Telefon, Stempelhalter und Ausgangskorb.
 4. **Akte bearbeiten:**
    - Der Spieler zieht die oberste Akte aus dem Eingang auf die Unterlage (oder klickt sie an, oder Enter bei Fokus). Sie schlägt sich auf: innen links der Prüfvermerk, rechts die Unterlagen in der Tasche (Abschnitt 7.2). Es liegt immer nur eine Akte am Tisch.
@@ -300,7 +384,7 @@ Der Loader prüft wie bisher alle Querverweise und zusätzlich:
    - **Ablegen bringt Hinweise:** Liegt eine Akte im Ausgangskorb und gehört eine ihrer Stellen als `auto`-Hinweis zu einer Frage an der Wand, kommt sie in die Hand. `ui.pinboard.newClue` erscheint in der Live-Region.
    - Der Spieler nimmt einen der verfügbaren Stempel aus dem Halter und drückt ihn auf das Stempelfeld des Prüfvermerks (Abschnitt 7.3). Dann schließt er die Akte, die Unterlagen kommen dabei zurück in die Mappe, und zieht sie in den Ausgangskorb. Erst dann lässt sich die nächste Akte aus dem Eingang nehmen. Der Stempel ist endgültig, danach sind Prüfvermerk, Markierungen und Nachfrage gesperrt.
 4a. **Ereignisse im Lauf des Tages:** Ereignisse mit `at: { case }` erscheinen am Tisch, sobald die Akte im Ausgangskorb liegt (Abschnitt 7.8). Solange sie offen sind, lässt sich keine Akte aus dem Eingang nehmen.
-4b. **Uhr (ab 0.7.0):** Jeder Tag beginnt um `clock.start`. Liegt eine Akte im Ausgangskorb, rückt die Uhr um ihre Dauer vor (Abschnitt 3, „Metagame“). Eine Ereigniskarte rückt sie um `effects.time` der gewählten Option vor. Sonst steht die Uhr: Lesen im Kodex, Zoomen, Rechnen, Kalender und Pinnwand kosten in dieser Version keine Zeit, damit Nachschlagen nie bestraft wird. Die Uhrzeit ergibt sich in `core` aus dem Spielstand (reine Funktion).
+4b. **Uhr (ab 0.7.0):** Jeder Tag beginnt um `clock.start` (ab 0.9.0 ausgeschlafen um `clock.startRested`). Liegt eine Akte im Ausgangskorb, rückt die Uhr um ihre Dauer vor (Abschnitt 3, „Metagame“). Eine Ereigniskarte rückt sie um `effects.time` der gewählten Option vor. Sonst steht die Uhr: Lesen im Kodex, Zoomen, Rechnen, Kalender und Pinnwand kosten in dieser Version keine Zeit, damit Nachschlagen nie bestraft wird. Die Uhrzeit ergibt sich in `core` aus dem Spielstand (reine Funktion).
 4c. **Ereigniskarte:** Eine Karte zum Tagesbeginn erscheint in der Reihenfolge der Story-Ereignisse, eine mit `at` am Tisch. Weiter geht es erst nach einer Wahl. Die Wahl ist endgültig.
 4d. **Dienstschluss:** Liegt eine Akte im Ausgangskorb, ist es danach `clock.leave` oder später und liegen noch Akten im Eingang (Folgeakten und Rückstand mitgezählt), fragt das Spiel einmal am Tag nach den Ereignissen dieses Zeitpunkts (Abschnitt 7.9):
    - **Bleiben** (`closing.overtime`): Der Tag geht normal weiter. Daniel ist an diesem Tag zu spät.
@@ -308,6 +392,16 @@ Der Loader prüft wie bisher alle Querverweise und zusätzlich:
    - Wird der Stapel leer und ist es danach später als `clock.leave`, ist Daniel ebenfalls zu spät, ohne Frage.
 4e. **Rückstand:** Akten aus dem Rückstand liegen am nächsten Tag ganz oben im Eingang, vor den Folgeakten, in ihrer bisherigen Reihenfolge. Die Tageskarte zeigt `ui.intro.backlog` beziehungsweise `ui.intro.backlogOne`. Bewertet wird eine Akte an dem Tag, an dem sie abgelegt wird. Ihre Folgeakte kommt am angegebenen Tag, frühestens aber am Tag nach dem Ablegen. Ein Ereignis mit `at: { case }`, dessen Akte in den Rückstand geht, erscheint am Tagesende (wie bisher bei einer Akte, die nicht im Stapel liegt). Der Rückstand hat in dieser Version keine weitere Folge.
 5. **Tagesende:** Wenn der Stapel leer ist (oder nach „Gehen“), erscheinen zuerst die Ereignisse mit `at: "end"` am Tisch, danach die Auswertung. Die Auswertung zeigt `ui.evaluation.leftAt` mit der Uhrzeit.
+5a. **Abend (ab 0.9.0):** Hat der Tag `evening`, folgt nach der Auswertung (und vor einem Schlussbildschirm des Akts) die Abendkarte (7.11) mit `card`, der Ankunftszeit (`ui.evening.arrival`) und zwei Wahlen: `ui.evening.toBeisl` und `ui.evening.goHome`. Ohne `beisl` oder ohne freien Platz (`ui.evening.tooLate`) gibt es nur „heim“. Mit `missWarning` fragt „heim“ einmal nach. Die Wahl ist endgültig.
+   - **Heim:** Bildschirm `ui.evening.homeHeading` mit `home.text`, danach `home.note`, falls vorhanden. Weiter mit `ui.evening.nextMorning`. Der nächste Tag beginnt ausgeschlafen.
+   - **Beisl:** Gaststube ab dem Ankunftsplatz. Zuerst das `opening`. Dann wählt der Spieler je Platz eine der folgenden Möglichkeiten, bis kein Platz mehr übrig ist (dann `closeText`) oder er heimgeht:
+     - **Gespräch:** Klick auf eine anwesende Figur, mit der an diesem Platz ein Gespräch frei ist (je Gespräch einmal am Abend, höchstens `maxTalks`). Es kostet ein Achterl und füllt den Platz. Ist kein Achterl mehr da und gibt es `beisl.fifth` und wurde es noch nicht angeboten, kommt zuerst das Angebot (kostet keinen Platz). Annehmen gibt das fünfte Achterl, danach beginnt das Gespräch. Ablehnen oder kein Angebot: `ui.beisl.noGlass`. Ist kein Gespräch frei, erscheint `busy` der Figur oder `ui.beisl.notNow`, ohne Kosten.
+     - **Zeitung** (`ui.beisl.newspaper`): füllt den Platz ohne Achterl, zeigt `beisl.newspaper`.
+     - **Heimgehen** (`ui.beisl.goHome`, zweiter Klick bestätigt mit `ui.beisl.goHomeConfirm`): Die restlichen Plätze verfallen, `ui.beisl.leftEarly`.
+     - Escape beendet ein laufendes Gespräch, der Platz ist dann verbraucht.
+   - Danach der Bierdeckel des Abends (`ui.beisl.matHeading`), weiter mit `ui.evening.nextMorning`. Der nächste Tag beginnt nicht ausgeschlafen.
+   - Ab dem fünften Achterl ist Daniels Zunge locker (`loose`), bis zum Ende des Abends. Am nächsten Morgen hat er einen Kater (`hangoverTime`).
+   - Der Abend erzeugt keine Fehler, ändert keine Lösung und erscheint nicht in der Auswertung. Die Uhr des Amts ist am Abend ohne Bedeutung, der Abend rechnet in Plätzen.
 6. **Folgeakten:** Eine Akte mit `followUp` kommt am angegebenen Tag zusätzlich in den Stapel, aber nur wenn der Spieler das Ergänzungsersuchen gestempelt hat. Sie kommt immer mit den Unterlagen aus `followUp.documents`, auch wenn die Nachfrage falsch gewählt war (der Fehler ist dann schon gezählt). Hat der Spieler einen Bescheid erlassen, kommt sie nicht. Folgeakten liegen im Stapel vor den Akten des Tages.
 7. **Leere Tage:** Ist der Stapel eines Tages leer, zeigt das Spiel `texts.emptyDay` und geht direkt zur Auswertung.
 8. **Abschluss eines Akts:** Nach der Auswertung eines Tages mit `actSummary` erscheint der Schlussbildschirm `ui.end` („Ende von Akt {act}“) mit der Übersicht Tag und Fehler. Gibt es Rückstand, steht darunter `ui.end.backlog` beziehungsweise `ui.end.backlogOne`. Der Rückstand bleibt im Spielstand und kommt am ersten Tag des nächsten Akts. Gibt es danach keinen weiteren Tag, bleibt das Spiel dort stehen. Der Schlussbildschirm „Ende des Prototyps“ nach Tag 4 entfällt.
@@ -507,6 +601,8 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - **Leere Wand:** `ui.pinboard.empty`, leere Hand: `ui.pinboard.handEmpty`, keine Durchschläge: `ui.pinboard.archiveEmpty`.
 - **Logik in `core`:** sichtbare Fragen, Inhalt der Hand, Prüfung beim Zuordnen, beantwortete Fragen, Durchschläge aus dem Spielstand. Alles reine Funktionen mit Tests.
 
+**Ahnungen (ab 0.9.0):** Ahnungen aus dem Beisl liegen ab `unlock: pinboard` in der Hand, als Karte mit eigener Farbe (warmes Gelb statt Weiß, Kopf `{from}` mit dem `short` der Figur). Eine Ahnung, die zu keiner Frage an der Wand passt, bleibt in der Hand und lässt sich nicht weglegen. Zuordnen wie bei jedem Hinweis.
+
 ### 7.7 Lade
 
 - Der Griff der Lade ist von Tag 1 an zu sehen (Ausnahme zur Regel „kein Platz vor der Freischaltung“, weil die Lade ein Teil des Tisches ist). Vor `unlock: drawer` zeigt ein Klick `ui.drawer.stuck`, die Lade ruckelt kurz (nur bei „voll“).
@@ -524,6 +620,7 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 
 - **Wanduhr:** eine runde Amtsuhr (weißes Zifferblatt, schwarze Zeiger, dünner Metallrand) an der Wand über dem Tisch, von Tag 1 an. Vorschlag: oben über der Unterlage, links von der Pinnwand, etwa 80 px Durchmesser. Sie verdeckt keine Ablagefläche und nimmt nichts an. Sie zeigt die Zeit aus `core` mit Stunden- und Minutenzeiger. Zugänglich als Bild mit `aria.clock` (Uhrzeit als `H:MM`), nicht fokussierbar. Rückt sie vor, drehen sich die Zeiger bei „voll“ in etwa 600 ms, bei „reduziert“ springen sie mit kurzer Überblendung, bei „aus“ sofort. Ab `clock.leave` ist der Rand dezent rot (nur Farbe des Rands, kein Blinken). Uhrzeiten werden im Code als `H:MM` formatiert, das ist kein Text.
 - **Zuhause-Karte:** Der jüngste Zettel mit `keep: "home"` steckt als kleines, schief eingeklemmtes Blatt am Rand der Unterlage (Vorschlag: linke untere Ecke, etwa 90 × 64 px, ragt nicht über die Unterlage hinaus und überdeckt keine Ablagefläche). Er zeigt den `title` und den Anfang des Textes in Caveat, Kugelschreiberblau (ab 0.8.0). Klick, Enter oder Doppelklick zoomen ihn wie ein Papier, Escape legt ihn zurück. Er lässt sich nicht ziehen und nicht anheften. Zugänglich mit `aria.homeCard`. Nach dem Anzeigen eines neuen Zettels mit `keep: "home"` steht `ui.desk.homeStored` in der Live-Region. Vor dem ersten solchen Zettel hat die Karte keinen Platz und keinen Eintrag im DOM. Bilder (Mias Zeichnungen) kommen später mit Claude Design.
+- **Bierdeckel (ab 0.9.0):** Nach einem Abend im Beisl steckt am nächsten Morgen der Bierdeckel an der Stelle der Zuhause-Karte und löst sie ab (`ui.beisl.matStored` in der Live-Region). Ein späterer Zettel mit `keep: "home"` löst wiederum den Bierdeckel ab. Darstellung als kleiner runder Karton mit rotem Rand, schief eingeklemmt, Zoom wie die Zuhause-Karte (Strichliste, Stichworte in Caveat, Notiz). Zugänglich mit `aria.bierdeckel`.
 - **Ereigniskarte:** sieht aus wie eine Karteikarte (liniert, oben der `text`), darunter die Optionen als Schaltflächen mit Bleistift-Kringel beim Wählen (wie im Prüfvermerk, Abschnitt 7). Dialog mit `aria.eventCard`, Fokus auf der ersten Option, Escape schließt nicht. Nach der Wahl bleibt die Karte kurz mit Kringel stehen (bei „voll“ etwa 400 ms), dann geht es mit `ui.intro.continue` weiter. Kostet die Option Zeit, rückt danach die Uhr vor.
 - **Dienstschluss:** Dialog über dem abgedunkelten Tisch mit `aria.closing`, Überschrift `ui.desk.closingHeading`, darunter `closing.text` (oder `textOne`) mit Uhrzeit und Zahl der Akten, darunter zwei Schaltflächen mit `closing.overtime` und `closing.home`. Fokus auf der ersten, Escape schließt nicht. Der Tisch dahinter ist inert.
 - **Keine Bewertung:** Uhr, Zuhause-Karte, Ereigniskarte und Dienstschluss erzeugen keine Fehler und ändern keine Lösung.
@@ -544,6 +641,24 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - **Stempelabdruck:** Doppelrahmen, Großschrift, leicht gedreht (zufällig zwischen −8° und +5°), ungleichmäßig eingefärbt (Rausch-Maske), ohne Fläche, sodass das Papier durchscheint.
 - **Start- und Story-Bildschirme** (Startbildschirm, Vorspann, Tagesbeginn, Auswertung, Schluss) liegen im Lampenlicht auf dunklem Grund (`room`, Lichtstufe 1), nicht auf dem hellen Holz.
 
+### 7.11 Abend im Beisl (ab 0.9.0)
+
+Vorlage für Aufbau, Ablauf und Gefühl ist der freigegebene Prototyp `auftraege/10-prototyp-beisl.html` (Tag 5). Optik nach dem Design System „Wiener Noir“ (`auftraege/09-wiener-noir-tokens.json`), wärmer als das Amt: Holz, Ockerwand, Lampenlicht, Kreide auf Schiefer. Porträts kommen später mit Claude Design.
+
+- **Abendkarte:** eine Karteikarte über dunklem Grund (wie die Ereigniskarte), Überschrift `ui.evening.heading`, `card`, darunter `ui.evening.arrival` mit Uhrzeit (oder `ui.evening.tooLate`), zwei Laschen `ui.evening.toBeisl` und `ui.evening.goHome`. Dialog mit `aria.eveningCard`, Fokus auf der ersten Wahl, Escape schließt nicht. `missWarning` erscheint auf derselben Karte statt der beiden Laschen, mit `ui.evening.homeAnyway` und `ui.evening.back`.
+- **Heimabend:** Story-Bildschirm im Lampenlicht (wie der Vorspann) mit `ui.evening.homeHeading` und `home.text`, danach der Zettel unter der Tür wie ein Zettel zum Tagesbeginn.
+- **Gaststube:** eigene Bühne 1440 × 810, skaliert wie der Tisch, mit `aria.beisl`.
+  - **Leiste oben:** Tag, die Stunden-Plätze als Reihe von Feldern mit Uhrzeit, gruppiert nach `phases` mit deren `label` (`ui.beisl.slotsLabel`, `aria.beislSlots`). Plätze vor der Ankunft zeigen `ui.beisl.slotWork` und sind ausgegraut, verbrauchte Plätze die Initialen der Figur (`ui.beisl.slotTalk`) oder `ui.beisl.slotNewspaper`, der aktuelle Platz ist hervorgehoben. Rechts die Achterl als Gläser: `glasses` volle, getrunkene leer, mit `fifth` ein gestricheltes fünftes Glas als Angebot (`aria.glasses`, `aria.glassOffer`).
+  - **Raum:** Garderobe links (Haken mit den Hüten aller Figuren, deren Hut gerade hängt, und Daniels Mantel; `ui.beisl.garderobe`, jeder Hut mit `aria.hat` und Tooltip `hat.label`; Hüte erscheinen und verschwinden mit kurzer Überblendung), Kreidetafel mit `board` in Caveat, Schank, Stammtisch, Ecktisch mit Beschriftung aus `ui.beisl.seat…`, Fenster. Die Figuren sitzen an ihrem `seat` als Platzhalter (Kreis mit `initials` in `color`, Körper, Namensschild mit `short`), als Schaltflächen mit `aria.figure` oder `aria.figureDone`. Figuren ohne freies Gespräch sind gedimmt, aber anklickbar (`busy`).
+  - **Licht:** Die Lichtstufe kommt aus `metagame.light` zur Uhrzeit des aktuellen Platzes (Abschnitt 7.10). Fenster und Lampen folgen ihr, der Übergang beim Wechsel des Platzes wie im Amt.
+  - **Ticker:** `ticker`-Texte erscheinen als schmale Zeile unter der Leiste mit Uhrzeit (Live-Region, höflich), ebenso `busy`, `ui.beisl.noGlass` und `beisl.newspaper`.
+  - **Unten:** links der Bierdeckel des Abends, der mitwächst (Strichliste und Stichworte), in der Mitte `ui.beisl.newspaper` und `ui.beisl.goHome` als Laschen, rechts die Hand mit `ui.beisl.hand`, `ui.beisl.handNote` und den Ahnungen des ganzen Spiels (`ui.beisl.handEmpty`, wenn keine). Eine neue Ahnung fliegt sichtbar vom Dialog in die Hand (`ui.beisl.newHunch` in der Live-Region).
+- **Dialogfenster:** legt sich unten über die Bühne (Dialog mit `aria.beislDialog`, die Gaststube dahinter inert). Links der Portrait-Platzhalter (schraffiertes Feld, Kreis mit `initials` in `color`, darunter `ui.beisl.portraitPlaceholder` und die Miene aus `ui.beisl.mood…`, zugänglich mit `aria.portrait`). Rechts Name, `role` und die **Schiefertafel mit Kreidestrichen**: drei Striche für Vertrauen 1 bis 3, ein halber Strich für jede halbe Stufe, daneben die Stufe aus `ui.beisl.trust0` bis `trust3` (`aria.trust`). Ändert sich das Vertrauen, wird der Strich sichtbar gezogen oder weggewischt, mit leisem Kreideton. Darunter der Text (Antwort der Figur über dem nächsten Knoten, Regieanweisungen kursiv) und die Antworten als nummerierte Zeilen: Ziffer, Tonwort aus `texts.tones` in Akzentfarbe und kursiv, Daniels Satz (`aria.answer`). Ziffern 1 bis 4 wählen, Escape beendet das Gespräch, Tab läuft durch die Antworten. K öffnet den Kodex im Lesemodus und kostet nichts.
+- **Bierdeckel am Ende:** groß in der Mitte über dunklem Grund mit `ui.beisl.matHeading`, `ui.beisl.matTitle` als Aufdruck, Strichliste (fünfter Strich quer), Stichworte und `mat.note` mit `noteFrom`, dazu `closeText` oder `ui.beisl.leftEarly`. Weiter mit `ui.evening.nextMorning`. Keine Werte von Vertrauen, Mosaik oder Verstoß.
+- **Ton:** kurzer Glasklang beim Achterl, Kreideton beim Vertrauen, beides leise und synthetisch über das bestehende Audio-Modul, Lautstärke-Regler gilt. Eine eigene Musik für das Beisl kommt später, bis dahin läuft die Musik des Akts leiser.
+- **Bedienung:** Jeder Schritt geht mit Maus, Touch und Tastatur (Tab durch Figuren und Laschen, Enter oder Leertaste). Bei „Effekte aus“ keine Animation (kein Kartenflug, Striche sofort, Hüte ohne Überblendung). Bei 1280 × 720, 1920 × 1080 und 1024 × 768 ist alles sichtbar und nichts überlappt.
+- **Grundsatz:** Der Code kennt keine Figur, keinen Platz einer Figur, keine Uhrzeit und keinen Text des Beisl. Feste Größen im Code sind nur die Lage der fünf Sitzplätze, der Garderobe und der Bereiche der Bühne.
+
 ## 8. Atmosphäre
 
 `src/ui/atmosphere` exportiert `mount(container)` und `setQuality(level)` und trägt ab 0.8.0 die Lichtebenen aus Abschnitt 7.10, in leichter Form (CSS und 2D-Canvas). Three.js bleibt optional für später. Das Spiel muss ohne diese Ebene vollständig funktionieren: Bei einem Fehler darin fehlen nur Licht und Regen, die Palette der Stufe bleibt.
@@ -559,15 +674,16 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - Nicht gespeichert werden die Lage von Papieren und Werkzeugen und eine offene, noch nicht gestempelte Akte. Nach dem Neuladen liegt diese Akte wieder zugeklappt oben im Eingang, ihre Entscheidungen sind leer.
 - **Vorspann und Ereignisse (ab 0.6.0):** `prologueSeen` (Liste der Akte, deren Vorspann gesehen ist) und `eventsShown` (je Tag die Positionen der schon gezeigten Ereignisse mit `at`). Nach dem Neuladen erscheint kein Ereignis doppelt und keines geht verloren: Ein Ereignis mit `at: { case }`, dessen Akte schon abgelegt war, aber das noch nicht gezeigt wurde, erscheint gleich beim Betreten des Tisches. Ein älterer Spielstand bekommt leere Listen, ein Spielstand nach Tag 1 gilt als „Vorspann von Akt 1 gesehen“.
 - **Metagame (ab 0.7.0):** `flags` (Liste gesetzter Merker), `meters` (`rating`, `gerri`, `home`, Summen der Effekte), `eventChoices` (je Ereignis-`id` der Index der gewählten Option), `late` (Liste der Tage, an denen Daniel zu spät war), `backlog` (Akten-IDs im Rückstand, Folgeakten als `<id>/folge`, in Reihenfolge, mit dem Tag, an dem sie ursprünglich kamen) und `closingAsked` (Tag, an dem die Frage zum Dienstschluss schon beantwortet ist, mit der Antwort). Die Uhrzeit wird nicht gespeichert, sondern aus Ergebnissen des Tages und `eventChoices` berechnet. Ereignisse mit nicht erfüllter `condition` zählen in `eventsShown` als erledigt. Neuladen mitten in einer offenen Ereigniskarte oder Frage zum Dienstschluss zeigt sie wieder. Ein älterer Spielstand bekommt leere Listen und `meters` mit 0. Hat er an Tag 9 schon die Tageskarte hinter sich, gilt die Ereigniskarte als übersprungen (keine Wahl, keine Merker), damit niemand mitten im Tag zurückgeworfen wird.
+- **Abend (ab 0.9.0):** `evenings` je Tag mit `choice` (`beisl` oder `home`) und bei `beisl` den `steps` des Abends in Reihenfolge: `{ "talk": "<ID>", "answers": [<Index>, …], "escaped"?: true }` (Index der Antwort in der Liste im JSON, nicht in der gefilterten Anzeige), `{ "newspaper": true }`, `{ "fifth": "accept" | "decline" }`, `{ "left": true }`. Vertrauen, Mosaik, Verstöße, Ahnungen, Bierdeckel, Ankunft, ausgeschlafen und Kater werden daraus und aus dem Inhalt berechnet (reine Funktionen in `core`), nicht gespeichert. Neuladen mitten im Abend oder in einem Gespräch führt an dieselbe Stelle zurück. Ein Gespräch, dessen Knoten oder Antwort es im Inhalt nicht mehr gibt, gilt beim Laden als beendet. Ein älterer Spielstand bekommt leere `evenings`, Vertrauen aus den Startwerten.
 - „Neues Spiel“ fragt vor dem Überschreiben nach.
 
 ## 10. Arbeitsweise für Claude Code
 
 1. Zuerst `core`: Schema, Zusammenführen, Querprüfungen, Bewertung, Rechner, Spielstand-Übernahme, inklusive Tests.
 2. Dann die Oberfläche für die neuen Teile ohne Animationen, danach Optik nach Abschnitt 7.
-3. Nach jedem Oberflächen-Schritt Screenshots mit Playwright erstellen (Startbildschirm, Schreibtisch mit offener Akte vom Typ `entscheidungen` mit Betragsfeld, Gegenüberstellung mit einem Paar, Nachfrage-Auswahl, Morgenzeitung, Rechner, Kodex offen mit Hinweisregel, Tagesauswertung mit Betrag und Widerspruch, dazu für den Arbeitstisch: leerer Tisch an Tag 1, offene Mappe mit Unterlagen in der Tasche, offene Mappe mit drei herausgezogenen Papieren und Kodex am Tisch, aufgenommener Stempel über dem Stempelfeld, zugeklappte gestempelte Akte, Tisch an Tag 8 mit Kalender und Rechner aufgeschlagen, Kalender April 2026 mit Auswahl, Schlussbildschirm Akt I, ab 0.8.0 der Tisch bei Lichtstufe 0, 1 und 2 und dieselbe offene Akte bei Stufe 0 und 2, dazu die Kodex-Ansichten aus Abschnitt 6: zugeklappt an Tag 1 und an Tag 10, aufgeschlagen mit Inhaltsverzeichnis, aufgeschlagen mit Hinweisregel, aufgeschlagen mit Suchtreffern und markiertem Wort, gesperrte Seite, schmale Ansicht mit Einzelseite) und selbst prüfen: Ist der Text lesbar, überlappt nichts, sind alle Bedienelemente sichtbar?
+3. Nach jedem Oberflächen-Schritt Screenshots mit Playwright erstellen (Startbildschirm, Schreibtisch mit offener Akte vom Typ `entscheidungen` mit Betragsfeld, Gegenüberstellung mit einem Paar, Nachfrage-Auswahl, Morgenzeitung, Rechner, Kodex offen mit Hinweisregel, Tagesauswertung mit Betrag und Widerspruch, dazu für den Arbeitstisch: leerer Tisch an Tag 1, offene Mappe mit Unterlagen in der Tasche, offene Mappe mit drei herausgezogenen Papieren und Kodex am Tisch, aufgenommener Stempel über dem Stempelfeld, zugeklappte gestempelte Akte, Tisch an Tag 8 mit Kalender und Rechner aufgeschlagen, Kalender April 2026 mit Auswahl, Schlussbildschirm Akt I, ab 0.8.0 der Tisch bei Lichtstufe 0, 1 und 2 und dieselbe offene Akte bei Stufe 0 und 2, ab 0.9.0 Abendkarte, Heimabend, Gaststube um 15:00 und 18:00 an Tag 5, Dialog mit Kreidestrichen vor und nach einer Änderung, Bierdeckel am Ende und am nächsten Morgen am Tisch, Hand mit Ahnung, dazu die Kodex-Ansichten aus Abschnitt 6: zugeklappt an Tag 1 und an Tag 10, aufgeschlagen mit Inhaltsverzeichnis, aufgeschlagen mit Hinweisregel, aufgeschlagen mit Suchtreffern und markiertem Wort, gesperrte Seite, schmale Ansicht mit Einzelseite) und selbst prüfen: Ist der Text lesbar, überlappt nichts, sind alle Bedienelemente sichtbar?
 4. Inhalte nie im Code ändern. Fällt ein Fehler im JSON auf, im Bericht melden statt stillschweigend anzupassen. Fehlt ein Spieltext im JSON, ebenfalls melden und nicht im Code erfinden. Für fehlende Oberflächentexte gilt die Regel des jeweiligen Auftrags.
-5. **Inhaltsbericht:** `npm run content:report` gibt für alle Inhaltsdateien eine Liste aus: Tage mit Akten, Regeln und Fragen, dazu alle Texte mit `provisional: true` mit Tag und Fundort. Er dient dem Chat beim Überarbeiten der Story und läuft ohne Browser. Ab 0.7.0 zeigt er je Tag zusätzlich, wann der Tag bei richtiger Lösung aller Akten endet (Folgeakten nach richtigem Ergänzungsersuchen mitgerechnet, kein Rückstand), bei Ereigniskarten je Option, und markiert Tage, die dabei nach `clock.leave` enden. Ereignisse mit `condition` werden mit ihrer Bedingung aufgelistet.
+5. **Inhaltsbericht:** `npm run content:report` gibt für alle Inhaltsdateien eine Liste aus: Tage mit Akten, Regeln und Fragen, dazu alle Texte mit `provisional: true` mit Tag und Fundort. Er dient dem Chat beim Überarbeiten der Story und läuft ohne Browser. Ab 0.7.0 zeigt er je Tag zusätzlich, wann der Tag bei richtiger Lösung aller Akten endet (Folgeakten nach richtigem Ergänzungsersuchen mitgerechnet, kein Rückstand), bei Ereigniskarten je Option, und markiert Tage, die dabei nach `clock.leave` enden. Ereignisse mit `condition` werden mit ihrer Bedingung aufgelistet. Ab 0.9.0 je Tag mit `evening`: Art, Ankunft bei richtiger Lösung (normal und ausgeschlafen), Anwesenheit je Platz, Gespräche mit Plätzen, vergebene Ahnungen und Mosaik-IDs, vorläufige Texte der Abende mit Gespräch und Knoten.
 6. Änderungen an `src/core`, die ein Auftrag nicht vorsieht, nur machen, wenn sie zwingend sind, und im Bericht begründen.
 
 ## 11. Abnahmekriterien
@@ -673,6 +789,24 @@ Vorbild ist das Case Board aus Alan Wake 2: offene Fragen an der Wand, Hinweise 
 - [ ] Die Lampe und alle Lichtebenen überdecken keine Ablagefläche und nehmen keine Klicks an (Test bei 1280 × 720, 1920 × 1080 und 1024 × 768).
 - [ ] Ein Spielstand von 0.7.0 lädt und zeigt die Stufe passend zur gespeicherten Uhrzeit.
 
+### Abend im Beisl (ab 0.9.0)
+
+- [ ] Uhr: Ein nötiges Ergänzungsersuchen kostet in Akt I keine Zeit, ein unnötiges eine Viertelstunde. Die Tagesenden bei richtiger Lösung stimmen mit dem Inhaltsbericht überein (Unit-Test über alle zehn Tage, erwartete Werte in Auftrag 10). Die Tests aus 0.7.0 mit festen Uhrzeiten sind auf die neuen Werte angepasst.
+- [ ] Tag 4 → Abendkarte → „heim“: Tag 5 beginnt um 7:00, endet bei richtiger Lösung um 14:30, Ankunft im Beisl 15:00. Tag 4 → Beisl: Tag 5 beginnt um 7:30, Ankunft 16:00. Mit einem Fehler mehr an Tag 5 (unnötiges Ergänzungsersuchen) und ausgeschlafen: Ankunft 16:00. Tag ohne `evening` davor: kein „ausgeschlafen“.
+- [ ] Tag 5 im Beisl, Ankunft 15:00: Schweiger und Pepi sitzen da, kein Hut einer Figur mit `listens`. Um 17:00 hängt Schmähtandlers Hut, er selbst sitzt nicht, Schweigers Gespräch überspringt die Frage nach der Lade. Ab 18:00 ist Schweiger weg, Schmähtandler sitzt am Stammtisch, ab 19:00 Kehrwisch. Die Ticker-Zeilen erscheinen.
+- [ ] Mosaik: Pepis offene Antwort um 15:00 zählt nicht, um 17:00 zählt sie als M1 (Tag 5, 17:00). M1 zählt nur einmal. Nach dem fünften Achterl zeigt die witzige Antwort an Schmähtandler die lockere Fassung mit „Wirte“ und zählt als M1. Der Verstoß bei Pepi erhöht die Verstöße, sonst sichtbar nur durch Pepis Antwort.
+- [ ] Achterl: vier Gespräche kosten vier Achterl. Schmähtandlers Runde gibt das fünfte. Sind die Achterl leer, bietet Pepi das fünfte an (einmal). Nach dem fünften Achterl beginnt Tag 6 mit Kater (erste Akte eine Viertelstunde länger).
+- [ ] Pepis Ahnung A2 kommt am Stammtisch nur bei Vertrauen 2 und fliegt in die Hand. Sie liegt an Tag 7 in der Hand der Pinnwand und lässt sich nicht weglegen.
+- [ ] Bierdeckel: Strichliste und höchstens vier Stichworte nach der Regel aus Abschnitt 3 (mit M1 steht „Wirte“ immer drauf), Notiz von Pepi. Am Morgen von Tag 6 steckt er an der Stelle der Zuhause-Karte.
+- [ ] „Zeitung“ füllt einen Platz ohne Achterl, „Heimgehen“ fragt einmal nach, Escape beendet ein Gespräch und verbraucht den Platz. Um 21:00 erscheint `closeText`.
+- [ ] Unit-Tests in `core`: Ankunft, ausgeschlafen, Kater, Anwesenheit und Hüte je Platz, freie Gespräche, Achterl und fünftes, Knoten mit `skip`, Fassungen mit `if`, `loose`, Vertrauen mit Grenzen 0 und 3, Mosaik nur bei `listening`, Bierdeckel mit Vorrang, alle neuen Bedingungsformen, Wiederherstellen aus `steps`.
+- [ ] Ein Unit-Test zeigt, dass der Code keine Figur, keinen Platz und keine Uhrzeit des Beisl kennt: Eine Test-Inhaltsdatei mit anderen Figuren, anderen Plätzen (zum Beispiel 17:00 bis 22:00), anderem `listens` und anderen Texten läuft ohne Codeänderung.
+- [ ] Loader-Tests mit je einem kaputten Beispiel für jede neue Prüfung aus Abschnitt 3 (unter anderem: unbekannte Figur, Platz doppelt besetzt, `hatFrom` nach `from`, Gespräch außerhalb der Sitzzeit, `next` ins Leere, unerreichbarer Knoten, Fassung mit `if` am Ende, fünf Antworten, unbekanntes Tonwort, `trust` 0,3, `fifth: true` ohne `beisl.fifth`, `listens` ohne `hat`, ungerade Sternchen, Frage nur mit Ahnungen, `leak` in einer Bedingung vor dem Abend, der es vergibt).
+- [ ] Neuladen mitten im Abend, mitten in einem Gespräch und auf dem Bierdeckel führt an dieselbe Stelle, ohne Achterl oder Vertrauen doppelt zu zählen. Spielstände von 0.8.0 laden (Tag 4, 5, 6).
+- [ ] Abendkarte, Heimabend, Gaststube, Dialog und Bierdeckel gehen nur mit Tastatur, haben zugängliche Beschriftungen, sind bei „Effekte aus“ ohne Animation und bei 1280 × 720, 1920 × 1080 und 1024 × 768 vollständig sichtbar.
+- [ ] Kein Text des Abends steht im Code (Textliteral-Test und e2e-Test zur JSON-Herkunft decken Gaststube, Dialog und Bierdeckel ab). Jeder neue Schlüssel aus `ui.json` 0.8.0 wird verwendet.
+- [ ] Ein e2e-Test spielt Tag 5 mit Ankunft 15:00 bis zum Bierdeckel (vorbereiteter Spielstand), einer mit Ankunft 16:00 nur mit Tastatur.
+
 ## 12. Nicht Teil dieser Version
 
-Porträts und Mias Zeichnungen (kommen mit Claude Design), ein gezeichnetes Fenster oder eine Wand über dem Tisch (die Bühne bleibt, wie sie ist), eine Verschiebung der Lichtkurve je Tag, Weiterspielen am Schlussbildschirm (kommt mit Akt II), Sedlaks Karteikasten mit Personenkarten und Suche (kommt mit Akt II, zusammen mit der ersten Frage mit `source: "pin"`), Anzeigen für Beurteilung (Wallner) und Vertrauen (Gerri), Folgen von Rückstand und Verspätung über `lateNote` und Bedingungen hinaus, Schwierigkeitsgrade (locker, normal, streng), Zeitkosten für Pinnwand oder Kodex, freie Fäden zwischen Karten, Personenkarten nach dem Profiling in Alan Wake 2, eigener Aktenvermerk des Spielers an der Pinnwand, Wirkung von `board.misses` (kommt mit dem Metagame), Begründung beim Stempel (Auswahl der Regel-ID), Fristen im Spielablauf (der Tischkalender ist nur ein Werkzeug), Three.js-Atmosphäre (die leichte Atmosphäre aus 7.10 ist drin), Akte ab Akt II, weitere Musikstücke.
+Porträts und Mias Zeichnungen (kommen mit Claude Design), ein gezeichnetes Fenster oder eine Wand über dem Tisch (die Bühne bleibt, wie sie ist), eine Verschiebung der Lichtkurve je Tag, Weiterspielen am Schlussbildschirm (kommt mit Akt II), Sedlaks Karteikasten mit Personenkarten und Suche (kommt mit Akt II, zusammen mit der ersten Frage mit `source: "pin"`), Anzeigen für Beurteilung (Wallner) und `meters.gerri` (Vertrauen gibt es ab 0.9.0 je Figur im Beisl), ab 0.9.0 außerdem: Heimabend mit Wahl (Lernen, Nachdenken, Notizbuch), Rat geben mit Bewertung und Stammtischfrage, Abendkarten an allen Tagen (kommt mit dem Neubau von Akt I), Verwarnung und Suspendierung nach einem Verstoß, Game Over, Neustart und Übungsmodus, Züge der Kanzlei in Akt I (die Bedingungen sind da, die Inhalte kommen mit dem Neubau), Beweiskarten nur aus richtiger Arbeit, Kater nach zwei Abenden hintereinander, Rückläufer bei falschem Bescheid, Wallners Zusatzakte, Schrammelmusik, Porträts der Stammgäste, Folgen von Rückstand und Verspätung über `lateNote` und Bedingungen hinaus, Schwierigkeitsgrade (locker, normal, streng), Zeitkosten für Pinnwand oder Kodex, freie Fäden zwischen Karten, Personenkarten nach dem Profiling in Alan Wake 2, eigener Aktenvermerk des Spielers an der Pinnwand, Wirkung von `board.misses` (kommt mit dem Metagame), Begründung beim Stempel (Auswahl der Regel-ID), Fristen im Spielablauf (der Tischkalender ist nur ein Werkzeug), Three.js-Atmosphäre (die leichte Atmosphäre aus 7.10 ist drin), Akte ab Akt II, weitere Musikstücke.
