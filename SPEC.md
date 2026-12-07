@@ -1,10 +1,18 @@
 # Taxes Please – Spezifikation Akt I (Tag 1 bis 10)
 
-Stand: 07.12.2026 · Version 0.9.1 · passt zu `content/akt1.json` Version 0.7.0, `content/ui.json` Version 0.8.0 und `content/kalender.json` Version 0.1.0
+Stand: 07.12.2026 · Version 0.9.2 · passt zu `content/akt1.json` Version 0.8.0, `content/ui.json` Version 0.8.0 und `content/kalender.json` Version 0.1.0
 
 Ein Lernspiel im Stil von Papers Please: Der Spieler sitzt als Sachbearbeiter Daniel Winkler in einem fiktiven Wiener Finanzamt, prüft Papierakten nach einem Steuerrechts-Kodex, der täglich wächst, und stempelt Entscheidungen. Ziel ist, österreichisches Steuerrecht für die Dienstprüfung zu lernen und anderen zu vermitteln.
 
 Diese Version umfasst den ganzen Akt I: zehn Spieltage mit 48 Akten, 6 Folgeakten und 54 Kodexregeln (davon 5 Hinweise ohne eigenen Fall). Inhalt und Lösungen stehen in `content/akt1.json`, einer Datei für den ganzen Akt. Spätere Akte bekommen je eine eigene Datei (`akt2.json` usw.).
+
+Änderungen gegenüber 0.9.1 (Auftrag 11, Neubau von Akt I):
+- **Neue Bedingung `errors`** (Abschnitt 3): `{ "errors": { "days": [<von>, <bis>], "max": <Zahl> } }` ist erfüllt, wenn die Fehler der Tagesauswertungen dieser Tage zusammen höchstens `max` sind. Damit kommt Wallners Zusatzakte an Tag 9 nur bei guter Leistung, und ihr Zwischengespräch und ihr Urteil am Ende von Akt I haben Stufen.
+- **Abende an allen zehn Tagen** von Akt I (nur Inhalt, Abschnitt 3 „Abend“ unverändert).
+- **Zusatzakte in Akt I** ist eine Ereigniskarte am Tagesende von Tag 9 (eine Stunde, `rating` +1), keine echte Akte. Akten, die nur über eine Wahl in den Stapel kommen, folgen mit Akt II (Abschnitt 12).
+- **Ereigniskarten am Tagesende machen nicht zu spät** (Abschnitt 4): Ihre Zeit verschiebt das Tagesende und die Ankunft im Beisl, zu spät ist Daniel nur, wenn der Stapel nach `clock.leave` leer wird.
+- **Wallners Urteil über Akt I** steht als Dialog am Tagesende von Tag 10, in drei Fassungen über `errors`. Ein eigenes Feld am Schlussbildschirm gibt es nicht.
+- Inhalt: `akt1.json` 0.8.0 (Neubau von Akt I), `ui.json` 0.8.0 unverändert.
 
 Änderungen gegenüber 0.9.0 (Klärungen aus dem Bericht zu Auftrag 10, PR #3 am Tisch):
 - **Spielstand:** Das `opening` steht als eigener Schritt `{ "opening": [<Index>, …] }` in `steps` (Abschnitt 9). Wer nach der letzten Antwort einer Figur neu lädt, steht im nächsten Platz.
@@ -189,7 +197,7 @@ Die Dauer einer Akte ist: `Case.time`, sonst `Day.caseTime` des Tages, an dem si
 
 Der Loader prüft: `start` vor `leave`, beide im Format `HH:MM` und auf einer Viertelstunde; `startRested` vor `start`; für `beisl` alle Formate, `close` nach dem letzten Platz, Phasen wie oben, `fifth.from` ist eine Figur; alle Zeiten ganze Zahlen ≥ 1 (`ergaenzungTime` ≥ 0); die Platzhalter in `closing`. Für `light`: mindestens zwei Stützpunkte, Uhrzeiten im Format `HH:MM` auf einer Viertelstunde und streng aufsteigend, Stufen zwischen 0 und 2.
 
-**Grundsatz:** Die Zahlen stehen nur im JSON. Der Code kennt weder 7:30 noch 16:00 noch den Kindergarten, und auch nicht, wann es dunkel wird. Der Inhaltsbericht zeigt für jeden Tag, wann er bei richtiger Lösung endet (Abschnitt 10).
+**Grundsatz:** Die Zahlen stehen nur im JSON. Der Code kennt weder 7:30 noch 16:00 noch das Beisl, und auch nicht, wann es dunkel wird. Der Inhaltsbericht zeigt für jeden Tag, wann er bei richtiger Lösung endet (Abschnitt 10).
 
 ### Figuren (`figures`) und Ahnungen (`hunches`, ab 0.9.0)
 
@@ -297,9 +305,10 @@ Die Felder je Typ:
 | `{ "leak": "<Mosaik-ID>" }` (ab 0.9.0) | dieser Mosaikstein gezählt ist |
 | `{ "hunch": "<Ahnungs-ID>" }` (ab 0.9.0) | die Ahnung in der Hand ist oder an einer Frage hängt |
 | `{ "evening": <Tag> }` (ab 0.9.0) | Daniel an diesem Tag im Beisl war |
+| `{ "errors": { "days": [<von>, <bis>], "max": <Zahl> } }` (ab 0.9.2) | die Fehler der Tage `von` bis `bis` zusammen höchstens `max` sind. Gezählt werden die Fehler, die in der Tagesauswertung dieser Tage stehen (Akten im Rückstand zählen erst an dem Tag, an dem sie abgelegt werden). Für den laufenden Tag zählen die bisher abgelegten Akten. |
 | `{ "not": <Bedingung> }`, `{ "all": [ … ] }`, `{ "any": [ … ] }` | Verneinung, alle, mindestens eine |
 
-Der Loader prüft: Jeder Merker in `flag` wird von einer Ereigniskarte an einem früheren oder demselben Tag gesetzt (am selben Tag nur vor dem Ereignis). Die Akte in `case` liegt an einem früheren Tag oder am selben Tag mit `at` nach dieser Akte im Stapel. Die Frage in `answered` steht an einem früheren oder demselben Tag. `late` nennt einen früheren Tag. `all` und `any` sind nicht leer. Ab 0.9.0: `trust` nennt eine Figur und eine Zahl von 0 bis 3; `leak` wird von einer Antwort an einem früheren Abend vergeben, `hunch` an einem früheren Abend oder (in einem Abend) an einem früheren oder demselben; `evening` nennt einen früheren Tag mit `evening.beisl`. Eine unbekannte Form ist ein Ladefehler.
+Der Loader prüft: Jeder Merker in `flag` wird von einer Ereigniskarte an einem früheren oder demselben Tag gesetzt (am selben Tag nur vor dem Ereignis). Die Akte in `case` liegt an einem früheren Tag oder am selben Tag mit `at` nach dieser Akte im Stapel. Die Frage in `answered` steht an einem früheren oder demselben Tag. `late` nennt einen früheren Tag. `all` und `any` sind nicht leer. Ab 0.9.0: `trust` nennt eine Figur und eine Zahl von 0 bis 3; `leak` wird von einer Antwort an einem früheren Abend vergeben, `hunch` an einem früheren Abend oder (in einem Abend) an einem früheren oder demselben; `evening` nennt einen früheren Tag mit `evening.beisl`. Ab 0.9.2: `errors` hat zwei ganze Zahlen `von` ≤ `bis` (Tage dieser Akt-Datei) und eine ganze Zahl `max` ≥ 0; `bis` liegt vor dem Tag des Ereignisses oder ist derselbe Tag, dann nur mit `at: "end"` oder in einem Abend. Eine unbekannte Form ist ein Ladefehler.
 
 Ein unbekannter `type` ist ein Ladefehler. Ebenso: `at` mit einem anderen Wert als `"start"`, `"end"` oder `{ "case": … }`; `at.case` mit einer Akte, die an diesem Tag weder im Stapel steht noch als Folgeakte kommen kann; `at` an `actSummary`; `clipping` ohne `date` oder mit `note` ohne `noteFrom`. Ein Zettel mit `keep: "drawer"` darf nicht vor dem `unlock: drawer` desselben Tages erscheinen, auch nicht über `at`. `keep` gibt es nur an `note`. `effects.time` über 0 ist ein Ladefehler, ebenso eine Ereigniskarte mit weniger als zwei oder mehr als drei Optionen und zwei Ereigniskarten mit derselben `id`. Jedes Story-Ereignis und jede Frage darf `provisional: true` tragen: Der Text ist eine Arbeitsfassung. Im Spiel hat das keine Wirkung, der Inhaltsbericht (Abschnitt 10) listet sie.
 
@@ -398,7 +407,7 @@ Der Loader prüft wie bisher alle Querverweise und zusätzlich:
 4d. **Dienstschluss:** Liegt eine Akte im Ausgangskorb, ist es danach `clock.leave` oder später und liegen noch Akten im Eingang (Folgeakten und Rückstand mitgezählt), fragt das Spiel einmal am Tag nach den Ereignissen dieses Zeitpunkts (Abschnitt 7.9):
    - **Bleiben** (`closing.overtime`): Der Tag geht normal weiter. Daniel ist an diesem Tag zu spät.
    - **Gehen** (`closing.home`): Alle Akten im Eingang werden Rückstand. Danach erscheinen die Ereignisse mit `at: "end"` und die Auswertung. Daniel ist pünktlich.
-   - Wird der Stapel leer und ist es danach später als `clock.leave`, ist Daniel ebenfalls zu spät, ohne Frage.
+   - Wird der Stapel leer und ist es danach später als `clock.leave`, ist Daniel ebenfalls zu spät, ohne Frage. Maßgeblich ist die Uhr, wenn der Stapel leer wird: Zeit aus einer Ereigniskarte mit `at: "end"` verschiebt das Tagesende und die Ankunft im Beisl, macht aber nicht zu spät (ab 0.9.2).
 4e. **Rückstand:** Akten aus dem Rückstand liegen am nächsten Tag ganz oben im Eingang, vor den Folgeakten, in ihrer bisherigen Reihenfolge. Die Tageskarte zeigt `ui.intro.backlog` beziehungsweise `ui.intro.backlogOne`. Bewertet wird eine Akte an dem Tag, an dem sie abgelegt wird. Ihre Folgeakte kommt am angegebenen Tag, frühestens aber am Tag nach dem Ablegen. Ein Ereignis mit `at: { case }`, dessen Akte in den Rückstand geht, erscheint am Tagesende (wie bisher bei einer Akte, die nicht im Stapel liegt). Der Rückstand hat in dieser Version keine weitere Folge.
 5. **Tagesende:** Wenn der Stapel leer ist (oder nach „Gehen“), erscheinen zuerst die Ereignisse mit `at: "end"` am Tisch, danach die Auswertung. Die Auswertung zeigt `ui.evaluation.leftAt` mit der Uhrzeit.
 5a. **Abend (ab 0.9.0):** Hat der Tag `evening`, folgt nach der Auswertung (und vor einem Schlussbildschirm des Akts) die Abendkarte (7.11) mit `card`, der Ankunftszeit (`ui.evening.arrival`) und zwei Wahlen: `ui.evening.toBeisl` und `ui.evening.goHome`. Ohne `beisl` oder ohne freien Platz (`ui.evening.tooLate`) gibt es nur „heim“. Mit `missWarning` fragt „heim“ einmal nach. Die Wahl ist endgültig.
@@ -762,19 +771,19 @@ Vorlage für Aufbau, Ablauf und Gefühl ist der freigegebene Prototyp `auftraege
 ### Vorspann und Tagesablauf (ab 0.6.0)
 
 - [ ] Nach „Neues Spiel“ erscheinen die drei Vorspann-Bildschirme von Akt I, danach Tag 1. Überspringen geht jederzeit. „Fortsetzen“ zeigt den Vorspann nicht noch einmal.
-- [ ] Tag 10: Gleich nach dem Ablegen der Folgeakte 9-2 erscheint Gerris Satz am Tisch. Kam keine Folgeakte (Bescheid an Tag 9), erscheint er am Tagesende. Am Tagesende erscheinen in dieser Reihenfolge: Lade freigeschaltet, Notizbuch, Beurteilung, Gerri, Anruf von Pernold, Johannas Nachricht. Danach die Auswertung, danach „Ende von Akt I“.
-- [ ] Die Lade klemmt an Tag 10 bis zum Tagesende.
+- [ ] Tag 10 (Inhalt ab 0.9.2): Gleich nach dem Ablegen von 10-5 erscheint Pernolds Anruf am Tisch, in der Fassung mit oder ohne M4. Am Tagesende erscheinen Wallners Urteil (eine von drei Fassungen) und das Plakat zum Grätzlfest. Danach die Auswertung, die Abendkarte, der Abend und „Ende von Akt I“.
+- [ ] Die Lade klemmt bis Tag 8 und geht an Tag 9 nach Wallners Zwischengespräch auf (Inhalt ab 0.9.2, vorher Tag 10).
 - [ ] Zeitungsausschnitte an Tag 4, 5 und 7 zeigen Datum und Randnotiz, die Morgenzeitung an Tag 6, 8, 9 und 10 nicht.
-- [ ] Neuladen mitten an Tag 10 (nach 9-2, vor dem Tagesende) zeigt Gerris Satz nicht noch einmal und verliert kein Ereignis am Tagesende.
+- [ ] Neuladen mitten an Tag 10 (nach 10-5, vor dem Tagesende) zeigt Pernolds Anruf nicht noch einmal und verliert kein Ereignis am Tagesende.
 - [ ] Loader-Tests mit je einem kaputten Beispiel für jede neue Prüfung aus Abschnitt 3 (`at`-Werte, `at.case` ohne Akte, `at` an `actSummary`, `clipping` ohne `date`, `note` ohne `noteFrom`, `keep` vor `unlock: drawer` über `at`).
 - [ ] Ein Unit-Test zeigt, dass der Code keine Figur kennt: Eine Test-Inhaltsdatei mit anderem Vorspann und anderen Ereignissen mit `at` läuft ohne Codeänderung.
 - [ ] Vorspann und Ereignisse am Tisch gehen nur mit der Tastatur, bei „Effekte aus“ ohne Animation, und sind bei 1280 × 720, 1920 × 1080 und 1024 × 768 vollständig sichtbar.
 
 ### Uhr, Zuhause und Dienstschluss (ab 0.7.0)
 
-- [ ] Wer Akt I richtig spielt und an Tag 9 die erste Option der Ereigniskarte wählt, ist an keinem Tag zu spät und bekommt nie die Frage zum Dienstschluss. Die Tagesenden stimmen mit dem Inhaltsbericht überein (Unit-Test über alle zehn Tage).
-- [ ] Mit der zweiten Option an Tag 9 kommt nach dem Ablegen von 9-5 die Frage zum Dienstschluss (Uhr 16:15, eine Akte im Eingang). „Bleiben“: 9-6 ist zu erledigen, Tag 9 gilt als zu spät, an Tag 10 kommt zuerst `lateNote`, die Zuhause-Karte zeigt die neue Zeichnung. „Gehen“: 9-6 liegt an Tag 10 ganz oben (vor der Folgeakte 9-2) mit `ui.intro.backlogOne`, Tag 9 ist pünktlich, kein `lateNote`, und 9-6 wird in der Auswertung von Tag 10 bewertet. Je ein kurzer e2e-Test mit vorbereitetem Spielstand.
-- [ ] Gerris Satz mit `condition: { flag: "gerriHilfe" }` erscheint an Tag 10 nur nach der ersten Option an Tag 9.
+- [ ] Wer Akt I richtig spielt, ist an keinem Tag zu spät, auch mit Wallners Zusatzakte an Tag 9 (Inhalt ab 0.9.2) und bekommt nie die Frage zum Dienstschluss. Die Tagesenden stimmen mit dem Inhaltsbericht überein (Unit-Test über alle zehn Tage).
+- [ ] Dienstschluss mit vorbereitetem Spielstand (Inhalt ab 0.9.2: ein Tag mit so vielen unnötigen Ergänzungsersuchen, dass nach 16:00 noch eine Akte im Eingang liegt): „Bleiben“ macht den Tag zu spät, „Gehen“ legt die Akte für morgen ganz oben hin, mit `ui.intro.backlogOne`. Akt I hat ab 0.8.0 keine `lateNote` mehr, also kommt am nächsten Morgen kein Zettel. Je ein kurzer e2e-Test.
+- [ ] Pernolds Anruf mit `condition: { leak: "M4" }` erscheint an Tag 10 nur, wenn Daniel an Tag 9 Schweiger bei hängendem Hut die Lade bestätigt hat, sonst die Fassung ohne M4 (Inhalt ab 0.9.2).
 - [ ] Ein Ergänzungsersuchen kostet `ergaenzungTime` zusätzlich, auch ein unnötiges. Kodex, Zoom, Rechner, Kalender und Pinnwand bewegen die Uhr nicht (Unit-Test über die reine Funktion).
 - [ ] Unit-Tests für jede Form von `condition`, für `late` und Rückstand über zwei Tage (Rückstand vor Folgeakten, Folgeakte einer Rückstand-Akte frühestens am Tag nach dem Ablegen, `at: { case }` einer Rückstand-Akte am Tagesende).
 - [ ] Rückstand am letzten Tag eines Akts: „Gehen“ an Tag 10 zeigt danach Abend-Ereignisse, Auswertung und „Ende von Akt I“ mit `ui.end.backlog`.
@@ -816,6 +825,14 @@ Vorlage für Aufbau, Ablauf und Gefühl ist der freigegebene Prototyp `auftraege
 - [ ] Kein Text des Abends steht im Code (Textliteral-Test und e2e-Test zur JSON-Herkunft decken Gaststube, Dialog und Bierdeckel ab). Jeder neue Schlüssel aus `ui.json` 0.8.0 wird verwendet.
 - [ ] Ein e2e-Test spielt Tag 5 mit Ankunft 15:00 bis zum Bierdeckel (vorbereiteter Spielstand), einer mit Ankunft 16:00 nur mit Tastatur.
 
+### Neubau Akt I (ab 0.9.1 und 0.9.2, Auftrag 11)
+
+- [ ] Bedingung `errors` in `core` mit Loader-Prüfungen aus Abschnitt 3 und Unit-Tests (Grenze `max` genau, Rückstand, laufender Tag am Tagesende, im Abend).
+- [ ] Striche am Bierdeckel zählen ein angenommenes fünftes Achterl auch ohne weiteres Gespräch (Unit-Test, höchstens `glasses` plus eins).
+- [ ] Alle zehn Tage von Akt I enden mit Abendkarte, Heimabend oder Abend im Beisl. Ein Durchspieltest geht jeden Abend heim, einer geht an Tag 5 und 9 ins Beisl.
+- [ ] Der Inhaltsbericht zeigt für Tag 9 mit Zusatzakte das Tagesende 16:30 (ausgeschlafen 16:00) und die Ankunft 17:00.
+- [ ] Kein Spieltext nennt Sedlak, Gerri, Johanna, Mia oder den Kindergarten (Test über alle Inhaltsdateien).
+
 ## 12. Nicht Teil dieser Version
 
-Porträts und Mias Zeichnungen (kommen mit Claude Design), ein gezeichnetes Fenster oder eine Wand über dem Tisch (die Bühne bleibt, wie sie ist), eine Verschiebung der Lichtkurve je Tag, Weiterspielen am Schlussbildschirm (kommt mit Akt II), Sedlaks Karteikasten mit Personenkarten und Suche (kommt mit Akt II, zusammen mit der ersten Frage mit `source: "pin"`), Anzeigen für Beurteilung (Wallner) und `meters.gerri` (Vertrauen gibt es ab 0.9.0 je Figur im Beisl), ab 0.9.0 außerdem: Heimabend mit Wahl (Lernen, Nachdenken, Notizbuch), Rat geben mit Bewertung und Stammtischfrage, Abendkarten an allen Tagen (kommt mit dem Neubau von Akt I), Verwarnung und Suspendierung nach einem Verstoß, Game Over, Neustart und Übungsmodus, Züge der Kanzlei in Akt I (die Bedingungen sind da, die Inhalte kommen mit dem Neubau), Beweiskarten nur aus richtiger Arbeit, Kater nach zwei Abenden hintereinander, Rückläufer bei falschem Bescheid, Wallners Zusatzakte, Schrammelmusik, Porträts der Stammgäste, Folgen von Rückstand und Verspätung über `lateNote` und Bedingungen hinaus, Schwierigkeitsgrade (locker, normal, streng), Zeitkosten für Pinnwand oder Kodex, freie Fäden zwischen Karten, Personenkarten nach dem Profiling in Alan Wake 2, eigener Aktenvermerk des Spielers an der Pinnwand, Wirkung von `board.misses` (kommt mit dem Metagame), Begründung beim Stempel (Auswahl der Regel-ID), Fristen im Spielablauf (der Tischkalender ist nur ein Werkzeug), Three.js-Atmosphäre (die leichte Atmosphäre aus 7.10 ist drin), Akte ab Akt II, weitere Musikstücke.
+Porträts (kommen mit Claude Design), ein gezeichnetes Fenster oder eine Wand über dem Tisch (die Bühne bleibt, wie sie ist), eine Verschiebung der Lichtkurve je Tag, Weiterspielen am Schlussbildschirm (kommt mit Akt II), Schweigers Karteikasten mit Personenkarten und Suche (kommt mit Akt II, zusammen mit der ersten Frage mit `source: "pin"`), Anzeigen für Beurteilung (Wallner) und `meters.gerri` (Vertrauen gibt es ab 0.9.0 je Figur im Beisl), ab 0.9.0 außerdem: Heimabend mit Wahl (Lernen, Nachdenken, Notizbuch), Rat geben mit Bewertung (die Stammtischfrage an Tag 6 bringt nur Vertrauen), ab 0.9.2 außerdem: Akten, die nur über eine Wahl in den Stapel kommen (echte Zusatzakte), Wallners Urteil als eigenes Feld am Schlussbildschirm, Verwarnung und Suspendierung nach einem Verstoß, Game Over, Neustart und Übungsmodus, Beweiskarten nur aus richtiger Arbeit, Kater nach zwei Abenden hintereinander, Rückläufer bei falschem Bescheid, Schrammelmusik, Porträts der Stammgäste, Folgen von Rückstand und Verspätung über `lateNote` und Bedingungen hinaus, Schwierigkeitsgrade (locker, normal, streng), Zeitkosten für Pinnwand oder Kodex, freie Fäden zwischen Karten, Personenkarten nach dem Profiling in Alan Wake 2, eigener Aktenvermerk des Spielers an der Pinnwand, Wirkung von `board.misses` (kommt mit dem Metagame), Begründung beim Stempel (Auswahl der Regel-ID), Fristen im Spielablauf (der Tischkalender ist nur ein Werkzeug), Three.js-Atmosphäre (die leichte Atmosphäre aus 7.10 ist drin), Akte ab Akt II, weitere Musikstücke.

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.7.0",
+    "version": "0.8.0",
     "akt": 1,
     "veranlagungsjahr": 2025,
     "kalenderStart": "2026-04",
@@ -20,20 +20,10 @@
     "light": [["07:30", 0], ["11:00", 0], ["14:00", 1], ["16:00", 1.2], ["17:30", 2]],
     "closing": {
       "provisional": true,
-      "text": "Es ist {time}. Im Eingang liegen noch {count} Akten. Der Kindergarten sperrt um halb fünf, und bis dorthin ist es eine halbe Stunde.",
-      "textOne": "Es ist {time}. Im Eingang liegt noch eine Akte. Der Kindergarten sperrt um halb fünf, und bis dorthin ist es eine halbe Stunde.",
-      "overtime": "Bleiben und die Akten fertig machen. Mia wird warten müssen.",
+      "text": "Es ist {time}. Im Eingang liegen noch {count} Akten. Unten im Beisl stellt Pepi gerade die ersten Gläser hin.",
+      "textOne": "Es ist {time}. Im Eingang liegt noch eine Akte. Unten im Beisl stellt Pepi gerade die ersten Gläser hin.",
+      "overtime": "Bleiben und die Akten fertig machen. Das Achterl wartet.",
       "home": "Gehen. Die Akten liegen morgen früh obenauf."
-    },
-    "home": {
-      "lateNote": {
-        "type": "note",
-        "from": "Mia",
-        "title": "In der Aktentasche",
-        "keep": "home",
-        "provisional": true,
-        "text": "Eine neue Zeichnung. Mia sitzt allein auf der Bank im Gang vom Kindergarten. Über ihr hängt eine Uhr, die größer ist als sie."
-      }
     },
     "beisl": {
       "commute": 2,
@@ -128,27 +118,45 @@
   ],
   "hunches": [
     {
+      "id": "A1",
+      "from": "schmaehtandler",
+      "provisional": true,
+      "text": "Bernis Kanzlei: Pernold & Partner, „die feinste Kanzlei Wiens“, sagt sein Vater."
+    },
+    {
       "id": "A2",
       "from": "pepi",
       "text": "„Fest machen, Rest bar.“ Die Eventservice hat 2023 auch bei Pepi angeklopft.",
       "provisional": true
+    },
+    {
+      "id": "A3",
+      "from": "schweiger",
+      "provisional": true,
+      "text": "Schweigers Rätsel: Eine Firma mit nur zwei Kunden schreibt Rechnungen, deren Nummern ohne Lücke aufeinander folgen. Wer schreibt sie eigentlich?"
+    },
+    {
+      "id": "A4",
+      "from": "pepi",
+      "provisional": true,
+      "text": "Der Amtsrat saß zwanzig Jahre im Goldenen Hirschen und kam im Winter 2023 zu Pepi. Warum, hat er nie gesagt."
     }
   ],
   "prologue": [
     {
-      "title": "Küche, kurz nach sieben",
-      "text": "Mia malt am Küchentisch, die Zunge zwischen den Zähnen. „Was machst du heute, Papa?“ „Ich krieg einen neuen Schreibtisch.“ „Mit Stempel?“ „Mit Stempel.“",
-      "provisional": true
+      "title": "Stiegenhaus, Favoriten",
+      "provisional": true,
+      "text": "Umzugskartons bis in den zweiten Stock. Am Treppenabsatz lehnt eine Frau in Kittelschürze am Besen und mustert Daniel von den Schuhen bis zum Scheitel. „Sie san der Neue im Zweiten?“ Hermine Kehrwisch, Hausbesorgerin. Sie will wissen, woher er kommt, was er arbeitet und ob er verheiratet ist. Daniel beantwortet eine von drei Fragen."
     },
     {
-      "title": "Der Kühlschrank",
-      "text": "Johannas Fototermine in Rot, Daniels Dienst in Blau. Quer über die Woche klebt ein Zettel in Großbuchstaben: KINDERGARTEN SPERRT 16:30. Johanna packt die Kameratasche. „Wenn die Hochzeit im Juni fix wird, haben wir einen ruhigen Sommer. Drück mir die Daumen.“",
-      "provisional": true
+      "title": "Das Beisl im Erdgeschoß",
+      "provisional": true,
+      "text": "Unten im Haus ist ein Beisl. Auf der Kreidetafel: Gulasch mit Semmel. Der Wirt kommt heraus und packt ungefragt einen Karton mit an, Josef Bonhuber, „sagen S’ Pepi“. Auf dem Karton steht in Daniels Schrift: KODEX, FINANZAMT. Pepi liest es zweimal. „Finanzamt? Na servas. Dann trinken S’ bei mir, da redt eh keiner über Steuern.“"
     },
     {
       "title": "Der Brief",
-      "text": "Finanzamt, Dienststelle Wien-Mitte: „Sie übernehmen ab 1. April 2026 den Arbeitsplatz von Amtsrat Walter Sedlak, der mit Ablauf März in den Ruhestand getreten ist.“ Daniel liest den Satz zweimal. Warum der Platz frei geworden ist, steht nicht drin. Als er die Tasche zumacht, merkt er nicht, dass Mia etwas hineingeschoben hat.",
-      "provisional": true
+      "provisional": true,
+      "text": "Finanzamt, Dienststelle Wien-Mitte: „Sie übernehmen ab April 2026 den Arbeitsplatz von Amtsrat Walter Schweiger, der mit Ablauf März in den Ruhestand getreten ist.“ Daniel liest den Satz zweimal. Warum der Platz frei geworden ist, steht nicht drin."
     }
   ],
   "texts": {
@@ -667,28 +675,155 @@
     {
       "day": 1,
       "caseTime": 9,
-      "intro": "Sedlaks Sessel ist auf einen größeren Mann eingestellt, und die unterste Lade klemmt. Links liegen seine offenen Akten. Heute sind es nur Arbeitnehmer, die Werbungskosten geltend machen. Was dazu zählt, steht im Kodex.",
+      "intro": "Schweigers Sessel ist auf einen größeren Mann eingestellt, und die unterste Lade klemmt. Links liegen seine offenen Akten. Heute sind es nur Arbeitnehmer, die Werbungskosten geltend machen. Was dazu zählt, steht im Kodex.",
       "stamps": ["bescheid"],
       "cases": ["1-1", "1-2", "1-3"],
       "storyEvents": [
         {
           "type": "dialog",
           "from": "Dr. Wallner",
-          "text": "Guten Morgen, Herr Winkler. Das war Sedlaks Schreibtisch. Links liegen die Akten, die er noch offen hatte. Wenn Sie Fragen haben, ich bin zwei Türen weiter."
-        },
-        {
-          "type": "note",
-          "from": "Mia",
-          "title": "In der Aktentasche",
-          "keep": "home",
-          "text": "Ein gefaltetes Blatt. Oben steht PAPA IM BÜRO. Papa sitzt hinter einem Tisch. Sein Stempel ist größer als sein Kopf."
+          "text": "Guten Morgen, Herr Winkler. Das war Schweigers Schreibtisch. Links liegen die Akten, die er noch offen hatte. Wenn Sie Fragen haben, ich bin zwei Türen weiter."
         }
-      ]
+      ],
+      "evening": {
+        "kind": "kurz",
+        "card": "Unten im Haus ist das Beisl. Pepi hat gesagt, das erste Achterl geht auf ihn.",
+        "home": {
+          "text": "Daniel packt den letzten Karton aus. Durch die Wohnungstür hört er Frau Kehrwisch im Stiegenhaus. Es geht um ihn."
+        },
+        "beisl": {
+          "board": "Heute: Gulasch mit Semmel",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "kehrwisch",
+              "seat": "stammtisch2",
+              "from": "19:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat legt das Geld auf den Tisch und geht."
+            },
+            {
+              "at": "19:00",
+              "text": "Frau Kehrwisch kommt, den Schirm unterm Arm."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": "*Pepi zapft, bevor Sie bestellen.* Des erste Achterl im Haus geht auf mi, Herr Finanz. *Er nickt zum Ecktisch.* Des is der Amtsrat. Redt ned viel.",
+                "answers": [
+                  {
+                    "text": "Danke, Pepi. Prost."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t1-pepi",
+              "figure": "pepi",
+              "from": "15:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Damit S’ Ihna auskennen: Um sechse kommt der Stammtisch. Der Herr Kommerzialrat zahlt gern Runden, die Frau Kehrwisch fragt gern. Und der Amtsrat sitzt bis sechse in seim Eck.",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Wer ist der Amtsrat?",
+                      "trust": 0.5,
+                      "reply": "Der war beim Finanzamt. Wie Sie. *Er zwinkert.* Mehr sag i ned, sonst redt er gar nix mehr mit mir."
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Klingt nach einem guten Haus.",
+                      "trust": 0.5,
+                      "reply": "Des beste im Grätzl. Und des einzige, des um zehne no offen hat."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Und wer zahlt die Runden für den Finanzbeamten?",
+                      "trust": 0.5,
+                      "reply": "Der Finanzbeamte. Wie überall. *Er lacht.*"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Ich bleib nicht lang.",
+                      "reply": "Des sagen s’ alle. Dann bleiben s’ zehn Jahr."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t1-kehrwisch",
+              "figure": "kehrwisch",
+              "from": "19:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Herr Winkler! Vom Finanzamt, hab i ghört. Mei Neffe hätt da amoi a Frage …",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Gern, wenn ich helfen kann.",
+                      "trust": 0.5,
+                      "reply": "Des sag i eahm! Nächste Woch frag i Sie, gell?"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Fragen kostet ein Achterl.",
+                      "trust": 0.5,
+                      "reply": "Haha! Pepi, schreib’s dem Neffen auf!"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Im Beisl bin ich privat, Frau Kehrwisch.",
+                      "reply": "Jessas, privat. Wie der Amtsrat. Na, des wird a lustiges Haus."
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "maxTalks": 1,
+          "closeText": "21:00. Pepi stellt die Sessel auf die Tische. Daniel geht hinauf.",
+          "mat": {
+            "note": "Willkommen im Haus!",
+            "noteFrom": "P."
+          }
+        },
+        "provisional": true
+      }
     },
     {
       "day": 2,
       "caseTime": 7,
-      "intro": "Über Nacht ist die Lade einen Spalt aufgegangen. Herausgerutscht ist ein Zettel in einer kleinen, schrägen Schrift. Sedlaks Schrift, nehme ich an.",
+      "intro": "Über Nacht ist die Lade einen Spalt aufgegangen. Herausgerutscht ist ein Zettel in einer kleinen, schrägen Schrift. Schweigers Schrift, nehme ich an.",
       "stamps": ["bescheid"],
       "cases": ["2-1", "2-2", "2-3", "2-4"],
       "storyEvents": [
@@ -701,41 +836,197 @@
         },
         {
           "type": "note",
-          "from": "Sedlak",
+          "from": "Schweiger",
           "text": "Achte auf den Stempel unten links."
         }
-      ]
+      ],
+      "evening": {
+        "kind": "daheim",
+        "card": "Dienstag. Im Beisl ist heute nichts Besonderes.",
+        "home": {
+          "text": "Daniel legt den Kodex aufs Nachtkastl und liest die Seiten von heute noch einmal. Bei „bürgerliche Kleidung“ schläft er ein."
+        },
+        "beisl": {
+          "board": "Heute: Erdäpfelgulasch",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": "Dienstag, Herr Finanz. Da is bei mir nix los. Der Amtsrat liest, und i polier Gläser.",
+                "answers": [
+                  {
+                    "text": "Dann nur eins."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [],
+          "closeText": "21:00. Pepi stellt die Sessel auf die Tische."
+        },
+        "provisional": true
+      }
     },
     {
       "day": 3,
       "caseTime": 7,
-      "intro": "Wallner sagt, ab heute darf ich Ergänzungsersuchen schicken, wenn in einer Akte etwas fehlt. Gerri vom Nachbartisch bringt Kaffee, ohne zu fragen, wie ich ihn trinke.",
+      "intro": "Wallner sagt, ab heute darf ich Ergänzungsersuchen schicken, wenn in einer Akte etwas fehlt. Der Nachbartisch ist leer, nur ein Ficus steht darauf, den niemand gießt.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["3-1", "3-2", "3-3", "3-4"],
-      "storyEvents": [
-        {
-          "type": "dialog",
-          "from": "Gerri",
-          "provisional": true,
-          "text": "Schau, mein Bub, der Berni. Das Foto ist von seinem ersten Tag in der Kanzlei. Den Anzug hat er sich selber gekauft, vom ersten Gehalt. Steuerberater will er werden, seit er zwölf ist."
+      "storyEvents": [],
+      "evening": {
+        "kind": "kurz",
+        "card": "Der Kommerzialrat aus dem Grätzl ist ausnahmsweise schon am Nachmittag im Beisl.",
+        "home": {
+          "text": "Daniel isst ein Wurstbrot am Fensterbrett. Unten lacht jemand sehr laut und sehr lang."
         },
-        {
-          "type": "dialog",
-          "from": "Gerri",
-          "text": "Der Edlinger? Den kennt jeder. Der wohnt doch eh in Monaco, oder?"
+        "beisl": {
+          "board": "Heute: Krautsuppe mit Speck",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "15:00",
+              "to": "17:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat und der Kommerzialrat zahlen fast gleichzeitig. Der eine wortlos, der andere für zwei."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": "Servus, Herr Finanz! Heut is der Herr Kommerzialrat ausnahmsweise scho am Nachmittag da. Des is selten.",
+                "answers": [
+                  {
+                    "text": "Ein Achterl, bitte."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t3-schmaehtandler",
+              "figure": "schmaehtandler",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "*Er winkt Sie heran und zieht ein Foto aus der Brieftasche.* Sie san der Neue vom Zweiten? Schaun S’: mei Bua, der Berni. Erster Tag in der Kanzlei, im ersten eigenen Anzug. Pernold & Partner, die feinste Kanzlei Wiens!",
+                  "mat": "Berni",
+                  "hunch": "A1",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Gratuliere. Da können Sie stolz sein.",
+                      "trust": 0.5,
+                      "reply": "Stolz? Platzen könnt i! Pepi, a Achterl für den Herrn Nachbarn!"
+                    },
+                    {
+                      "tone": "neugierig",
+                      "text": "Was macht er dort?",
+                      "trust": 0.5,
+                      "reply": "Lernt! Steuerberater wird er. Seit er zwölf is, will er nix anders."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Schöner Anzug. Absetzen kann er ihn aber nicht.",
+                      "trust": 0.5,
+                      "reply": "*Er lacht schallend.* Des sag i eahm! A Finanzer, sogar beim Achterl im Dienst!"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Mit Kanzleien kenn ich mich nicht aus.",
+                      "reply": "Macht nix. Der Berni scho. *Er steckt das Foto sorgfältig wieder ein.*"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t3-pepi",
+              "figure": "pepi",
+              "from": "15:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Und? Wie gfallt’s Ihna im Haus?",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Gut. Nur die Frau Kehrwisch weiß schon mehr über mich als ich.",
+                      "trust": 0.5,
+                      "reply": "Die Frau Kehrwisch weiß alles. Was S’ ihr sagen, weiß morgen der Fleischhauer und übermorgen der ganze Bezirk."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Ruhig. Bis auf den Kommerzialrat.",
+                      "trust": 0.5,
+                      "reply": "Den hört ma bis in den dritten Stock. Dafür zahlt er pünktlich."
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Ich bin noch nicht ganz angekommen.",
+                      "reply": "Des dauert. Bei mir hat’s a Jahr dauert, bis i mi im eigenen Lokal auskennt hab."
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "maxTalks": 1,
+          "closeText": "21:00. Pepi dreht das Licht über der Schank ab.",
+          "mat": {
+            "note": "Fr: Stammtisch. Der Amtsrat fragt nach Ihnen, er is bis sechse da.",
+            "noteFrom": "P."
+          }
         },
-        {
-          "type": "note",
-          "from": "Johanna",
-          "title": "In der Jausenbox",
-          "text": "Kannst du Mia heute abholen? Ich hab um fünf ein Shooting in Döbling. Der Kindergarten sperrt um halb fünf zu. J."
-        }
-      ]
+        "provisional": true
+      }
     },
     {
       "day": 4,
       "caseTime": 5,
-      "intro": "Die Post ist da. Wenn ich gestern richtig entschieden habe, liegt die Kursbestätigung von Frau Lang obenauf. Auf dem Tisch steht jetzt ein Kalender. Unter Sedlaks offenen Akten lag noch eine Mappe mit Zeitungsausschnitten, jeder mit Datum und ein paar Worten am Rand.",
+      "intro": "Die Post ist da. Wenn ich gestern richtig entschieden habe, liegt die Kursbestätigung von Frau Pflasterl obenauf. Auf dem Tisch steht jetzt ein Kalender. Unter Schweigers offenen Akten lag noch eine Mappe mit Zeitungsausschnitten, jeder mit Datum und ein paar Worten am Rand.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["4-1", "4-2", "4-3", "4-4", "4-5"],
       "storyEvents": [
@@ -747,14 +1038,9 @@
           "clipping": {
             "date": "2. Jänner 2026",
             "note": "Edlinger. Wer organisiert ihm das alles?",
-            "noteFrom": "Sedlak"
+            "noteFrom": "Schweiger"
           },
           "provisional": true
-        },
-        {
-          "type": "dialog",
-          "from": "Gerri",
-          "text": "Das Silvesterkonzert, was? Meine Frau wollte unbedingt hin. Kaffee?"
         },
         {
           "type": "unlock",
@@ -823,7 +1109,7 @@
           "clipping": {
             "date": "17. Dezember 2025",
             "note": "Schon wieder die Eventservice.",
-            "noteFrom": "Sedlak"
+            "noteFrom": "Schweiger"
           },
           "provisional": true
         },
@@ -831,12 +1117,6 @@
           "type": "dialog",
           "from": "Dr. Wallner",
           "text": "Ab heute gibt es Betriebe. Belege und Erklärung müssen zusammenpassen, sonst fragen Sie nach, bevor Sie stempeln."
-        },
-        {
-          "type": "note",
-          "from": "Johanna",
-          "title": "Nachricht",
-          "text": "Die Hochzeit im Juni ist abgesagt. Das war mein größter Auftrag für den Sommer."
         }
       ],
       "evening": {
@@ -1278,6 +1558,7 @@
                   "mood": "freundlich",
                   "text": "Mei Bua sitzt heut no in der Kanzlei. Freitag am Abend! Die feinste Kanzlei Wiens, sag i immer.",
                   "mat": "Berni",
+                  "hunch": "A1",
                   "answers": [
                     {
                       "tone": "neugierig",
@@ -1380,29 +1661,268 @@
       "cases": ["6-1", "6-2", "6-3", "6-4", "6-5"],
       "storyEvents": [
         {
-          "type": "dialog",
-          "from": "Gerri",
-          "text": "Brandl? Kenn ich. Netter Kerl, zahlt immer bar. Kaffee? Und merk dir: Wer zuerst nachfragt, spart sich das Telefonieren später."
-        },
-        {
           "type": "newspaper",
           "from": "Donau-Kurier",
           "headline": "Goldener Hirsch: neue Schank zum Frühjahr",
-          "text": "Wirt Ferdinand Brandl hat über den Winter umgebaut. Die neue Schank hat Tischlermeister Wolfgang Hable gemacht, wie schon die alte vor dreißig Jahren.",
+          "text": "Wirt Ferdinand Brandl hat über den Winter umgebaut. Die neue Schank hat Tischlermeister Wolfgang Hobel gemacht, wie schon die alte vor dreißig Jahren.",
           "provisional": true
         },
         {
           "type": "note",
-          "from": "Sedlak",
+          "from": "Schweiger",
           "title": "Kalenderblatt, Oktober 2025",
           "text": "9.00 Wallner. 8.47 Anruf Kanzlei. Woher wussten die von dem Termin?"
         }
-      ]
+      ],
+      "evening": {
+        "kind": "besonders",
+        "card": "Montag. Pepi hat am Freitag auf den Bierdeckel geschrieben, dass die Nachbarn Fragen haben. Ab sechs ist Stammtisch.",
+        "missWarning": "Die Nachbarn warten mit ihren Fragen. Trotzdem heim?",
+        "home": {
+          "text": "Daniel bleibt oben. Durch den Boden hört er den Stammtisch. Einmal fällt sein Name, dann lachen alle."
+        },
+        "beisl": {
+          "board": "Heute: Faschierte Laibchen mit Erdäpfelpüree. Ab 18 Uhr Stammtisch.",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "18:00",
+              "to": "20:00",
+              "hatFrom": "17:00"
+            },
+            {
+              "figure": "kehrwisch",
+              "seat": "stammtisch2",
+              "from": "18:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "17:00",
+              "text": "Die Tür geht. An der Garderobe hängt ein Hut mehr."
+            },
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat geht. Am Stammtisch rückt jemand einen Sessel zurecht: „Herr Finanz! Mir hätten a paar Fragen!“"
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": [
+                  {
+                    "if": {
+                      "slot": "15:00"
+                    },
+                    "text": "Servus, Herr Finanz! Heut wird’s a Prüfung für Sie. Ab sechse san d’Nachbarn da, und jeder hat a Frage. Den Kodex haben S’ eh in der Taschen, oder?"
+                  },
+                  {
+                    "text": "Servus, Herr Finanz! Ab sechse san d’Nachbarn da, und jeder hat a Frage. Den Kodex haben S’ eh in der Taschen, oder?"
+                  }
+                ],
+                "answers": [
+                  {
+                    "text": "Immer, Pepi."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t6-kehrwisch",
+              "figure": "kehrwisch",
+              "from": "18:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Herr Winkler, mei Neffe! Lehrling beim Installateur, angestellt. Er hat si an Werkzeugkoffer kauft, hundertachtzig Euro, für die Baustell. Kann er den absetzen?",
+                  "mat": "Werkzeug",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Ja. Werkzeug ist ein Arbeitsmittel, das sind Werbungskosten.",
+                      "trust": 1,
+                      "mood": "freundlich",
+                      "reply": "Hab i’s eahm gsagt! Danke, Herr Winkler. Des erzähl i im ganzen Haus."
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Nein, Werkzeug ist Privatsache.",
+                      "trust": -0.5,
+                      "mood": "verschlossen",
+                      "reply": "Privat? Er schraubt doch ned daheim die Rohre zsamm. Des glaub i Ihna ned ganz."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Nur, wenn er damit auch Ihren Wasserhahn repariert.",
+                      "trust": -0.5,
+                      "reply": "*Sie lacht, dann stutzt sie.* Is des jetzt a Ja oder a Na?"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t6-schmaehtandler",
+              "figure": "schmaehtandler",
+              "from": "18:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Herr Finanz, jetzt i! Mei Berni hat si für die Kanzlei an Anzug kauft, dunkelblau, sechshundert Euro. Den tragt er nur im Büro, nie privat. Den kann er doch absetzen, oder?",
+                  "mat": "Anzug",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Nur im Büro? Dann ja, das ist Berufskleidung.",
+                      "trust": -0.5,
+                      "reply": "Siehgst! Pepi, der Finanz hat’s gsagt! *Am Nebentisch schüttelt Frau Kehrwisch den Kopf.*"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Nein. Ein Anzug ist bürgerliche Kleidung, auch wenn er ihn nur im Büro trägt.",
+                      "trust": 1,
+                      "reply": "Na geh, streng san S’! *Er lacht trotzdem.* Der Berni hat übrigens des Gleiche gsagt."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Nur, wenn er ihn bei der Arbeit schmutzig macht.",
+                      "trust": -0.5,
+                      "reply": "Haha! Der Berni macht si nie schmutzig. Des is ja sei Problem."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t6-pepi",
+              "figure": "pepi",
+              "from": "15:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": "Und mei Frage, Herr Finanz: Mei Koch hat si a Fachbuch kauft, Saucen und Fonds, und a Lexikon dazu, damit er beim Kreuzworträtsel gwinnt. Was davon kann er absetzen?",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Das Fachbuch ja, das Lexikon nicht.",
+                      "trust": 1,
+                      "reply": "Des Fachbuch ja, des Lexikon na. Des merk i mir.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Beides. Kreuzworträtsel sind Gehirntraining für den Beruf.",
+                      "trust": -0.5,
+                      "reply": "*Er zieht eine Augenbraue hoch.* Gehirntraining. Des sag i eahm lieber ned.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "müde",
+                      "text": "Keins von beiden. Bücher sind immer privat.",
+                      "trust": -0.5,
+                      "reply": "Immer? Und wo lernt er dann seine Saucen?",
+                      "next": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "freundlich",
+                  "text": "Und Sie? Brauchen S’ amoi an Rat von mir?",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Wie lang hält eigentlich so eine Küchenmaschine in einem Lokal?",
+                      "trust": 0.5,
+                      "leak": "M2",
+                      "mat": "Küchenmaschine",
+                      "reply": "Zehn Jahr, wenn ma s’ pflegt. Mei erste hab i vom Hirschen übernommen, die rennt heut no. *Er schaut Sie einen Moment zu lang an.*"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Wo krieg ich im Grätzl ein ordentliches Schnitzel, außer bei Ihnen?",
+                      "trust": 0.5,
+                      "reply": "Nirgends. Des is mei Geschäftsmodell."
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Danke, ich komm zurecht.",
+                      "reply": "Eh. Sie san ja vom Amt."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t6-schweiger",
+              "figure": "schweiger",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": "*Er faltet die Zeitung.* Am Montag san d’Nachbarn neugierig. Rat geben is erlaubt, Herr Kollege. Aus de Akten erzählen ned.",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Ich weiß. Danke.",
+                      "trust": 0.5,
+                      "reply": "Wissen is a Anfang."
+                    },
+                    {
+                      "tone": "neugierig",
+                      "text": "Wo ist da die Grenze?",
+                      "trust": 0.5,
+                      "reply": "Was im Kodex steht, darf a jeder wissen. Was in der Mappe liegt, gehört dem, dem die Mappe gehört."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Dann erzähl ich nur vom Wetter.",
+                      "reply": "Des Wetter is a Akt für sich."
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "closeText": "21:00. Am Stammtisch wird noch über Anzüge gestritten, als Daniel hinaufgeht.",
+          "mat": {
+            "note": "Di: der KR kommt scho um viere.",
+            "noteFrom": "P."
+          }
+        },
+        "provisional": true
+      }
     },
     {
       "day": 7,
       "caseTime": 5,
-      "intro": "Neben meinem Tisch hängt seit heute eine Pinnwand, und Sedlak hat Fragen daran gelassen. Was ich in den Akten dazu finde, sammelt sich unten an der Wand, ich ordne es der passenden Frage zu. In den Akten geht es um Ausgaben, die der Betrieb zahlt, die aber nicht oder nur teilweise abzugsfähig sind.",
+      "intro": "Neben meinem Tisch hängt seit heute eine Pinnwand, und Schweiger hat Fragen daran gelassen. Was ich in den Akten dazu finde, sammelt sich unten an der Wand, ich ordne es der passenden Frage zu. In den Akten geht es um Ausgaben, die der Betrieb zahlt, die aber nicht oder nur teilweise abzugsfähig sind.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["7-1", "7-2", "7-3", "7-4", "7-5"],
       "storyEvents": [
@@ -1418,27 +1938,16 @@
           "clipping": {
             "date": "23. Juni 2025",
             "note": "Welche Eventagentur?",
-            "noteFrom": "Sedlak"
+            "noteFrom": "Schweiger"
           },
           "provisional": true
-        },
-        {
-          "type": "note",
-          "from": "Johanna",
-          "title": "Nachricht",
-          "text": "Eine Eventagentur hat meine Mappe gesehen und will sich nächste Woche mit mir treffen. Es geht um Fotos für Firmenfeiern."
-        },
-        {
-          "type": "dialog",
-          "from": "Gerri",
-          "text": "Pinnwand? Die hat der Sedlak auch gehabt. Am Ende hat er mehr Fäden gespannt als Akten erledigt. Nur so als Tipp."
         }
       ],
       "questions": [
         {
           "id": "q1",
           "group": "Eventservice GmbH",
-          "from": "Sedlak",
+          "from": "Schweiger",
           "text": "Rechnung ES-2025-117 an Brandl, 15. Dezember. Wer hat die 118 bekommen?",
           "clues": [
             {
@@ -1454,7 +1963,7 @@
             }
           ],
           "answer": {
-            "from": "Sedlak",
+            "from": "Schweiger",
             "text": "Zwei Rechnungen an zwei Tagen, und dazwischen keine einzige. Eine Firma mit so wenig Kunden braucht trotzdem Mitarbeiter. Wer arbeitet dort?"
           },
           "provisional": true
@@ -1469,6 +1978,9 @@
               "case": "2-4",
               "document": "Arbeitnehmerveranlagung 2025",
               "line": "Arbeitgeber"
+            },
+            {
+              "hunch": "A3"
             }
           ],
           "answer": {
@@ -1476,12 +1988,187 @@
           },
           "provisional": true
         }
-      ]
+      ],
+      "evening": {
+        "kind": "kurz",
+        "card": "Dienstag. Der Kommerzialrat kommt heute schon um vier.",
+        "home": {
+          "text": "Daniel liest im Kodex weiter. Ab vier hört er unten die Stimme des Kommerzialrats."
+        },
+        "beisl": {
+          "board": "Heute: Linsen mit Knödel",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "16:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "16:00",
+              "text": "Die Tür geht. An der Garderobe hängt ein Hut mehr."
+            },
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat geht. Der Kommerzialrat bestellt die nächste Runde, für sich allein."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": "Servus, Herr Finanz! Der Amtsrat sitzt eh scho. Und der Herr Kommerzialrat kommt heut früher, hat er gsagt.",
+                "answers": [
+                  {
+                    "text": "Ein Achterl, bitte."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t7-pepi",
+              "figure": "pepi",
+              "from": "15:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Na, Herr Finanz, wie war der Tag?",
+                  "answers": [
+                    {
+                      "tone": "müde",
+                      "text": "Zäh. Manche Leut können einfach nicht zählen.",
+                      "trust": 0.5,
+                      "leak": "M3",
+                      "mat": "Zählen",
+                      "reply": "Des kenn i. Bei mir zählen s’ d’Achterl immer erst, wenn s’ zahlen sollen.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Gut eigentlich. Ich hab eine Pinnwand gekriegt.",
+                      "trust": 0.5,
+                      "reply": "A Pinnwand! Wie in der Volksschul. *Er grinst.* Hängen S’ a Foto von mir auf.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "So viel gestempelt, gleich stempel ich den Bierdeckel.",
+                      "trust": 0.5,
+                      "reply": "Untersteh’n S’ Ihna. Der Bierdeckel is mei Buchhaltung.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Reden wir nicht vom Amt.",
+                      "reply": "Gern. Dann red i von mir.",
+                      "next": "b"
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "freundlich",
+                  "text": "Wissen S’, was mei Stolz is? I zähl jeden Abend d’Kassa, und jeden Abend stimmt’s. Auf den Cent.",
+                  "mat": "Kassa",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Das sollten sich manche zum Vorbild nehmen.",
+                      "trust": 0.5,
+                      "reply": "Sagen S’ des ned zu laut, Herr Finanz. *Sein Blick geht kurz zum Stammtisch.*"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Und wenn’s einmal nicht stimmt?",
+                      "trust": 0.5,
+                      "reply": "Dann zähl i so lang, bis’ stimmt. Und dann trink i a Achterl."
+                    },
+                    {
+                      "tone": "neugierig",
+                      "text": "Stimmt bei jedem Wirt die Kassa?",
+                      "reply": "Bei mir scho. Für die andern leg i ka Hand ins Feuer."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t7-schweiger",
+              "figure": "schweiger",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": [
+                    {
+                      "if": {
+                        "listening": true
+                      },
+                      "text": "*Ein Blick zur Garderobe. Dann leiser:* Hängt scho was an der Wand?"
+                    },
+                    {
+                      "text": "Hängt scho was an der Wand?"
+                    }
+                  ],
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Ja. Ein paar Fragen.",
+                      "trust": 0.5,
+                      "reply": "Fragen san guat. Die Antworten stehen in de Akten, ned bei mir am Tisch."
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Darüber red ich hier nicht.",
+                      "trust": 1,
+                      "reply": "*Er nickt, fast zufrieden.* Guat."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Viel Kork und ein paar Zettel.",
+                      "trust": 0.5,
+                      "reply": "Kork is geduldig. Mehr als die Leut."
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "maxTalks": 1,
+          "closeText": "21:00. Der Kommerzialrat singt beim Gehen. Pepi sperrt hinter ihm ab.",
+          "mat": {
+            "note": "Mi: der Amtsrat hat a Rätsel für Sie.",
+            "noteFrom": "P."
+          }
+        },
+        "provisional": true
+      }
     },
     {
       "day": 8,
       "caseTime": 5,
-      "intro": "Wallner hat mir einen Rechner hingestellt. Sedlak hatte keinen, er hat alles am Rand nachgerechnet, man sieht es an seinen Akten. Ab heute trage ich Beträge selbst ein, bevor ich stemple.",
+      "intro": "Wallner hat mir einen Rechner hingestellt. Schweiger hatte keinen, er hat alles am Rand nachgerechnet, man sieht es an seinen Akten. Ab heute trage ich Beträge selbst ein, bevor ich stemple.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["8-1", "8-2", "8-3", "8-4", "8-5"],
       "storyEvents": [
@@ -1501,16 +2188,243 @@
           "text": "Der Rechner rechnet, Sie denken. Halbes Jahr oder ganzes, das sagt er Ihnen nicht."
         },
         {
-          "type": "dialog",
-          "from": "Gerri",
-          "text": "Du, bei Pernold haben sie heut wegen dem Edlinger angerufen. Ich hab gesagt, die Akte ist jetzt bei dir. Dann haben sie noch gefragt, wann du angefangen hast."
+          "type": "note",
+          "from": "Daniel",
+          "title": "Bleistift, am Rand der Folgeakte",
+          "provisional": true,
+          "at": {
+            "case": "7-3"
+          },
+          "condition": {
+            "all": [
+              {
+                "case": "7-3",
+                "stamp": "ergaenzung"
+              },
+              {
+                "leak": "M3"
+              }
+            ]
+          },
+          "text": "Der Vertrag mit Punkt 7 hat keinen Eingangsstempel. Das Papier ist ganz neu, die Heftklammer glänzt. Für einen Vertrag aus dem Frühjahr ist er gut erhalten."
         }
-      ]
+      ],
+      "evening": {
+        "kind": "kurz",
+        "card": "Mittwoch. Der Amtsrat hat ein Rätsel angekündigt. Er sitzt bis sechs am Ecktisch.",
+        "home": {
+          "text": "Daniel rechnet am Küchentisch im Kopf nach, was er heute in den Rechner getippt hat. Um zehn hört er unten den Stammtisch auseinandergehen."
+        },
+        "beisl": {
+          "board": "Heute: Schinkenfleckerl",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "18:00",
+              "to": "20:00",
+              "hatFrom": "17:00"
+            },
+            {
+              "figure": "kehrwisch",
+              "seat": "stammtisch2",
+              "from": "19:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "17:00",
+              "text": "Die Tür geht. An der Garderobe hängt ein Hut mehr."
+            },
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat legt das Geld auf den Tisch und geht."
+            },
+            {
+              "at": "19:00",
+              "text": "Frau Kehrwisch kommt, den Schirm unterm Arm."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": "Grüß Gott, Herr Finanz. Der Amtsrat wartet scho auf Sie. Hat er gsagt. Mehr hat er ned gsagt.",
+                "answers": [
+                  {
+                    "text": "Ein Achterl, bitte."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t8-schweiger",
+              "figure": "schweiger",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": "*Er faltet die Zeitung.* Sie san jetzt a Wochen da. Darf i Ihna a Rätsel aufgeben? Ohne Namen. Nur a Gleichnis.",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Gern.",
+                      "trust": 0.5,
+                      "reply": "Guat.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Wenn’s kein Steuerrätsel ist.",
+                      "trust": 0.5,
+                      "reply": "Alles is a Steuerrätsel, Herr Kollege.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Heute lieber nicht.",
+                      "reply": "A anders Mal. Vielleicht."
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "neutral",
+                  "text": [
+                    {
+                      "if": {
+                        "listening": true
+                      },
+                      "text": "*Leiser, mit einem Blick zur Garderobe:* Wie viele Rechnungen schreibt a Firma, die nur zwei Kunden hat?"
+                    },
+                    {
+                      "text": "Wie viele Rechnungen schreibt a Firma, die nur zwei Kunden hat?"
+                    }
+                  ],
+                  "answers": [
+                    {
+                      "tone": "müde",
+                      "text": "So viele, wie Aufträge kommen.",
+                      "reply": "Des sagt a jeder. Schauen S’ auf die Nummern, ned auf die Beträge."
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "So wenige, dass ihre Rechnungsnummern ohne Lücke aufeinander folgen.",
+                      "trust": 0.5,
+                      "mat": "Nummern",
+                      "hunch": "A3",
+                      "mood": "freundlich",
+                      "reply": "*Er nickt kaum merklich.* Und wenn zwei Nummern hintereinander bei zwei verschiedenen Leuten liegen, dann wissen S’, wer die zwei Kunden san. Mehr sag i ned."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Eine für jeden Kunden und eine fürs Finanzamt.",
+                      "reply": "*Fast ein Lachen.* Na. Denken S’ an die Nummern."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t8-schmaehtandler",
+              "figure": "schmaehtandler",
+              "from": "18:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "skip": {
+                    "not": {
+                      "any": [
+                        {
+                          "leak": "M1"
+                        },
+                        {
+                          "leak": "M2"
+                        }
+                      ]
+                    }
+                  },
+                  "skipTo": "a2",
+                  "text": "*Er klopft Ihnen auf die Schulter, ein bisschen zu fest.* Herr Finanz! Lassen S’ den Brandl in Ruh, der hat’s eh schwer. *Er lacht, als wär’s ein Witz.*",
+                  "mat": "Brandl",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Welchen Brandl?",
+                      "reply": "*Kurz ist er still.* Na, den vom Hirschen. Kennt doch a jeder. Pepi, zwei Achterl!"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Ich lass jeden in Ruh, der seine Belege hat.",
+                      "trust": 0.5,
+                      "reply": "Haha! Belege! Der Finanz! Pepi, hörst des?"
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Darüber red ich nicht, Herr Kommerzialrat.",
+                      "trust": -0.5,
+                      "reply": "Eh. Eh. War ja nur a Schmäh."
+                    }
+                  ]
+                },
+                "a2": {
+                  "mood": "freundlich",
+                  "text": "Herr Finanz! Mittwoch, und scho im Beisl. Brav! Mei Bua sitzt wieder bis zehne in der Kanzlei. Die haben grad viel zu tun, sagt er.",
+                  "mat": "Kanzlei",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Woran arbeiten die denn so spät?",
+                      "trust": 0.5,
+                      "reply": "Fragen S’ mi ned. Der Berni sagt nix, der is verschwiegen wie a Grab. Wie Sie!"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Der Berni wird’s weit bringen.",
+                      "trust": 0.5,
+                      "reply": "Des hoff i. Dafür tät i alles. *Er hebt das Glas.*"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Bis zehn? Da bin ich froh, dass ich Beamter bin.",
+                      "trust": 0.5,
+                      "reply": "Beamter müsst ma sein! Pepi, a Runde für die Beamten!"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "maxTalks": 2,
+          "closeText": "21:00. Pepi zählt die Kassa. Sie stimmt."
+        },
+        "provisional": true
+      }
     },
     {
       "day": 9,
       "caseTime": 6,
-      "intro": "Heute rechne ich zum ersten Mal eine Einkommensteuer ganz durch. Brandl liegt wieder obenauf, diesmal geht es um seine Frau. Und der Kindergarten sperrt um halb fünf.",
+      "intro": "Heute rechne ich zum ersten Mal eine Einkommensteuer ganz durch. Brandl liegt wieder obenauf, diesmal geht es um seine Frau. Und Wallner will mich sprechen.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["9-1", "9-2", "9-3", "9-4", "9-5", "9-6"],
       "storyEvents": [
@@ -1528,43 +2442,354 @@
         },
         {
           "type": "dialog",
-          "from": "Gerri",
-          "text": "Brandls Frau? Die kenn ich, die macht das schon seit Jahren. Da musst du nicht bohren, stempel das ab, dann bist du um vier daheim."
+          "from": "Dr. Wallner",
+          "provisional": true,
+          "condition": {
+            "errors": {
+              "days": [1, 8],
+              "max": 6
+            }
+          },
+          "text": "Winkler, kurz zu Ihren ersten Tagen. Sauber gearbeitet, kaum Fehler. So wünsche ich mir das. Wenn Sie heute früher fertig sind, hätte ich noch etwas für Sie."
+        },
+        {
+          "type": "dialog",
+          "from": "Dr. Wallner",
+          "provisional": true,
+          "condition": {
+            "all": [
+              {
+                "not": {
+                  "errors": {
+                    "days": [1, 8],
+                    "max": 6
+                  }
+                }
+              },
+              {
+                "errors": {
+                  "days": [1, 8],
+                  "max": 15
+                }
+              }
+            ]
+          },
+          "text": "Winkler, kurz zu Ihren ersten Tagen. Ordentlich, aber noch zu viele Fehler. Lesen Sie den Kodex, bevor Sie stempeln, nicht danach."
+        },
+        {
+          "type": "dialog",
+          "from": "Dr. Wallner",
+          "provisional": true,
+          "condition": {
+            "not": {
+              "errors": {
+                "days": [1, 8],
+                "max": 15
+              }
+            }
+          },
+          "text": "Winkler, kurz zu Ihren ersten Tagen. Das sind zu viele Fehler. Ihr Vorgänger hatte auch Rückstände, und Sie wissen, wo er jetzt ist. Kodex, dann Stempel."
+        },
+        {
+          "type": "unlock",
+          "feature": "drawer"
+        },
+        {
+          "type": "note",
+          "from": "Schweiger",
+          "title": "Notizbuch, erste Seite",
+          "text": "Brandl zahlt der Eventservice bar. Edlinger zahlt derselben Firma Konzerte, die in seinem Tourneeplan nicht stehen. Die Kopien liegen im Schließfach, nicht in diesem Haus. Wenn Sie das lesen, sitzen Sie an meinem Tisch. Es tut mir leid. Und danke.",
+          "keep": "drawer",
+          "provisional": true
+        },
+        {
+          "type": "note",
+          "from": "Schweiger",
+          "title": "Beurteilung, Kopie",
+          "text": "Auf der letzten Beurteilung ist das Wort „Rückstände“ unterstrichen. Daneben stehen drei Aktenzahlen. Hinter jeder steht: „Antwort ausständig.“",
+          "keep": "drawer"
         },
         {
           "type": "event",
-          "id": "e-tag9-gerri",
+          "id": "e-tag9-zusatzakte",
           "provisional": true,
-          "text": "Gerri wartet mit der Kaffeetasse in der Hand, bis Sie sich entscheiden. Der Kindergarten sperrt um halb fünf zu.",
+          "at": "end",
+          "condition": {
+            "errors": {
+              "days": [1, 8],
+              "max": 6
+            }
+          },
+          "text": "Wallner steht mit einer dünnen Mappe in der Tür. „Eine Akte ist liegen geblieben. Übernehmen Sie die noch? Eine Stunde, schätze ich.“",
           "options": [
             {
-              "text": "Gerri recht geben, die Akte Brandl heute nicht weiter prüfen und Mia pünktlich abholen.",
+              "text": "Die Mappe nehmen. Das Beisl kann warten.",
+              "effects": {
+                "time": -4,
+                "rating": 1,
+                "gerri": 0,
+                "home": 0
+              },
+              "sets": ["zusatzakteTag9"]
+            },
+            {
+              "text": "Ablehnen. Für heute ist Schluss.",
               "effects": {
                 "time": 0,
                 "rating": 0,
-                "gerri": 1,
-                "home": 1
-              },
-              "sets": ["gerriHilfe"]
-            },
-            {
-              "text": "Die Akte trotzdem genau prüfen und riskieren, zu spät zum Kindergarten zu kommen.",
-              "effects": {
-                "time": -4,
-                "rating": 0,
-                "gerri": -1,
-                "home": -1
+                "gerri": 0,
+                "home": 0
               },
               "sets": []
             }
           ]
         }
-      ]
+      ],
+      "evening": {
+        "kind": "kurz",
+        "card": "Donnerstag. Der Amtsrat sitzt bis sechs am Ecktisch, ab sechs ist der Kommerzialrat da.",
+        "home": {
+          "text": "Daniel bleibt oben und denkt an die Lade. Was im Notizbuch steht, bleibt im Amt. Was er davon weiß, nimmt er mit hinauf."
+        },
+        "beisl": {
+          "board": "Heute: Rindsuppe mit Frittaten",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "18:00",
+              "to": "20:00",
+              "hatFrom": "17:00"
+            },
+            {
+              "figure": "kehrwisch",
+              "seat": "stammtisch2",
+              "from": "19:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "17:00",
+              "text": "Die Tür geht. An der Garderobe hängt ein Hut mehr."
+            },
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat legt das Geld auf den Tisch und geht. An der Tür nickt er Ihnen zu."
+            },
+            {
+              "at": "19:00",
+              "text": "Frau Kehrwisch kommt, den Schirm unterm Arm."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "freundlich",
+                "text": [
+                  {
+                    "if": {
+                      "slot": "17:00"
+                    },
+                    "text": "Spät heut, Herr Finanz. Der Amtsrat hat scho zweimal auf die Uhr gschaut."
+                  },
+                  {
+                    "text": "Servus, Herr Finanz. Der Amtsrat hat heut scho nach Ihnen gfragt."
+                  }
+                ],
+                "answers": [
+                  {
+                    "text": "Ein Achterl, bitte."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [
+            {
+              "id": "t9-schweiger",
+              "figure": "schweiger",
+              "from": "15:00",
+              "to": "17:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "neutral",
+                  "text": [
+                    {
+                      "if": {
+                        "slot": "17:00"
+                      },
+                      "text": "*Er isst und legt dann das Besteck weg. Ein Blick zur Garderobe.* Is die Lade aufgangen?"
+                    },
+                    {
+                      "text": "*Er schaut auf, bevor Sie sitzen.* Is die Lade aufgangen?"
+                    }
+                  ],
+                  "mat": "Lade",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Ja. Heute.",
+                      "trust": 0.5,
+                      "leak": "M4",
+                      "mood": "verschlossen",
+                      "reply": "*Lange Pause.* Des hätt i ned liegen lassen sollen. Oder doch.",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Mit dem Lineal hat’s jedenfalls nicht geklappt.",
+                      "reply": "*Er nickt langsam.* Na dann."
+                    },
+                    {
+                      "tone": "verschlossen",
+                      "text": "Darüber red ich hier nicht, Herr Amtsrat.",
+                      "trust": 1,
+                      "reply": "*Er sieht Sie lange an.* Recht haben S’. Genau so."
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "neutral",
+                  "text": "Lesen S’ es. Aber ned da herunten.",
+                  "answers": [
+                    {
+                      "tone": "offen",
+                      "text": "Versprochen.",
+                      "trust": 0.5,
+                      "reply": "*Er greift nach seiner Kappe.*"
+                    },
+                    {
+                      "tone": "neugierig",
+                      "text": "Warum haben Sie es nicht mitgenommen?",
+                      "reply": "Weil’s ins Amt ghört. Wie i amoi."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t9-pepi",
+              "figure": "pepi",
+              "from": "15:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Der Amtsrat is heut stiller als sonst. Und des will was heißen.",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Wie lang kommt er eigentlich schon zu Ihnen?",
+                      "reply": "*Pepi wischt die Schank, länger als nötig.*",
+                      "next": "b"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Er ist ein guter Zuhörer.",
+                      "trust": 0.5,
+                      "reply": "Der beste. Er redt halt nix zruck."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Vielleicht hat er sein Rätsel selber nicht gelöst.",
+                      "trust": 0.5,
+                      "reply": "Der? Der löst alles. Nur ned sei eigenes."
+                    }
+                  ]
+                },
+                "b": {
+                  "mood": "freundlich",
+                  "skip": {
+                    "not": {
+                      "trust": ["pepi", 2]
+                    }
+                  },
+                  "skipTo": "b2",
+                  "text": "Seit dem Winter dreiadzwanzig. Davor is er zwanzig Jahr im Hirschen gsessen, beim Brandl, jeden Abend am selben Platz. Dann is er auf amoi bei mir aufkreuzt. Gsagt hat er nie, warum.",
+                  "mat": "Hirschen 2023",
+                  "hunch": "A4",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Und Sie haben nie gefragt?",
+                      "reply": "Im Beisl fragt ma ned. Ma wart, bis aner redt."
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Danke, Pepi.",
+                      "trust": 0.5,
+                      "reply": "Für was? I hab nix gsagt. *Er zwinkert.*"
+                    }
+                  ]
+                },
+                "b2": {
+                  "mood": "neutral",
+                  "text": "Scho a Weil. Fragen S’ ihn selber, wenn er amoi redt."
+                }
+              }
+            },
+            {
+              "id": "t9-schmaehtandler",
+              "figure": "schmaehtandler",
+              "from": "18:00",
+              "to": "20:00",
+              "start": "a",
+              "nodes": {
+                "a": {
+                  "mood": "freundlich",
+                  "text": "Herr Finanz! Wissen S’ scho? Im Juni is Grätzlfest, und heuer wird’s groß. I bin im Festkomitee. Mir haben sogar an Sponsor!",
+                  "mat": "Grätzlfest",
+                  "answers": [
+                    {
+                      "tone": "neugierig",
+                      "text": "Wer sponsert denn ein Grätzlfest?",
+                      "trust": 0.5,
+                      "reply": "Werden S’ scho sehen! A Überraschung. *Er tippt sich an die Nase.*"
+                    },
+                    {
+                      "tone": "offen",
+                      "text": "Da komm ich bestimmt.",
+                      "trust": 0.5,
+                      "reply": "Des will i hoffen! Der ganze Stammtisch kommt."
+                    },
+                    {
+                      "tone": "witzig",
+                      "text": "Gibt’s dort Achterl auf Kosten des Komitees?",
+                      "trust": 0.5,
+                      "reply": "Für Sie, Herr Finanz, sogar zwei!"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "maxTalks": 2,
+          "closeText": "21:00. Der Ecktisch ist leer. Pepi stellt den Sessel des Amtsrats nicht auf den Tisch."
+        },
+        "provisional": true
+      }
     },
     {
       "day": 10,
       "caseTime": 4,
-      "intro": "Zwei Wochen an Sedlaks Tisch. Brandl hat geantwortet. Dazu liegen Verluste da, ein Weingut und ein Stapel Post von derselben Kanzlei.",
+      "intro": "Zwei Wochen an Schweigers Tisch. Brandl hat geantwortet. Dazu liegen Verluste da, ein Weingut und ein Stapel Post von derselben Kanzlei.",
       "stamps": ["bescheid", "ergaenzung"],
       "cases": ["10-1", "10-2", "10-3", "10-4", "10-5", "10-6", "10-7"],
       "storyEvents": [
@@ -1575,63 +2800,91 @@
           "text": "Der Immobilieninvestor Konstantin Haller baut sein Weingut weiter aus. Wein sei für ihn eine Herzensangelegenheit, ließ er über seine Holding ausrichten."
         },
         {
-          "type": "dialog",
-          "from": "Gerri",
-          "condition": {
-            "flag": "gerriHilfe"
-          },
-          "provisional": true,
-          "text": "Gestern pünktlich beim Kindergarten, gell? Siehst, man muss nicht alles bohren."
-        },
-        {
-          "type": "dialog",
-          "from": "Gerri",
+          "type": "call",
+          "from": "Dr. Pernold",
           "at": {
-            "case": "9-2"
+            "case": "10-5"
           },
           "provisional": true,
-          "text": "Den Brandl hast schon durch? Der Sedlak ist an dem ein Jahr gesessen."
-        },
-        {
-          "type": "unlock",
-          "feature": "drawer",
-          "at": "end"
-        },
-        {
-          "type": "note",
-          "from": "Sedlak",
-          "title": "Notizbuch, erste Seite",
-          "text": "Brandl zahlt der Eventservice bar. Edlinger zahlt derselben Firma Konzerte, die in seinem Tourneeplan nicht stehen. Die Kopien liegen im Schließfach, nicht in diesem Haus. Wenn Sie das lesen, sitzen Sie an meinem Tisch. Es tut mir leid. Und danke.",
-          "keep": "drawer",
-          "at": "end"
-        },
-        {
-          "type": "note",
-          "from": "Sedlak",
-          "title": "Beurteilung, Kopie",
-          "text": "Auf der letzten Beurteilung ist das Wort „Rückstände“ unterstrichen. Daneben stehen drei Aktenzahlen. Hinter jeder steht: „Antwort ausständig.“",
-          "keep": "drawer",
-          "at": "end"
-        },
-        {
-          "type": "dialog",
-          "from": "Gerri",
-          "text": "Leg mir die offenen Akten beim nächsten Mal kurz her. Für heut reicht’s.",
-          "at": "end"
+          "condition": {
+            "not": {
+              "leak": "M4"
+            }
+          },
+          "text": "Grüß Gott, Herr Winkler. Pernold hier, wegen Herrn Edlinger. Ich wollte Ihnen nur meine Durchwahl geben. Der Herr Schweiger hat sie auch gehabt. Er hat gegen Ende lieber geschrieben. Sie können mir natürlich auch schreiben."
         },
         {
           "type": "call",
           "from": "Dr. Pernold",
-          "text": "Grüß Gott, Herr Winkler. Pernold hier, wegen Herrn Edlinger. Ich wollte Ihnen nur meine Durchwahl geben. Der Herr Sedlak hat sie auch gehabt. Er hat gegen Ende lieber geschrieben. Sie können mir natürlich auch schreiben.",
-          "at": "end"
+          "at": {
+            "case": "10-5"
+          },
+          "provisional": true,
+          "condition": {
+            "leak": "M4"
+          },
+          "text": "Grüß Gott, Herr Winkler. Pernold hier, wegen Herrn Edlinger. Ich wollte Ihnen nur meine Durchwahl geben. Der Herr Schweiger hat sie auch gehabt. Er hat ja einiges liegen lassen, hör ich. Wenn Sie etwas finden, das zu keiner Akte gehört, rufen Sie mich ruhig an."
+        },
+        {
+          "type": "dialog",
+          "from": "Dr. Wallner",
+          "at": "end",
+          "provisional": true,
+          "condition": {
+            "errors": {
+              "days": [1, 10],
+              "max": 8
+            }
+          },
+          "text": "Zwei Wochen, Winkler, und ich habe kaum etwas zurückschicken müssen: So bleibt das."
+        },
+        {
+          "type": "dialog",
+          "from": "Dr. Wallner",
+          "at": "end",
+          "provisional": true,
+          "condition": {
+            "all": [
+              {
+                "not": {
+                  "errors": {
+                    "days": [1, 10],
+                    "max": 8
+                  }
+                }
+              },
+              {
+                "errors": {
+                  "days": [1, 10],
+                  "max": 20
+                }
+              }
+            ]
+          },
+          "text": "Für den Anfang ordentlich, Winkler, aber im nächsten Monat schaue ich genauer hin."
+        },
+        {
+          "type": "dialog",
+          "from": "Dr. Wallner",
+          "at": "end",
+          "provisional": true,
+          "condition": {
+            "not": {
+              "errors": {
+                "days": [1, 10],
+                "max": 20
+              }
+            }
+          },
+          "text": "Winkler, so geht das nicht weiter, wir reden im nächsten Monat über Ihre Beurteilung."
         },
         {
           "type": "note",
-          "from": "Johanna",
-          "title": "Nachricht",
+          "from": "Pepis Schaufenster",
+          "title": "Grätzlfest im Juni",
           "at": "end",
           "provisional": true,
-          "text": "Ich hab den Termin mit der Agentur. Eventservice GmbH, die machen Firmenfeiern. Wenn das klappt, ist der Sommer gerettet. Drück mir die Daumen."
+          "text": "Auf dem Heimweg, neben der Haustür: In Pepis Schaufenster hängt ein neues Plakat. Girlanden, eine Blasmusik, ein Riesenrad aus Papier. Oben in großen Buchstaben: GRÄTZLFEST IM JUNI. Ganz unten, klein: Präsentiert von der Eventservice GmbH."
         },
         {
           "type": "actSummary",
@@ -1642,7 +2895,7 @@
         {
           "id": "q3",
           "group": "Pernold & Partner",
-          "from": "Sedlak",
+          "from": "Schweiger",
           "text": "Pernold & Partner. Bei der Wolf, beim Edlinger. Wer noch?",
           "clues": [
             {
@@ -1658,10 +2911,13 @@
             {
               "case": "10-4",
               "field": "representative"
+            },
+            {
+              "hunch": "A1"
             }
           ],
           "answer": {
-            "from": "Sedlak",
+            "from": "Schweiger",
             "text": "Der Stempel sitzt immer unten links, immer schief, immer gleich. Wie viele Akten mit diesem Stempel liegen noch in diesem Haus?"
           },
           "provisional": true
@@ -1669,7 +2925,7 @@
         {
           "id": "q4",
           "group": "Goldener Hirsch",
-          "from": "Sedlak",
+          "from": "Schweiger",
           "after": "q3",
           "text": "Renates Gehalt ging bar aus der Kassa. Wohin geht in diesem Haus sonst noch Bargeld?",
           "clues": [
@@ -1686,12 +2942,100 @@
             }
           ],
           "answer": {
-            "from": "Sedlak",
+            "from": "Schweiger",
             "text": "Bar aus der Kassa, bar an die Eventservice. Und an wen zahlt die Eventservice bar?"
           },
           "provisional": true
+        },
+        {
+          "id": "q5",
+          "group": "Goldener Hirsch",
+          "provisional": true,
+          "text": "Warum sitzt der Amtsrat nicht mehr im Goldenen Hirschen?",
+          "clues": [
+            {
+              "case": "5-3",
+              "document": "Rechnung Eventservice GmbH",
+              "line": "Kunde seit"
+            },
+            {
+              "hunch": "A4"
+            }
+          ],
+          "answer": {
+            "text": "Im selben Winter, in dem die Eventservice beim Brandl anfängt, wechselt der Amtsrat das Lokal. Was hat er im Hirschen gesehen?"
+          }
         }
-      ]
+      ],
+      "evening": {
+        "kind": "kurz",
+        "card": "Freitag. Stammtisch wie immer. In Pepis Schaufenster hängt ein neues Plakat.",
+        "home": {
+          "text": "Daniel geht hinauf, ohne Licht zu machen. Durch das Stiegenhausfenster fällt der Schein von Pepis Schaufenster auf die Stufen."
+        },
+        "beisl": {
+          "board": "Heute: Backhendl mit Erdäpfelsalat. Ab 18 Uhr Stammtisch.",
+          "present": [
+            {
+              "figure": "pepi",
+              "seat": "schank",
+              "from": "15:00",
+              "to": "20:00"
+            },
+            {
+              "figure": "schweiger",
+              "seat": "ecktisch",
+              "from": "15:00",
+              "to": "17:00"
+            },
+            {
+              "figure": "schmaehtandler",
+              "seat": "stammtisch1",
+              "from": "18:00",
+              "to": "20:00",
+              "hatFrom": "17:00"
+            },
+            {
+              "figure": "kehrwisch",
+              "seat": "stammtisch2",
+              "from": "19:00",
+              "to": "20:00"
+            }
+          ],
+          "ticker": [
+            {
+              "at": "17:00",
+              "text": "Die Tür geht. An der Garderobe hängt ein Hut mehr."
+            },
+            {
+              "at": "18:00",
+              "text": "Der Amtsrat geht. Am Stammtisch wird schon vom Grätzlfest geredet."
+            },
+            {
+              "at": "19:00",
+              "text": "Frau Kehrwisch kommt, den Schirm unterm Arm."
+            }
+          ],
+          "opening": {
+            "figure": "pepi",
+            "start": "a",
+            "nodes": {
+              "a": {
+                "mood": "neutral",
+                "text": "*Pepi zapft, ohne aufzuschauen.* Des Plakat draußen? Des hat mir des Festkomitee bracht.",
+                "answers": [
+                  {
+                    "text": "Ein Achterl, bitte."
+                  }
+                ]
+              }
+            }
+          },
+          "talks": [],
+          "closeText": "21:00. Draußen leuchtet das Plakat im Schaufenster, bis Pepi das Licht abdreht."
+        },
+        "provisional": true
+      }
     }
   ],
   "cases": [
@@ -1699,14 +3043,14 @@
       "id": "1-1",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Anna Huber",
+        "name": "Berta Beleg",
         "job": "Buchhalterin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Anna Huber"], ["Beruf", "Buchhalterin"], ["Fachliteratur", "89,00 €"], ["Kurskosten", "140,00 €"]]
+          "lines": [["Name", "Berta Beleg"], ["Beruf", "Buchhalterin"], ["Fachliteratur", "89,00 €"], ["Kurskosten", "140,00 €"]]
         },
         {
           "kind": "beleg",
@@ -1743,14 +3087,14 @@
       "id": "1-2",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Markus Pichler",
+        "name": "Volker Voltl",
         "job": "Elektriker"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Markus Pichler"], ["Beruf", "Elektriker"], ["Arbeitsmittel", "210,00 €"], ["Sonstiges", "480,00 €"]]
+          "lines": [["Name", "Volker Voltl"], ["Beruf", "Elektriker"], ["Arbeitsmittel", "210,00 €"], ["Sonstiges", "480,00 €"]]
         },
         {
           "kind": "beleg",
@@ -1787,14 +3131,14 @@
       "id": "1-3",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Sabine Koller",
+        "name": "Sabine Kreidl",
         "job": "Volksschullehrerin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Sabine Koller"], ["Beruf", "Volksschullehrerin"], ["Arbeitsmittel", "385,00 €"]]
+          "lines": [["Name", "Sabine Kreidl"], ["Beruf", "Volksschullehrerin"], ["Arbeitsmittel", "385,00 €"]]
         },
         {
           "kind": "beleg",
@@ -1831,14 +3175,14 @@
       "id": "2-1",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Thomas Berger",
+        "name": "Thomas Zinsl",
         "job": "Bankberater"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Thomas Berger"], ["Beruf", "Bankberater"], ["Arbeitskleidung", "450,00 €"], ["Fachliteratur", "75,00 €"]]
+          "lines": [["Name", "Thomas Zinsl"], ["Beruf", "Bankberater"], ["Arbeitskleidung", "450,00 €"], ["Fachliteratur", "75,00 €"]]
         },
         {
           "kind": "beleg",
@@ -1875,14 +3219,14 @@
       "id": "2-2",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Elif Yilmaz",
+        "name": "Elif Kazan",
         "job": "Köchin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Elif Yilmaz"], ["Beruf", "Köchin"], ["Arbeitgeber", "Gasthaus Goldener Hirsch"], ["Arbeitskleidung", "120,00 €"], ["Fachliteratur", "360,00 €"]]
+          "lines": [["Name", "Elif Kazan"], ["Beruf", "Köchin"], ["Arbeitgeber", "Gasthaus Goldener Hirsch"], ["Arbeitskleidung", "120,00 €"], ["Fachliteratur", "360,00 €"]]
         },
         {
           "kind": "beleg",
@@ -1919,14 +3263,14 @@
       "id": "2-3",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Johann Steiner",
+        "name": "Prof. Gottfried Staub",
         "job": "Gymnasiallehrer für Geschichte"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Johann Steiner"], ["Beruf", "Lehrer, Geschichte"], ["Fachliteratur", "295,00 €"]]
+          "lines": [["Name", "Prof. Gottfried Staub"], ["Beruf", "Lehrer, Geschichte"], ["Fachliteratur", "295,00 €"]]
         },
         {
           "kind": "beleg",
@@ -2044,14 +3388,14 @@
       "id": "3-2",
       "type": "steuerpflicht",
       "taxpayer": {
-        "name": "Lucia Moretti",
+        "name": "Lucia Stagioni",
         "job": "Servicekraft"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Lucia Moretti"], ["Heimatort", "Udine, Italien"], ["Wohnung in Österreich", "keine eigene"]]
+          "lines": [["Name", "Lucia Stagioni"], ["Heimatort", "Udine, Italien"], ["Wohnung in Österreich", "keine eigene"]]
         },
         {
           "kind": "beleg",
@@ -2072,14 +3416,14 @@
       "id": "3-3",
       "type": "steuerpflicht",
       "taxpayer": {
-        "name": "Jan Novák",
+        "name": "Jan Schraubek",
         "job": "Techniker"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Jan Novák"], ["Wohnort", "Brno, Tschechien"], ["Arbeitsort", "Wien"]]
+          "lines": [["Name", "Jan Schraubek"], ["Wohnort", "Brno, Tschechien"], ["Arbeitsort", "Wien"]]
         },
         {
           "kind": "beleg",
@@ -2100,14 +3444,14 @@
       "id": "3-4",
       "type": "werbungskosten",
       "taxpayer": {
-        "name": "Petra Lang",
+        "name": "Petra Pflasterl",
         "job": "Diplomierte Pflegerin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Arbeitnehmerveranlagung 2025",
-          "lines": [["Name", "Petra Lang"], ["Beruf", "Pflegerin"], ["Fortbildungskosten", "1.200,00 €"], ["Beilagen", "keine"]]
+          "lines": [["Name", "Petra Pflasterl"], ["Beruf", "Pflegerin"], ["Fortbildungskosten", "1.200,00 €"], ["Beilagen", "keine"]]
         }
       ],
       "positions": [
@@ -2147,14 +3491,14 @@
       "id": "4-1",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Ingrid Kainz",
+        "name": "Ingrid Rotstift",
         "job": "Lehrerin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Ingrid Kainz"], ["Gehalt Mittelschule", "41.200,00 €"], ["Miete Eigentumswohnung, vermietet an Dritte", "7.800,00 €"], ["Sonstige Einnahmen", "3.200,00 €"], ["Angaben zu den sonstigen Einnahmen", "keine"]]
+          "lines": [["Name", "Ingrid Rotstift"], ["Gehalt Mittelschule", "41.200,00 €"], ["Miete Eigentumswohnung, vermietet an Dritte", "7.800,00 €"], ["Sonstige Einnahmen", "3.200,00 €"], ["Angaben zu den sonstigen Einnahmen", "keine"]]
         },
         {
           "kind": "beleg",
@@ -2224,14 +3568,14 @@
       "id": "4-2",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Karin Moser",
+        "name": "Karin Groschl",
         "job": "Angestellte"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Karin Moser"], ["Gehalt", "31.800,00 €"], ["Familienbeihilfe für Tochter", "2.150,00 €"], ["Geldgeschenk der Großmutter zur Hochzeit", "2.000,00 €"], ["Antrag", "alle drei Beträge in die Steuer einbeziehen"]]
+          "lines": [["Name", "Karin Groschl"], ["Gehalt", "31.800,00 €"], ["Familienbeihilfe für Tochter", "2.150,00 €"], ["Geldgeschenk der Großmutter zur Hochzeit", "2.000,00 €"], ["Antrag", "alle drei Beträge in die Steuer einbeziehen"]]
         },
         {
           "kind": "beleg",
@@ -2345,14 +3689,14 @@
       "id": "4-4",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Peter Aigner",
+        "name": "Peter Paradeiser",
         "job": "Gärtnermeister"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Peter Aigner"], ["Einkunftsart", "Land- und Forstwirtschaft, Gartenbau"], ["Gewinnermittlung", "Buchführung"], ["Wirtschaftsjahr", "1. Oktober bis 30. September"]]
+          "lines": [["Name", "Peter Paradeiser"], ["Einkunftsart", "Land- und Forstwirtschaft, Gartenbau"], ["Gewinnermittlung", "Buchführung"], ["Wirtschaftsjahr", "1. Oktober bis 30. September"]]
         },
         {
           "kind": "beleg",
@@ -2423,14 +3767,14 @@
       "id": "4-5",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Hubert Fuchs",
+        "name": "Hubert Dichtl",
         "job": "Installateur"
       },
       "documents": [
         {
           "kind": "erklaerung",
-          "title": "Aktenlage Hubert Fuchs e.U.",
-          "lines": [["Name", "Hubert Fuchs"], ["Brief A", "Ergänzungsersuchen, zugestellt Freitag, 20. März 2026, Frist 14 Tage"], ["Brief B", "Vorhalt, zugestellt Samstag, 31. Jänner 2026, Frist ein Monat"], ["Brief C", "Antrag auf Fristverlängerung zu Brief A, eingelangt Mittwoch, 1. April 2026"], ["Brief D", "Antrag auf Fristverlängerung zu Brief B, persönlich abgegeben Mittwoch, 4. März 2026"]]
+          "title": "Aktenlage Hubert Dichtl e.U.",
+          "lines": [["Name", "Hubert Dichtl"], ["Brief A", "Ergänzungsersuchen, zugestellt Freitag, 20. März 2026, Frist 14 Tage"], ["Brief B", "Vorhalt, zugestellt Samstag, 31. Jänner 2026, Frist ein Monat"], ["Brief C", "Antrag auf Fristverlängerung zu Brief A, eingelangt Mittwoch, 1. April 2026"], ["Brief D", "Antrag auf Fristverlängerung zu Brief B, persönlich abgegeben Mittwoch, 4. März 2026"]]
         }
       ],
       "decisions": [
@@ -2513,13 +3857,13 @@
         {
           "kind": "erklaerung",
           "title": "Aktenlage: vier Betriebe",
-          "lines": [["A", "Alpha Handels GmbH, Handel, Umsatz 2025: 95.000,00 €"], ["B", "Bäckerei Reiter e.U., Gewerbebetrieb, Umsatz 2023: 720.000 €, 2024: 745.000 €, 2025: 760.000 €"], ["C", "Gutsbetrieb Hofer, Land- und Forstwirtschaft, Umsatz 2024: 810.000 €, 2025: 790.000 €, davor jeweils unter 700.000 €"], ["D", "Dr. Ruth Wimmer, Fachärztin, Umsatz 2024: 1.100.000 €, 2025: 1.250.000 €"], ["Frage", "Wie ist der Gewinn 2025 zu ermitteln?"]]
+          "lines": [["A", "Krimskrams Handels GmbH, Handel, Umsatz 2025: 95.000,00 €"], ["B", "Bäckerei Semmelrogg e.U., Gewerbebetrieb, Umsatz 2023: 720.000 €, 2024: 745.000 €, 2025: 760.000 €"], ["C", "Gutshof Kukuruz, Land- und Forstwirtschaft, Umsatz 2024: 810.000 €, 2025: 790.000 €, davor jeweils unter 700.000 €"], ["D", "Dr. Ruth Pulsinger, Fachärztin, Umsatz 2024: 1.100.000 €, 2025: 1.250.000 €"], ["Frage", "Wie ist der Gewinn 2025 zu ermitteln?"]]
         }
       ],
       "decisions": [
         {
           "id": "d1",
-          "label": "A: Alpha Handels GmbH",
+          "label": "A: Krimskrams Handels GmbH",
           "options": ["bilanz", "ea"],
           "correct": "bilanz",
           "rules": ["R16", "R17"],
@@ -2527,7 +3871,7 @@
         },
         {
           "id": "d2",
-          "label": "B: Bäckerei Reiter e.U.",
+          "label": "B: Bäckerei Semmelrogg e.U.",
           "options": ["bilanz", "ea"],
           "correct": "bilanz",
           "rules": ["R16", "R17"],
@@ -2535,7 +3879,7 @@
         },
         {
           "id": "d3",
-          "label": "C: Gutsbetrieb Hofer",
+          "label": "C: Gutshof Kukuruz",
           "options": ["bilanz", "ea"],
           "correct": "ea",
           "rules": ["R16", "R17"],
@@ -2543,7 +3887,7 @@
         },
         {
           "id": "d4",
-          "label": "D: Dr. Ruth Wimmer, Fachärztin",
+          "label": "D: Dr. Ruth Pulsinger, Fachärztin",
           "options": ["bilanz", "ea"],
           "correct": "ea",
           "rules": ["R16", "R17"],
@@ -2556,14 +3900,14 @@
       "id": "5-2",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Selin Demir",
+        "name": "Selin Dauerwelle",
         "job": "Friseurin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Selin Demir"], ["Einkunftsart", "Gewerbebetrieb, Friseursalon"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Kundenzahlungen", "31.400,00 €"], ["Verkauf privates Klavier", "600,00 €"], ["Provision Pflegemittel-Lieferant", "450,00 €"], ["Hotelgutschein", "120,00 €"]]
+          "lines": [["Name", "Selin Dauerwelle"], ["Einkunftsart", "Gewerbebetrieb, Friseursalon"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Kundenzahlungen", "31.400,00 €"], ["Verkauf privates Klavier", "600,00 €"], ["Provision Pflegemittel-Lieferant", "450,00 €"], ["Hotelgutschein", "120,00 €"]]
         },
         {
           "kind": "beleg",
@@ -2578,7 +3922,7 @@
         {
           "kind": "beleg",
           "title": "Provisionsabrechnung",
-          "lines": [["Aussteller", "Pflegemittel Brandstätter KG"], ["Grund", "Bestellungen, die Frau Demir an befreundete Salons vermittelt hat"], ["Betrag", "450,00 €"]]
+          "lines": [["Aussteller", "Pflegemittel Brandstätter KG"], ["Grund", "Bestellungen, die Frau Dauerwelle an befreundete Salons vermittelt hat"], ["Betrag", "450,00 €"]]
         },
         {
           "kind": "beleg",
@@ -2648,7 +3992,7 @@
         {
           "kind": "beleg",
           "title": "Rechnung Eventservice GmbH",
-          "lines": [["Absender", "Eventservice GmbH, c/o Büroservice Donaukanal, Wien 3"], ["Rechnungsnummer", "ES-2025-117"], ["Rechnungsdatum", "15.12.2025"], ["Leistung", "Dekoration und Servicepersonal Winterfest im Goldenen Hirschen am 14.12.2025"], ["Betrag", "7.500,00 €"], ["Bezahlt", "bar am 15.12.2025"]]
+          "lines": [["Absender", "Eventservice GmbH, c/o Büroservice Donaukanal, Wien 3"], ["Rechnungsnummer", "ES-2025-117"], ["Kunde seit", "Dezember 2023"], ["Rechnungsdatum", "15.12.2025"], ["Leistung", "Dekoration und Servicepersonal Winterfest im Goldenen Hirschen am 14.12.2025"], ["Betrag", "7.500,00 €"], ["Bezahlt", "bar am 15.12.2025"]]
         },
         {
           "kind": "beleg",
@@ -2745,14 +4089,14 @@
       "id": "5-4",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Klara Berger",
+        "name": "Klara Blende",
         "job": "Fotografin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Klara Berger"], ["Einkunftsart", "selbständige Arbeit"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Pflichtbeiträge SVS", "4.900,00 €"], ["Seminar Lichtsetzung", "380,00 €"], ["Miete Fotostudio", "6.000,00 €"], ["Streamingabo für zuhause", "156,00 €"], ["Größte Auftraggeberin 2025", "Eventservice GmbH, Fotos von Firmenfeiern"]]
+          "lines": [["Name", "Klara Blende"], ["Einkunftsart", "selbständige Arbeit"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Pflichtbeiträge SVS", "4.900,00 €"], ["Seminar Lichtsetzung", "380,00 €"], ["Miete Fotostudio", "6.000,00 €"], ["Streamingabo für zuhause", "156,00 €"], ["Größte Auftraggeberin 2025", "Eventservice GmbH, Fotos von Firmenfeiern"]]
         },
         {
           "kind": "beleg",
@@ -2819,14 +4163,14 @@
       "id": "6-1",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Wolfgang Hable",
+        "name": "Wolfgang Hobel",
         "job": "Tischler"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Wolfgang Hable"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Honorarnote Küche Familie Stein, 8.400 €", "als Einnahme 2025 erfasst"], ["Holzeinkauf, 3.200 €", "als Ausgabe 2026 erfasst"], ["Werkzeug mit Kreditkarte, 1.150 €", "als Ausgabe 2025 erfasst"]]
+          "lines": [["Name", "Wolfgang Hobel"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Honorarnote Küche Familie Stein, 8.400 €", "als Einnahme 2025 erfasst"], ["Holzeinkauf, 3.200 €", "als Ausgabe 2026 erfasst"], ["Werkzeug mit Kreditkarte, 1.150 €", "als Ausgabe 2025 erfasst"]]
         },
         {
           "kind": "beleg",
@@ -2879,14 +4223,14 @@
       "id": "6-2",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Dr. Eva Prinz",
+        "name": "Dr. Eva Winkelzug",
         "job": "Rechtsanwältin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Gewinnermittlung 2025, Einnahmen-Ausgaben-Rechnung",
-          "lines": [["Name", "Dr. Eva Prinz"], ["Bargeldentnahme privat", "2.000,00 €"], ["Gerichtsgebühren für Klient Moser", "850,00 €, vom Klienten ersetzt"], ["Firmenlaptop in Privatbesitz übernommen", "Marktwert 400,00 €, Buchwert 0,00 €"], ["Sparbuch aufgelöst, auf Kanzleikonto eingezahlt", "5.000,00 €"]]
+          "lines": [["Name", "Dr. Eva Winkelzug"], ["Bargeldentnahme privat", "2.000,00 €"], ["Gerichtsgebühren für Klient Groschl", "850,00 €, vom Klienten ersetzt"], ["Firmenlaptop in Privatbesitz übernommen", "Marktwert 400,00 €, Buchwert 0,00 €"], ["Sparbuch aufgelöst, auf Kanzleikonto eingezahlt", "5.000,00 €"]]
         },
         {
           "kind": "beleg",
@@ -2895,7 +4239,7 @@
         },
         {
           "kind": "beleg",
-          "title": "Abrechnung Klient Moser",
+          "title": "Abrechnung Klient Groschl",
           "lines": [["Gerichtsgebühren, im Namen des Klienten", "850,00 €"], ["Vom Klienten ersetzt am", "3.7.2025"]]
         },
         {
@@ -3077,7 +4421,7 @@
         {
           "kind": "erklaerung",
           "title": "Aktenlage: vier Wirtschaftsgüter",
-          "lines": [["A", "Elektrohandel Zeiler: 12 Waschmaschinen im Lager, zum Verkauf bestimmt"], ["B", "Wäscherei Lenz: 12 Waschmaschinen im Betrieb, täglich im Einsatz"], ["C", "Tischlerei Hable: Brettervorrat für kommende Aufträge"], ["D", "Tischlerei Hable: Hobelmaschine in der Werkstatt"], ["Frage", "Anlage- oder Umlaufvermögen?"]]
+          "lines": [["A", "Elektro Stecker: 12 Waschmaschinen im Lager, zum Verkauf bestimmt"], ["B", "Wäscherei Lenz: 12 Waschmaschinen im Betrieb, täglich im Einsatz"], ["C", "Tischlerei Hobel: Brettervorrat für kommende Aufträge"], ["D", "Tischlerei Hobel: Hobelmaschine in der Werkstatt"], ["Frage", "Anlage- oder Umlaufvermögen?"]]
         }
       ],
       "decisions": [
@@ -3120,14 +4464,14 @@
       "id": "6-5",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Konditorei Samhaber e.U.",
+        "name": "Konditorei Zuckerl e.U.",
         "job": "Konditor, bilanzierend"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Bilanz 2025, Anlageverzeichnis",
-          "lines": [["Name", "Konditorei Samhaber e.U."], ["Gewinnermittlung", "Bilanz, Betrieb ist rechnungslegungspflichtig"], ["Marke Samhaber-Torte", "selbst aufgebaut seit 2005, 40.000,00 € als Wert angesetzt"], ["Rezept- und Markenrecht Linzer Spezialität", "gekauft 2025 um 30.000,00 €"], ["PKW des Inhabers, privat angeschafft", "wird als Betriebsvermögen geführt"], ["Backofen Ladenküche", "11.500,00 €"]]
+          "lines": [["Name", "Konditorei Zuckerl e.U."], ["Gewinnermittlung", "Bilanz, Betrieb ist rechnungslegungspflichtig"], ["Marke Zuckerl-Torte", "selbst aufgebaut seit 2005, 40.000,00 € als Wert angesetzt"], ["Rezept- und Markenrecht Linzer Spezialität", "gekauft 2025 um 30.000,00 €"], ["PKW des Inhabers, privat angeschafft", "wird als Betriebsvermögen geführt"], ["Backofen Ladenküche", "11.500,00 €"]]
         },
         {
           "kind": "beleg",
@@ -3147,7 +4491,7 @@
         {
           "kind": "beleg",
           "title": "Rechnung Backofen",
-          "lines": [["Lieferadresse", "Konditorei Samhaber, Ladenküche"], ["Betrag", "11.500,00 €"]]
+          "lines": [["Lieferadresse", "Konditorei Zuckerl, Ladenküche"], ["Betrag", "11.500,00 €"]]
         }
       ],
       "decisions": [
@@ -3193,14 +4537,14 @@
       "id": "7-1",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Nora Lehner",
+        "name": "Nora Pixl",
         "job": "Grafikdesignerin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Nora Lehner"], ["Einkunftsart", "Gewerbebetrieb, Grafikdesign"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Arbeitszimmer, anteilige Miete", "2.160,00 €"], ["Laptop", "1.800,00 €, als Betriebsvermögen erfasst"], ["Neue Couch Wohnzimmer", "1.290,00 €"]]
+          "lines": [["Name", "Nora Pixl"], ["Einkunftsart", "Gewerbebetrieb, Grafikdesign"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Arbeitszimmer, anteilige Miete", "2.160,00 €"], ["Laptop", "1.800,00 €, als Betriebsvermögen erfasst"], ["Neue Couch Wohnzimmer", "1.290,00 €"]]
         },
         {
           "kind": "beleg",
@@ -3226,7 +4570,7 @@
           "options": ["ba", "keineBa"],
           "correct": "ba",
           "rules": ["R31"],
-          "explanation": "Frau Lehner arbeitet ausschließlich im Arbeitszimmer. Es ist der Mittelpunkt ihrer gesamten Tätigkeit."
+          "explanation": "Frau Pixl arbeitet ausschließlich im Arbeitszimmer. Es ist der Mittelpunkt ihrer gesamten Tätigkeit."
         },
         {
           "id": "d2",
@@ -3254,14 +4598,14 @@
       "type": "entscheidungen",
       "variantOf": "7-1",
       "taxpayer": {
-        "name": "Florian Kern",
+        "name": "Florian Flipchart",
         "job": "Unternehmensberater"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Florian Kern"], ["Einkunftsart", "Gewerbebetrieb, Unternehmensberatung"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Arbeitszimmer, anteilige Miete", "2.160,00 €"], ["Laptop", "1.800,00 €, als Betriebsvermögen erfasst"], ["Anzug für Kundentermine", "690,00 €"]]
+          "lines": [["Name", "Florian Flipchart"], ["Einkunftsart", "Gewerbebetrieb, Unternehmensberatung"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Arbeitszimmer, anteilige Miete", "2.160,00 €"], ["Laptop", "1.800,00 €, als Betriebsvermögen erfasst"], ["Anzug für Kundentermine", "690,00 €"]]
         },
         {
           "kind": "beleg",
@@ -3287,7 +4631,7 @@
           "options": ["ba", "keineBa"],
           "correct": "keineBa",
           "rules": ["R31"],
-          "explanation": "Herr Kern arbeitet überwiegend bei den Kunden. Das Arbeitszimmer ist nicht der Mittelpunkt seiner gesamten Tätigkeit."
+          "explanation": "Herr Flipchart arbeitet überwiegend bei den Kunden. Das Arbeitszimmer ist nicht der Mittelpunkt seiner gesamten Tätigkeit."
         },
         {
           "id": "d2",
@@ -3352,7 +4696,7 @@
         {
           "kind": "beleg",
           "title": "Tourneeplan Herbst 2025",
-          "lines": [["Konzerte", "Linz, Graz, Salzburg, Innsbruck, Klagenfurt, St. Pölten, Wels, Bregenz"], ["Anzahl", "8 Konzerte"], ["Plakat", "Gestaltung Studio Nora Lehner"]]
+          "lines": [["Konzerte", "Linz, Graz, Salzburg, Innsbruck, Klagenfurt, St. Pölten, Wels, Bregenz"], ["Anzahl", "8 Konzerte"], ["Plakat", "Gestaltung Studio Nora Pixl"]]
         }
       ],
       "decisions": [
@@ -3460,14 +4804,14 @@
       "id": "7-4",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Gernot Gruber",
+        "name": "Gernot Pinsl",
         "job": "Malermeister"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einnahmen-Ausgaben-Rechnung 2025, Auszug",
-          "lines": [["Name", "Gernot Gruber"], ["Gewinn vor Spenden", "30.000,00 €"], ["Spende Freiwillige Feuerwehr Hollabrunn", "800,00 €"], ["Spende Fußballverein SV Hollabrunn", "500,00 €"], ["Weinpakete für Stammkunden", "350,00 €"], ["Strafmandat Falschparken vor der Baustelle", "90,00 €"], ["Einkommensteuer-Vorauszahlungen", "3.600,00 €"]]
+          "lines": [["Name", "Gernot Pinsl"], ["Gewinn vor Spenden", "30.000,00 €"], ["Spende Freiwillige Feuerwehr Hollabrunn", "800,00 €"], ["Spende Fußballverein SV Hollabrunn", "500,00 €"], ["Weinpakete für Stammkunden", "350,00 €"], ["Strafmandat Falschparken vor der Baustelle", "90,00 €"], ["Einkommensteuer-Vorauszahlungen", "3.600,00 €"]]
         },
         {
           "kind": "beleg",
@@ -3543,14 +4887,14 @@
       "id": "7-5",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Kunststoffwerk Riedl e.U.",
+        "name": "Kunststoffwerk Gummiringer e.U.",
         "job": "Kunststoffverarbeitung, bilanzierend"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Gewinn- und Verlustrechnung 2025, Auszug",
-          "lines": [["Name", "Kunststoffwerk Riedl e.U."], ["Gehalt technischer Leiter Dr. Mayr", "620.000,00 €"], ["Gehalt Vertriebsleiterin Mag. Pichl, ab 1.7.2025", "300.000,00 €"], ["Werbebanner an der Westautobahn", "2.000,00 €"]]
+          "lines": [["Name", "Kunststoffwerk Gummiringer e.U."], ["Gehalt technischer Leiter Dr. Mayr", "620.000,00 €"], ["Gehalt Vertriebsleiterin Mag. Pichl, ab 1.7.2025", "300.000,00 €"], ["Werbebanner an der Westautobahn", "2.000,00 €"]]
         },
         {
           "kind": "beleg",
@@ -3759,14 +5103,14 @@
       "id": "8-3",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Bäckerei Reiter e.U.",
+        "name": "Bäckerei Semmelrogg e.U.",
         "job": "Bäckerei, bilanzierend"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Anlagenzugänge 2025",
-          "lines": [["Name", "Bäckerei Reiter e.U."], ["Produktionshalle mit Grundstück", "750.000,00 €, angeschafft 3.3.2025"], ["Lieferwagen Pkw-Kombi", "48.000,00 €, angeschafft 7.1.2025"]]
+          "lines": [["Name", "Bäckerei Semmelrogg e.U."], ["Produktionshalle mit Grundstück", "750.000,00 €, angeschafft 3.3.2025"], ["Lieferwagen Pkw-Kombi", "48.000,00 €, angeschafft 7.1.2025"]]
         },
         {
           "kind": "beleg",
@@ -3811,14 +5155,14 @@
       "id": "8-4",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Elektrohandel Zeiler e.U.",
+        "name": "Elektro Stecker e.U.",
         "job": "Elektrohandel, bilanzierend"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Bilanz 31.12.2025, Auszug",
-          "lines": [["Name", "Elektrohandel Zeiler e.U."], ["Lager: 12 Waschmaschinen", "Anschaffungskosten je 400,00 €"], ["Eingelegter Kastenwagen", "angesetzt mit 20.000,00 €"]]
+          "lines": [["Name", "Elektro Stecker e.U."], ["Lager: 12 Waschmaschinen", "Anschaffungskosten je 400,00 €"], ["Eingelegter Kastenwagen", "angesetzt mit 20.000,00 €"]]
         },
         {
           "kind": "beleg",
@@ -3863,14 +5207,14 @@
       "id": "8-5",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Sandra Ofner",
+        "name": "Sandra Knetl",
         "job": "Physiotherapeutin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Anlageverzeichnis 2025",
-          "lines": [["Name", "Sandra Ofner"], ["Einkunftsart", "selbständige Arbeit"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Massageliege", "950,00 €, angeschafft 12.2.2025"], ["Ultraschallgerät", "3.600,00 €, angeschafft 15.10.2025, Nutzungsdauer 6 Jahre"], ["Bürosessel für die Praxis", "1.050,00 €, angeschafft 8.1.2025, Nutzungsdauer 5 Jahre"]]
+          "lines": [["Name", "Sandra Knetl"], ["Einkunftsart", "selbständige Arbeit"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Massageliege", "950,00 €, angeschafft 12.2.2025"], ["Ultraschallgerät", "3.600,00 €, angeschafft 15.10.2025, Nutzungsdauer 6 Jahre"], ["Bürosessel für die Praxis", "1.050,00 €, angeschafft 8.1.2025, Nutzungsdauer 5 Jahre"]]
         },
         {
           "kind": "beleg",
@@ -3910,23 +5254,23 @@
       "id": "9-1",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Wolfgang Hable",
+        "name": "Wolfgang Hobel",
         "job": "Tischler"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einnahmen-Ausgaben-Rechnung 2025, Auszug",
-          "lines": [["Name", "Wolfgang Hable"], ["Gehalt Ehefrau Birgit, Büro", "19.800,00 €"], ["Zinsen Darlehen Bruder Kurt", "2.400,00 €"], ["Rasenmähen Privathaus durch Sohn", "600,00 €"]]
+          "lines": [["Name", "Wolfgang Hobel"], ["Gehalt Ehefrau Birgit, Büro", "19.800,00 €"], ["Zinsen Darlehen Bruder Kurt", "2.400,00 €"], ["Rasenmähen Privathaus durch Sohn", "600,00 €"]]
         },
         {
           "kind": "beleg",
-          "title": "Dienstvertrag Birgit Hable",
+          "title": "Dienstvertrag Birgit Hobel",
           "lines": [["Form", "schriftlich, unterschrieben am 2.1.2025"], ["Tätigkeit", "Buchhaltung, Angebote, Telefon, 20 Stunden pro Woche"], ["Entgelt", "nach Kollektivvertrag"], ["Anmeldung Sozialversicherung", "ja, seit 2.1.2025"], ["Arbeitszeitaufzeichnung", "vorhanden"]]
         },
         {
           "kind": "beleg",
-          "title": "Bestätigung Kurt Hable",
+          "title": "Bestätigung Kurt Hobel",
           "lines": [["Darlehen", "30.000,00 €, mündlich vereinbart"], ["Zinsen", "8 % pro Jahr"], ["Laufzeit und Rückzahlung", "nicht festgelegt"], ["Sicherheiten", "keine"]]
         },
         {
@@ -3988,7 +5332,7 @@
         {
           "kind": "beleg",
           "title": "Dienstplan Goldener Hirsch, Oktober bis Dezember 2025",
-          "lines": [["Servicekräfte", "Lechner, Novak, Steindl, Wurzer, dazu Lukas Hable als Aushilfe am Wochenende"], ["Renate Brandl", "nicht eingetragen"]]
+          "lines": [["Servicekräfte", "Lechner, Novak, Steindl, Wurzer, dazu Lukas Hobel als Aushilfe am Wochenende"], ["Renate Brandl", "nicht eingetragen"]]
         },
         {
           "kind": "beleg",
@@ -4081,14 +5425,14 @@
       "id": "9-3",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Sandra Ofner",
+        "name": "Sandra Knetl",
         "job": "Physiotherapeutin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Sandra Ofner"], ["Einkunftsart", "selbständige Arbeit"], ["Gewinn vor Gewinnfreibetrag", "28.000,00 €"], ["Investitionen 2025", "Ultraschallgerät 3.600,00 €, neu"], ["Gewinnfreibetrag laut Erklärung", "nicht beantragt"]]
+          "lines": [["Name", "Sandra Knetl"], ["Einkunftsart", "selbständige Arbeit"], ["Gewinn vor Gewinnfreibetrag", "28.000,00 €"], ["Investitionen 2025", "Ultraschallgerät 3.600,00 €, neu"], ["Gewinnfreibetrag laut Erklärung", "nicht beantragt"]]
         }
       ],
       "decisions": [
@@ -4107,14 +5451,14 @@
       "id": "9-4",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Hubert Fuchs",
+        "name": "Hubert Dichtl",
         "job": "Installateur"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Hubert Fuchs e.U."], ["Gewinn vor Gewinnfreibetrag", "60.000,00 €"], ["Rohrbiegemaschine, neu", "5.000,00 €, Nutzungsdauer 6 Jahre"], ["Firmen-Pkw, neu", "30.000,00 €"], ["Kompressor, gebraucht", "1.200,00 €"]]
+          "lines": [["Name", "Hubert Dichtl e.U."], ["Gewinn vor Gewinnfreibetrag", "60.000,00 €"], ["Rohrbiegemaschine, neu", "5.000,00 €, Nutzungsdauer 6 Jahre"], ["Firmen-Pkw, neu", "30.000,00 €"], ["Kompressor, gebraucht", "1.200,00 €"]]
         }
       ],
       "decisions": [
@@ -4151,14 +5495,14 @@
       "id": "9-5",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Klara Berger",
+        "name": "Klara Blende",
         "job": "Fotografin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Klara Berger"], ["Einkunftsart", "selbständige Arbeit, einzige Einkunftsquelle"], ["Gewinn vor Gewinnfreibetrag", "35.150,00 €"], ["Investitionen 2025", "keine"], ["Sonderausgaben, außergewöhnliche Belastungen", "keine"]]
+          "lines": [["Name", "Klara Blende"], ["Einkunftsart", "selbständige Arbeit, einzige Einkunftsquelle"], ["Gewinn vor Gewinnfreibetrag", "35.150,00 €"], ["Investitionen 2025", "keine"], ["Sonderausgaben, außergewöhnliche Belastungen", "keine"]]
         }
       ],
       "decisions": [
@@ -4195,14 +5539,14 @@
       "type": "entscheidungen",
       "variantOf": "9-5",
       "taxpayer": {
-        "name": "Jonas Reisinger",
+        "name": "Jonas Pegel",
         "job": "Tontechniker"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Jonas Reisinger"], ["Einkunftsart", "Gewerbebetrieb, einzige Einkunftsquelle"], ["Größter Auftraggeber 2025", "Tournee Toni Edlinger, Herbst 2025"], ["Gewinn vor Gewinnfreibetrag", "26.000,00 €"], ["Investitionen 2025", "keine"], ["Sonderausgaben, außergewöhnliche Belastungen", "keine"]]
+          "lines": [["Name", "Jonas Pegel"], ["Einkunftsart", "Gewerbebetrieb, einzige Einkunftsquelle"], ["Größter Auftraggeber 2025", "Tournee Toni Edlinger, Herbst 2025"], ["Gewinn vor Gewinnfreibetrag", "26.000,00 €"], ["Investitionen 2025", "keine"], ["Sonderausgaben, außergewöhnliche Belastungen", "keine"]]
         }
       ],
       "decisions": [
@@ -4237,14 +5581,14 @@
       "id": "10-1",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Martin Ecker",
+        "name": "Martin Sicherl",
         "job": "Elektrotechniker"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Martin Ecker"], ["Gewerbebetrieb A: Elektroinstallation", "Gewinn 40.000,00 €"], ["Gewerbebetrieb B: Onlineshop Ersatzteile", "Verlust 10.000,00 €"], ["Vermietung einer Garage", "Verlust 5.000,00 €"], ["Gehalt als Teilzeit-Lehrbeauftragter", "Einkünfte 30.000,00 €"]]
+          "lines": [["Name", "Martin Sicherl"], ["Gewerbebetrieb A: Elektroinstallation", "Gewinn 40.000,00 €"], ["Gewerbebetrieb B: Onlineshop Ersatzteile", "Verlust 10.000,00 €"], ["Vermietung einer Garage", "Verlust 5.000,00 €"], ["Gehalt als Teilzeit-Lehrbeauftragter", "Einkünfte 30.000,00 €"]]
         }
       ],
       "decisions": [
@@ -4279,14 +5623,14 @@
       "id": "10-2",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Stefan Wurm",
+        "name": "Stefan Fugl",
         "job": "Fliesenleger"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Stefan Wurm"], ["Einkünfte aus Gewerbebetrieb 2025, nach Gewinnfreibetrag", "20.000,00 €"], ["Weitere Einkünfte", "keine"], ["Verlustvortrag beantragt", "11.000,00 €"]]
+          "lines": [["Name", "Stefan Fugl"], ["Einkünfte aus Gewerbebetrieb 2025, nach Gewinnfreibetrag", "20.000,00 €"], ["Weitere Einkünfte", "keine"], ["Verlustvortrag beantragt", "11.000,00 €"]]
         },
         {
           "kind": "beleg",
@@ -4326,14 +5670,14 @@
       "id": "10-3",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Dr. Elisabeth Hauer",
+        "name": "Dr. Elisabeth Bohrer",
         "job": "Zahnärztin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Dr. Elisabeth Hauer"], ["Ordination, selbständige Arbeit", "Gewinn 120.000,00 €"], ["Beteiligung Sonnenkraft Steuermodell KG", "Verlustanteil 24.000,00 €"], ["Eigene Zahntechnik-Werkstatt, Gewerbebetrieb, Neugründung 2024", "Verlust 6.000,00 €"]]
+          "lines": [["Name", "Dr. Elisabeth Bohrer"], ["Ordination, selbständige Arbeit", "Gewinn 120.000,00 €"], ["Beteiligung Sonnenkraft Steuermodell KG", "Verlustanteil 24.000,00 €"], ["Eigene Zahntechnik-Werkstatt, Gewerbebetrieb, Neugründung 2024", "Verlust 6.000,00 €"]]
         },
         {
           "kind": "beleg",
@@ -4450,7 +5794,7 @@
         {
           "kind": "erklaerung",
           "title": "Eingangsliste",
-          "lines": [["A", "Antrag auf Fristverlängerung für Toni Edlinger, von Dr. Viktor Pernold, Steuerberater, mit dem Vermerk „namens und auftrags meines Mandanten“, keine Vollmachtsurkunde beigelegt"], ["B", "Antrag auf Fristverlängerung für Ferdinand Brandl, eingebracht von Martina Wolf, Eventservice GmbH, auf Briefpapier der Firma mit dem Kürzel MW, keine Vollmacht und kein Hinweis auf eine Bevollmächtigung"], ["C", "Einkommensteuererklärung 2025 von Dr. Lorenz Maier, auf Papier, nicht unterschrieben"], ["D", "Antrag von Ing. Gustav Pree, Mangel festgestellt, Mängelbehebungsauftrag mit Frist von zwei Wochen, die Frist ist abgelaufen, keine Antwort eingelangt"]]
+          "lines": [["A", "Antrag auf Fristverlängerung für Toni Edlinger, von Dr. Viktor Pernold, Steuerberater, mit dem Vermerk „namens und auftrags meines Mandanten“, keine Vollmachtsurkunde beigelegt"], ["B", "Antrag auf Fristverlängerung für Ferdinand Brandl, eingebracht von Martina Wolf, Eventservice GmbH, auf Briefpapier der Firma mit dem Kürzel MW, keine Vollmacht und kein Hinweis auf eine Bevollmächtigung"], ["C", "Einkommensteuererklärung 2025 von Dr. Lorenz Schlampig, auf Papier, nicht unterschrieben"], ["D", "Antrag von Ing. Gustav Trödl, Mangel festgestellt, Mängelbehebungsauftrag mit Frist von zwei Wochen, die Frist ist abgelaufen, keine Antwort eingelangt"]]
         }
       ],
       "decisions": [
@@ -4472,7 +5816,7 @@
         },
         {
           "id": "d3",
-          "label": "C: Erklärung Dr. Maier ohne Unterschrift",
+          "label": "C: Erklärung Dr. Schlampig ohne Unterschrift",
           "options": ["wirksam", "maengel", "zurueckgenommen", "zurueckweisen"],
           "correct": "maengel",
           "rules": ["R53"],
@@ -4480,7 +5824,7 @@
         },
         {
           "id": "d4",
-          "label": "D: Antrag Ing. Pree nach Fristablauf",
+          "label": "D: Antrag Ing. Trödl nach Fristablauf",
           "options": ["wirksam", "maengel", "zurueckgenommen", "zurueckweisen"],
           "correct": "zurueckgenommen",
           "rules": ["R53"],
@@ -4494,18 +5838,18 @@
       "type": "entscheidungen",
       "variantOf": "10-4",
       "taxpayer": {
-        "name": "Theresa Mold",
+        "name": "Theresa Rebl",
         "job": "Winzerin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025",
-          "lines": [["Name", "Theresa Mold"], ["Einkünfte aus nichtselbständiger Arbeit, Teilzeit", "28.000,00 €"], ["Weingut Mold, Land- und Forstwirtschaft", "Verlust 9.000,00 €"]]
+          "lines": [["Name", "Theresa Rebl"], ["Einkünfte aus nichtselbständiger Arbeit, Teilzeit", "28.000,00 €"], ["Weingut Rebl, Land- und Forstwirtschaft", "Verlust 9.000,00 €"]]
         },
         {
           "kind": "beleg",
-          "title": "Betriebsbeschreibung Weingut Mold",
+          "title": "Betriebsbeschreibung Weingut Rebl",
           "lines": [["Betrieb seit", "Juni 2024, übernommene Rebflächen am Rosenhang neu bepflanzt"], ["Preise", "12,00 € je Flasche, wie in der Region üblich"], ["Planrechnung", "Gewinne ab 2028 erwartet"]]
         }
       ],
@@ -4520,7 +5864,7 @@
         },
         {
           "id": "d2",
-          "label": "Weingut Mold",
+          "label": "Weingut Rebl",
           "options": ["einkunftsquelle", "liebhaberei"],
           "correct": "einkunftsquelle",
           "rules": ["R52"],
@@ -4541,14 +5885,14 @@
       "id": "10-7",
       "type": "entscheidungen",
       "taxpayer": {
-        "name": "Ingrid Kainz",
+        "name": "Ingrid Rotstift",
         "job": "Lehrerin und Übersetzerin"
       },
       "documents": [
         {
           "kind": "erklaerung",
           "title": "Einkommensteuererklärung 2025, Beilage Übersetzungen",
-          "lines": [["Name", "Ingrid Kainz"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Laptop für Übersetzungen", "900,00 €, angeschafft 4.11.2025, nur betrieblich"], ["Honorar Verlag Lindner, Dezember-Auftrag", "1.100,00 €"], ["Abendessen mit Lektorin des Verlags", "120,00 €, zur Gänze"]]
+          "lines": [["Name", "Ingrid Rotstift"], ["Gewinnermittlung", "Einnahmen-Ausgaben-Rechnung"], ["Laptop für Übersetzungen", "900,00 €, angeschafft 4.11.2025, nur betrieblich"], ["Honorar Verlag Lindner, Dezember-Auftrag", "1.100,00 €"], ["Abendessen mit Lektorin des Verlags", "120,00 €, zur Gänze"]]
         },
         {
           "kind": "beleg",
@@ -4558,7 +5902,7 @@
         {
           "kind": "beleg",
           "title": "Bewirtungsbeleg",
-          "lines": [["Teilnehmer", "Ingrid Kainz, Lektorin Verlag Lindner"], ["Anlass", "Folgeauftrag Fachbuch 2026 besprochen"]]
+          "lines": [["Teilnehmer", "Ingrid Rotstift, Lektorin Verlag Lindner"], ["Anlass", "Folgeauftrag Fachbuch 2026 besprochen"]]
         }
       ],
       "decisions": [
