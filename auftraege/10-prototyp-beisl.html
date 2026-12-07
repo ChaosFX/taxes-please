@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beisl, Tag 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Wiener Beisl am Freitagabend, warm, trocken, leise Spannung.
+   IDEA: Die Gaststube als Bühne 1440×810 wie der Arbeitstisch; die Stunden-Plätze sind Achterl in einer Reihe.
+   PICTURE: Gaststube mit Schank, Stammtisch, Ecktisch, Garderobe; Fenster und Lampen folgen der Uhrzeit.
+   COLOUR and TYPE: dunkles Holz, Ocker-Wand, Lampenbernstein, Kreide auf Schiefer, Bierdeckel-Karton mit Rot; EB Garamond und Kalam.
+   LAYOUT: Leiste oben (Tag, Plätze, Achterl), Gaststube in der Mitte, unten Bierdeckel, Knöpfe, Hand; Dialog legt sich unten drüber. */
+:root{color-scheme:dark;--wood:#2a1a12;--wood2:#3b2518;--wall:#8a5a33;--wall2:#5e3a20;--amber:#f2b35a;--chalk:#f1ece0;--slate:#262b29;--mat:#eadcbf;--matred:#a3271f;--ink:#f3e9d6;--dim:#b8a58a;--wine:#e9d58a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120b07;color:var(--ink);font:17px/1.45 "EB Garamond",Georgia,serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.hand{font-family:Kalam,"Segoe Print","Bradley Hand",cursive}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<style>
+#vp{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;overflow:hidden;background:var(--wood)}
+.bar{position:absolute;inset:0 0 auto 0;height:92px;display:flex;align-items:center;gap:22px;padding:0 22px;background:linear-gradient(#1c120c,#24170f);border-bottom:2px solid #000;z-index:5}
+.day{width:150px;line-height:1.1}.day b{display:block;font-size:22px}.day span{font-size:14px;color:var(--dim)}
+#slots{display:flex;gap:6px;flex:1;justify-content:center;position:relative;padding-top:18px}
+.ph{position:absolute;top:0;font-size:13px;color:var(--dim);letter-spacing:.02em}
+.slot{width:98px;height:58px;border:1px dashed #6b5440;border-radius:8px;display:grid;place-items:center;align-content:center;font-size:14px;color:var(--dim);background:#1a110b;transition:background .4s,border-color .4s}
+.slot b{font-size:19px;color:var(--ink);font-weight:600}
+.slot.now{border:2px solid var(--amber);background:#33220f;box-shadow:0 0 18px #f2b35a55}
+.slot.used{border-style:solid;border-color:#5a4330;background:#22170f}
+.slot.off{opacity:.35}
+.slot i{font-style:normal;font-size:13px}
+#glasses{display:flex;gap:8px;align-items:flex-end}
+.gl{width:26px;height:40px;position:relative}
+.gl svg{width:100%;height:100%}
+.tools{display:flex;gap:8px}
+.tbtn{background:#2e1f14;border:1px solid #5a4330;border-radius:6px;padding:6px 10px;font-size:14px;min-height:36px}
+#ticker{position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:4;background:#120b07d9;border:1px solid #5a4330;border-radius:20px;padding:5px 18px;font-size:16px;font-style:italic;white-space:nowrap;transition:opacity .4s}
+#ticker:empty{opacity:0}
+</style>
+<header class="bar">
+  <div class="day"><b>Tag 5</b><span>Freitag · großer Abend</span></div>
+  <div id="slots" aria-label="Stunden-Plätze"></div>
+  <div id="glasses" aria-label="Achterl"></div>
+  <div class="tools"><button class="tbtn" id="bSnd">Ton an</button><button class="tbtn" id="bDbg">Prototyp-Werte (D)</button></div>
+</header>
+<div id="ticker" aria-live="polite"></div>
+
+<style>
+.room{position:absolute;left:0;top:92px;width:1440px;height:478px;background:linear-gradient(180deg,var(--wall) 0,var(--wall2) 64%,#3b2414 64%,#2a190e 100%)}
+.room::after{content:"";position:absolute;left:0;right:0;top:64%;height:10px;background:#1d110a}
+.glow{position:absolute;width:520px;height:420px;border-radius:50%;background:radial-gradient(#ffcf7d88,#ffcf7d00 70%);pointer-events:none;transition:opacity 1.2s}
+.lamp{position:absolute;top:0;width:4px;height:60px;background:#111}.lamp::after{content:"";position:absolute;left:-26px;top:58px;width:56px;height:24px;border-radius:28px 28px 6px 6px;background:#3a2a1a;box-shadow:0 14px 26px 6px #ffd28a66}
+.win{position:absolute;left:1220px;top:34px;width:170px;height:150px;border:8px solid #2b1a10;border-radius:4px;transition:background 1.2s}
+.win::before,.win::after{content:"";position:absolute;background:#2b1a10}.win::before{left:50%;top:0;bottom:0;width:6px;margin-left:-3px}.win::after{top:46%;left:0;right:0;height:6px}
+.tafel{position:absolute;left:280px;top:22px;width:250px;height:168px;background:var(--slate);border:9px solid #4a2f1c;border-radius:4px;padding:8px 16px;color:var(--chalk);font-size:19px;line-height:1.25;box-shadow:0 6px 14px #0007}
+.tafel h3{margin:0 0 4px;font-size:22px;font-weight:700}
+.coat{position:absolute;left:40px;top:40px;width:190px;height:400px}
+.rack{position:absolute;left:0;right:0;top:30px;height:12px;background:#24150c;border-radius:4px;box-shadow:0 4px 8px #0008}
+.peg{position:absolute;top:40px;width:8px;height:22px;background:#24150c;border-radius:0 0 4px 4px}
+.hat{position:absolute;top:18px;transition:opacity .7s,transform .7s}
+.hat.gone{opacity:0;transform:translateY(-14px)}
+.coatlbl{position:absolute;left:0;right:0;top:-2px;text-align:center;font-size:14px;color:#f3e9d6aa}
+.mantel{position:absolute;top:60px;width:44px;height:150px;border-radius:14px 14px 6px 6px;opacity:.9}
+.schank{position:absolute;left:250px;top:300px;width:330px;height:150px;background:linear-gradient(#5a361d,#3a2312);border-top:12px solid #6e4426;border-radius:4px;box-shadow:0 10px 18px #0009}
+.tap{position:absolute;top:-46px;width:10px;height:36px;background:#c9b48a;border-radius:3px}
+.stamm{position:absolute;left:660px;top:330px;width:340px;height:92px;border-radius:50%;background:radial-gradient(#6b4325,#3f2612);box-shadow:0 14px 20px #000a}
+.schild{position:absolute;left:785px;top:292px;width:90px;height:40px;background:#e2d3ad;color:#3a2312;border:3px solid #6e4426;border-radius:4px;display:grid;place-items:center;font-size:15px;font-weight:700}
+.eck{position:absolute;left:1120px;top:340px;width:250px;height:70px;background:linear-gradient(#6b4325,#3f2612);border-radius:6px;box-shadow:0 14px 20px #000a}
+.place{position:absolute;font-size:14px;color:#f3e9d699;text-align:center;width:200px}
+.pp{position:absolute;width:130px;height:190px;border:0;background:none;padding:0;display:grid;justify-items:center;transition:opacity .6s,transform .3s}
+.pp[hidden]{display:none}
+.pp .hd{width:62px;height:62px;border-radius:50%;border:2px dashed #ffffff55;display:grid;place-items:center;font-size:20px;font-weight:600;color:#1b120b}
+.pp .bd{width:110px;height:100px;margin-top:4px;border-radius:40px 40px 8px 8px;border:2px dashed #ffffff40}
+.pp .nm{margin-top:-30px;background:#120b07e6;border:1px solid #6b5440;border-radius:5px;padding:1px 8px;font-size:15px;white-space:nowrap}
+.pp:hover:not(.done),.pp:focus-visible{transform:translateY(-4px)}
+.pp.done{opacity:.55;cursor:default}
+.pp.busy .nm::after{content:" · isst";color:var(--dim)}
+.pp .vs{display:block;font-size:12px;color:var(--amber)}
+</style>
+<section class="room" aria-label="Gaststube">
+  <div class="glow" id="g1" style="left:160px;top:-80px"></div>
+  <div class="glow" id="g2" style="left:620px;top:-60px"></div>
+  <div class="glow" id="g3" style="left:1030px;top:-80px"></div>
+  <div class="lamp" style="left:420px"></div><div class="lamp" style="left:830px"></div><div class="lamp" style="left:1240px"></div>
+  <div class="win" id="win" aria-hidden="true"></div>
+  <div class="tafel hand" aria-label="Kreidetafel"><h3>Heute</h3>Krautfleckerl mit Salat<br>Achterl Gemischter Satz<br><span style="font-size:17px">Fr. ab 18 Uhr Stammtisch</span></div>
+  <div class="coat" aria-label="Garderobe"><div class="coatlbl">Garderobe</div><div class="rack"></div><div id="pegs"></div></div>
+  <div class="schank"><div class="tap" style="left:60px"></div><div class="tap" style="left:90px"></div></div>
+  <div class="place" style="left:315px;top:456px">Schank</div>
+  <div class="stamm"></div><div class="schild">Stamm&shy;tisch</div>
+  <div class="place" style="left:730px;top:430px">Stammtisch</div>
+  <div class="eck"></div><div class="place" style="left:1145px;top:420px">Ecktisch</div>
+  <div id="people"></div>
+</section>
+
+<style>
+.floor{position:absolute;left:0;top:570px;width:1440px;height:240px}
+#mat{position:absolute;left:26px;top:14px;width:206px;height:206px;border-radius:50%;background:var(--mat);color:#2a1a10;box-shadow:0 8px 16px #000a,inset 0 0 0 9px var(--mat),inset 0 0 0 12px var(--matred);transform:rotate(-7deg);padding:30px 26px;text-align:center;font-size:17px;line-height:1.15}
+#mat .t{font-size:24px;letter-spacing:4px;color:#2a1a10}
+#mat .w{display:block}
+.acts{position:absolute;left:470px;top:72px;display:flex;gap:16px}
+.act{background:#2e1f14;border:1px solid #6b5440;border-radius:8px;padding:12px 20px;min-height:48px;font-size:18px}
+.act:disabled{opacity:.45;cursor:default}
+.act.warn{border-color:var(--amber);background:#40260e}
+#hand{position:absolute;right:24px;top:14px;width:230px;height:206px;border:1px dashed #6b5440;border-radius:10px;padding:8px 10px}
+#hand h4{margin:0 0 6px;font-size:15px;font-weight:400;color:var(--dim)}
+.card{background:#f6efe0;color:#2a1a10;border-radius:4px;padding:6px 8px;font-size:14px;line-height:1.2;box-shadow:0 4px 8px #0008;border-left:6px solid #c9842b;margin-bottom:6px}
+.card b{display:block;font-size:12px;color:#8a5a20}
+.fly{position:absolute;z-index:30;width:210px;pointer-events:none;transition:transform .9s cubic-bezier(.4,.1,.2,1),opacity .9s}
+</style>
+<div class="floor">
+  <div id="mat" class="hand" aria-label="Bierdeckel des Abends"></div>
+  <div class="acts">
+    <button class="act" id="bZei">Zeitung lesen an der Schank</button>
+    <button class="act" id="bHeim">Heimgehen</button>
+  </div>
+  <div id="hand" aria-label="Hand"><h4>Hand · hängt Montag an der Pinnwand</h4><div id="cards"></div></div>
+</div>
+
+<style>
+#dlg{position:absolute;left:250px;top:528px;width:990px;height:268px;background:linear-gradient(#1f150e,#160e09);border:2px solid #6b5440;border-radius:12px;box-shadow:0 -10px 40px #000c;display:grid;grid-template-columns:170px 1fr;gap:18px;padding:16px 20px;z-index:20}
+#dlg[hidden]{display:none}
+.por{width:170px;height:232px;border:2px dashed #8a7258;border-radius:8px;background:repeating-linear-gradient(45deg,#2a1d13 0 10px,#241810 10px 20px);display:grid;place-items:center;align-content:center;text-align:center;gap:4px}
+.por b{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#1b120b}
+.por span{font-size:13px;color:var(--dim);line-height:1.2}
+.dh{display:flex;align-items:center;gap:14px}
+.dh h2{margin:0;font-size:22px;font-weight:600}
+.dh small{font-size:14px;color:var(--dim)}
+.slate{display:flex;align-items:center;gap:6px;background:var(--slate);border:4px solid #4a2f1c;border-radius:4px;padding:0 6px;height:44px}
+.slate svg{width:96px;height:36px}
+.slate span{font-size:15px;color:var(--chalk)}
+.st{stroke:var(--chalk);stroke-width:3.2;stroke-linecap:round;fill:none;filter:url(#rough)}
+.st.draw{stroke-dasharray:16;stroke-dashoffset:16;animation:draw .5s ease-out forwards}
+.st.wipe{animation:wipe .7s ease-in forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes wipe{to{opacity:0;stroke-width:9;transform:translateX(6px)}}
+#dtx{margin:8px 0 8px;font-size:19px;line-height:1.4;max-height:96px;overflow:auto}
+#dtx p{margin:0 0 6px}#dtx em{color:var(--dim)}
+#ans{display:grid;gap:5px}
+.an{display:flex;gap:10px;align-items:baseline;text-align:left;background:#2a1d13;border:1px solid #5a4330;border-radius:7px;padding:5px 12px;font-size:17px;min-height:36px}
+.an:hover{border-color:var(--amber)}
+.an kbd{font:13px system-ui;color:var(--dim);border:1px solid #6b5440;border-radius:3px;padding:0 5px}
+.an .tn{font-size:14px;color:var(--amber);min-width:84px;font-style:italic}
+</style>
+<div id="dlg" role="dialog" aria-modal="false" aria-labelledby="dnm" hidden>
+  <div class="por" id="por"></div>
+  <div>
+    <div class="dh"><h2 id="dnm"></h2><small id="drl"></small><div class="slate" id="slate" title="Vertrauen"><svg viewBox="0 0 96 36" id="sv"></svg><span id="sl"></span></div></div>
+    <div id="dtx" aria-live="polite"></div>
+    <div id="ans"></div>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
+
+<style>
+.ov{position:absolute;inset:0;z-index:40;background:#0b0705ee;display:grid;place-items:center}
+.ov[hidden]{display:none}
+.box{width:820px;text-align:center}
+.box h1{font-size:44px;line-height:1.05;margin:0 0 10px;font-weight:600}
+.box p{color:var(--dim);margin:0 auto 22px;max-width:620px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cho{background:#22170f;border:1px solid #6b5440;border-radius:12px;padding:20px;text-align:left}
+.cho:hover,.cho:focus-visible{border-color:var(--amber)}
+.cho b{font-size:34px;display:block}.cho span{color:var(--dim);font-size:16px}
+.sample{font-size:14px;color:#8a7258;margin-top:18px}
+.endw{display:grid;grid-template-columns:330px 1fr;gap:40px;align-items:center;width:1100px}
+#bigmat{width:320px;height:320px;border-radius:50%;background:var(--mat);color:#2a1a10;box-shadow:0 12px 30px #000,inset 0 0 0 12px var(--mat),inset 0 0 0 16px var(--matred);transform:rotate(-6deg);padding:44px 38px;text-align:center;font-size:23px;line-height:1.2}
+#bigmat .t{font-size:34px;letter-spacing:6px}
+#endtx{text-align:left}
+#endtx h1{font-size:40px;margin:0 0 8px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:16px;margin:12px 0 18px}
+.res div{border-bottom:1px solid #3b2a1c;padding:3px 0}.res b{color:var(--amber);font-weight:600;float:right}
+#dbg{position:absolute;right:16px;top:100px;width:330px;z-index:35;background:#120b07f2;border:1px solid var(--amber);border-radius:10px;padding:10px 14px;font:14px/1.45 system-ui,sans-serif}
+#dbg[hidden]{display:none}#dbg h4{margin:0 0 6px;font-size:14px;color:var(--amber)}
+#dbg div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #2e2016}
+</style>
+<div class="ov" id="start">
+  <div class="box">
+    <h1>Tag 5, Freitag. Dienstschluss.</h1>
+    <p>Der erste große Abend im Beisl. Wann Daniel ankommt, hängt am Vortag: Wer am Donnerstag heimgegangen ist, war um 7:00 im Amt.</p>
+    <div class="ch">
+      <button class="cho" data-arr="15"><b>15:00</b><span>Ausgeschlafen: Amt ab 7:00, fertig um 14:30, eine halbe Stunde Heimweg. Volle ruhige Stunde.</span></button>
+      <button class="cho" data-arr="16"><b>16:00</b><span>Normaler Tag: Amt ab 7:30, fertig um 15:00, Heimweg. Eine Stunde weniger.</span></button>
+    </div>
+    <p class="sample">Prototyp: Platzhalter statt Portraits, alle Texte vorläufig. Bedienung: Maus, Tab, Ziffern 1 bis 4, Escape beendet ein Gespräch.</p>
+  </div>
+</div>
+<div class="ov" id="end" hidden>
+  <div class="endw">
+    <div id="bigmat" class="hand"></div>
+    <div id="endtx"></div>
+  </div>
+</div>
+<aside id="dbg" hidden></aside>
+
+</div></div>
+
+<script>
+{
+/* ===== Daten (später content/akt1.json, evenings[]) ===== */
+const PEOPLE={
+  pepi:{name:'Josef „Pepi“ Bonhuber',role:'Wirt',ini:'PB',col:'#d39a5c',x:350,y:150,hat:null},
+  schweiger:{name:'Walter Schweiger',role:'Amtsrat i. R.',ini:'WS',col:'#9aa4a8',x:1180,y:188,hat:'kappe'},
+  schmae:{name:'KR Leopold Schmähtandler',role:'Kommerzialrat',ini:'LS',col:'#7fa35e',x:700,y:176,hat:'feder'},
+  kehr:{name:'Hermine Kehrwisch',role:'Hausbesorgerin',ini:'HK',col:'#c48ba3',x:850,y:176,hat:'schirm',vorschlag:true}
+};
+const EV={
+  slots:[15,16,17,18,19,20],quiet:[15,16,17],base:4,listener:'schmae',
+  present:{pepi:[15,20],schweiger:[15,17],schmae:[18,20],kehr:[19,20]},
+  hats:{schweiger:[15,17],schmae:[17,20],kehr:[19,20]},
+  ticker:{17:'Die Tür geht. An der Garderobe hängt ein Hut mehr.',18:'Der Amtsrat legt das Geld auf den Tisch und geht. Am Stammtisch wird es laut.',19:'Frau Kehrwisch kommt, den Schirm unterm Arm.'},
+  trust:{pepi:1,schweiger:0,schmae:1,kehr:.5},
+  leakWord:{M1:'Wirte'},
+  matNote:'Mo: d’Nachbarn haben Fragen. – P.'
+};
+const END={text:'Gespräch beenden',close:true};
+const TALKS={
+ open:{who:'pepi',free:true,nodes:{a:{mood:'freundlich',text:[
+   {if:{slot:15},t:'Servus, Herr Finanz! Heut san S’ aber früh. Der Amtsrat sitzt eh scho in seim Eck, der geht um sechse. Ab sechs is Stammtisch, dann wird’s laut. Und im Juni is wieder Grätzlfest, dann wird’s erst richtig laut.'},
+   {t:'Na servas, Herr Finanz. Der Amtsrat is no bis sechse da, dann geht er. Ab sechs is Stammtisch. Und im Juni is wieder Grätzlfest, dann wird’s erst richtig laut.'}],
+   answers:[{tone:'',text:'Grüß Gott, Pepi. Ein Achterl, bitte.'}]}}},
+ fifth:{who:'pepi',free:true,nodes:{a:{mood:'freundlich',text:'Leer? Geh, eins no, Herr Finanz. Morgen is eh Samstag.',
+   answers:[{tone:'offen',text:'Na gut. Eins noch.',fifth:true},{tone:'verschlossen',text:'Danke, Pepi. Ich hab genug.'}]}}},
+ pepiR:{who:'pepi',at:[15,17],nodes:{
+  a:{mood:'freundlich',text:'Freitag! Wie war die Woch, Herr Finanz?',answers:[
+   {tone:'offen',text:'Lang. Die halbe Woche nur Wirte auf dem Tisch. Ich kann kein Schnitzel mehr sehen.',trust:1,leak:'M1',stich:'Wirte',reply:'Dann passt’s ja: Heut gibt’s Krautfleckerl. <em>Er grinst.</em> Wirte, des is a eigene Rass’. I muss es wissen.',next:'b'},
+   {tone:'müde',text:'Lang. Ich mag heut an keine Rechnung mehr denken.',trust:.5,reply:'Des kenn i. Bei mir san’s die Lieferscheine. Die vermehren sich in der Nacht.',next:'b'},
+   {tone:'witzig',text:'Fünf Tage Stempeln geübt. Jetzt treff ich sogar das Kastl.',trust:.5,reply:'Respekt. I hab fünf Jahr braucht, bis i a Krügerl ohne Schaumberg zapfen hab können. Und dann hat’s keiner mehr wollen.',next:'b'},
+   {tone:'verschlossen',text:'Passt schon. Reden wir von was anderem.',reply:'Eh. Dann red i. Des kann i eh besser.',next:'b'}]},
+  b:{mood:'freundlich',stich:'Hirschen',text:'Wissen S’, i hab selber beim Brandl glernt. Im Goldenen Hirschen, vom Lehrbuam bis zum Koch. Dann hab i des Beisl da aufgmacht.',answers:[
+   {tone:'neugierig',text:'Warum sind Sie dort weg?',trust:.5,reply:'Weil i mei eigenes Lokal wollt. Und weil ma ned überall mittun muss. <em>Er stellt ein Glas ins Regal.</em> Prost.'},
+   {tone:'offen',text:'Der Brandl? Dessen Akt liegt grad bei mir am Tisch.',breach:true,trust:-.5,mood:'verschlossen',reply:'Halt! Des hab i ned ghört, Herr Finanz. Und Sie haben’s ned gsagt.'},
+   {tone:'witzig',text:'Dann kochen Sie mir einmal ein Schnitzel wie im Hirschen.',trust:.5,reply:'Wie im Hirschen? Na. Besser. Beim Hirschen war der Daumen vom Chef immer mit auf der Waag’.'},
+   {tone:'müde',text:'Klingt nach langen Abenden.',reply:'Lange Abend’, kurze Nächt’. Und am Montag um sechse am Großmarkt. <em>Er gähnt demonstrativ.</em>'}]}}},
+ schweiger:{who:'schweiger',at:[15,17],nodes:{
+  a:{mood:'neutral',text:[{if:{slot:17},t:'<em>Er isst und schaut nicht auf.</em> Sie san der vom Zweiten. Der auf meinem Sessel.'},{t:'Sie san der vom Zweiten. Der auf meinem Sessel. Setzen S’ Ihna, wenn S’ wollen.'}],answers:[
+   {tone:'neugierig',text:'Woher wissen Sie das?',trust:.5,reply:'Im Grätzl weiß ma alles. Die Frau Kehrwisch hat’s am Montag beim Fleischhauer erzählt. Der Fleischhauer mir.',next:'b'},
+   {tone:'witzig',text:'Der Sessel quietscht übrigens.',trust:.5,reply:'Nur wenn S’ Ihna nach links lehnen. Nach rechts is er still. Merken S’ Ihna des.',next:'b'},
+   {tone:'offen',text:'Ich bin erst ein paar Tage da. Viel Arbeit, wenig Ahnung.',trust:1,reply:'Ehrlich. Des is selten. Die meisten haben am Anfang wenig Arbeit und viel Ahnung.',next:'b'},
+   {tone:'verschlossen',text:'Ich wollt nur in Ruhe mein Achterl trinken.',reply:'Recht haben S’. <em>Er schaut wieder in die Zeitung.</em>',next:'c'}]},
+  b:{skip:{slot:17},skipTo:'c',mood:'neutral',stich:'Lade',text:'Klemmt die Lade no?',answers:[
+   {tone:'neugierig',text:'Was ist da drin?',trust:.5,reply:'Nix, was Sie heut brauchen. <em>Er lächelt kurz.</em>',next:'c'},
+   {tone:'witzig',text:'Ich hab’s mit dem Lineal probiert.',trust:.5,reply:'Mit dem Lineal hab i’s a probiert. <em>Fast ein Lachen.</em> Zwei Lineal hat’s mi kost’.',next:'c'},
+   {tone:'müde',text:'Ehrlich gesagt hab ich andere Sorgen.',reply:'Die Sorgen kommen von selber. Die Lade geht irgendwann auf. Meistens in der falschen Reihenfolge.',next:'c'}]},
+  c:{mood:'verschlossen',stich:'Wände',text:[{if:{hat:true},t:'<em>Sein Blick geht kurz zur Garderobe. Dann leiser:</em> Eins no, Herr Kollege. Im Beisl haben die Wände Ohren.'},{t:'<em>Er beugt sich vor.</em> Eins no, Herr Kollege. Im Beisl haben die Wände Ohren.'}],answers:[
+   {tone:'offen',text:'Danke. Ich merk’s mir.',trust:.5,reply:'Merken is guat. Danach handeln is besser.'},
+   {tone:'neugierig',text:'Welche Wände?',reply:[{if:{hat:true},t:'Alle. <em>Er widmet sich wieder seinem Teller.</em>'},{t:'Alle.'}]},
+   {tone:'witzig',text:'Dann red ich halt nur mit dem Achterl.',trust:.5,reply:'Des Achterl is verschwiegen. Bis zum vierten.'}]}}},
+ pepiS:{who:'pepi',at:[18,20],nodes:{
+  a:{mood:'neutral',text:'<em>An der Schank, zwischen zwei Bestellungen.</em> Kurz nur, Herr Finanz, die Hütt’n is voll. Alles in Ordnung bei Ihnen?',answers:[
+   {tone:'offen',text:'Geht so. Die ganze Woche Wirte am Tisch, und jetzt sitz ich schon wieder bei einem.',trust:1,leak:'M1',stich:'Wirte',reply:'Bei mir san S’ privat. Da is der Wirt nur der Wirt.',next:'b'},
+   {tone:'witzig',text:'Solang das Achterl kalt ist.',alt:{if:{loose:true},text:'Solang das Achterl kalt ist und mir heut kein Wirt mehr was vorrechnet.',leak:'M1',stich:'Wirte'},trust:.5,reply:'Kalt is es. Und vorrechnen tu i nur die Zech’.',next:'b'},
+   {tone:'verschlossen',text:'Alles bestens.',reply:'Des sagen alle. Sogar der Herr Kommerzialrat, und der hat drei Kredite.',next:'b'}]},
+  b:{skip:{not:{trust:['pepi',2]}},skipTo:'b2',mood:'freundlich',card:'A2',stich:'Eventservice?',text:'<em>Er beugt sich über die Schank, leiser.</em> Weil S’ vom Amt san: Wissen S’, was mir passiert is, wie i aufgsperrt hab? Kommt a Herr von einer Eventservice. „Wir machen Ihnen ein Fest, den Rest regeln wir bar.“ Hab i nein gsagt.',answers:[
+   {tone:'neugierig',text:'Welche Eventservice?',reply:'Eventservice GmbH. Mehr weiß i ned, und mehr will i a ned wissen.'},
+   {tone:'offen',text:'Gut, dass Sie nein gesagt haben.',trust:.5,reply:'Guat für mei Gwissen. Schlecht für mei Kassa.'},
+   {tone:'witzig',text:'Und ich hab geglaubt, ein Fest macht man zum Feiern.',reply:'Die schon. Nur ned für die, die zahlen.'}]},
+  b2:{mood:'neutral',text:'<em>Ein Ruf vom Stammtisch: „Pepi, a Runde!“</em> Später, Herr Finanz.',answers:[END]}}},
+ schmae:{who:'schmae',at:[18,20],nodes:{
+  a:{mood:'freundlich',stich:'Runde KR',text:'Herr Finanz! Da her zu uns! Pepi, a Runde für den ganzen Tisch, geht auf mi!',answers:[
+   {tone:'offen',text:'Da sag ich nicht nein.',fifth:true,trust:.5,reply:'So g’hört si des! Prost!',next:'b'},
+   {tone:'witzig',text:'Ein Kommerzialrat, der zahlt? Das schreib ich mir auf.',fifth:true,trust:.5,reply:'Haha! Pepi, der Herr Finanz führt scho Buch über mi!',next:'b'},
+   {tone:'verschlossen',text:'Danke, für mich nicht.',reply:'Na geh! A Strenger. Wie der Amtsrat.',next:'b'}]},
+  b:{mood:'freundlich',text:'Und? Wie war die Woch? Wen haben S’ denn heut ausgnommen? <em>Er lacht laut.</em>',answers:[
+   {tone:'offen',text:'Ausgenommen niemand. Aber die ganze Woche lauter Wirte.',trust:1,leak:'M1',stich:'Wirte',reply:'Wirte! Arme Hund. Die haben’s eh schwer heutzutag.',next:'c'},
+   {tone:'müde',text:'Fragen S’ nicht. Zu viel Gastro diese Woche.',trust:.5,leak:'M1',stich:'Wirte',reply:'Gastro, jo. A hart’s Gschäft.',next:'c'},
+   {tone:'witzig',text:'Mich selber. Beim Pepi, jeden Abend.',alt:{if:{loose:true},text:'Mich selber, beim Pepi. Und davor a Handvoll Wirte, haha.',leak:'M1',stich:'Wirte'},trust:.5,reply:'Haha! Pepi, hörst? Der Finanz prüft di! <em>Von der Schank:</em> „Bei mir is alles bonniert!“',next:'c'},
+   {tone:'verschlossen',text:'Darüber red ich nicht, Herr Kommerzialrat.',trust:-.5,mood:'neutral',reply:'Ah so. No, eh recht. Dienst is Dienst.',next:'c'}]},
+  c:{mood:'freundlich',stich:'Berni',text:'Mei Bua sitzt heut no in der Kanzlei. Freitag am Abend! Die feinste Kanzlei Wiens, sag i immer.',answers:[
+   {tone:'neugierig',text:'Was macht er dort genau?',trust:.5,reply:'Lernt! Steuerberater wird er. Dann macht er Ihnen Konkurrenz, haha. Prost aufs Grätzl!'},
+   {tone:'offen',text:'Freitagabend in der Kanzlei? Da hab ich’s im Amt ja gemütlich.',trust:.5,reply:'Siehgst! Drum san Sie Beamter und er wird reich. Prost aufs Grätzl!'},
+   {tone:'witzig',text:'Dann trink ich auf den Buam. Einer muss ja.',trust:.5,reply:'Auf’n Berni! Der trinkt eh nur Mineral. Hat er von der Mutter.'}]}}},
+ kehr:{who:'kehr',at:[19,20],nodes:{
+  a:{mood:'freundlich',text:'Herr Winkler! Freitag im Beisl, recht so. Was machen S’ denn eigentlich die ganze Woch im Amt?',answers:[
+   {tone:'offen',text:'Akten. Diese Woche lauter Wirte.',trust:.5,leak:'M1',stich:'Wirte',reply:'Wirte! Da hätt i Gschichten …',next:'b'},
+   {tone:'witzig',text:'Stempeln, Frau Kehrwisch. Den ganzen Tag stempeln.',trust:.5,reply:'Wie mei Seliger bei der Post. Vierzig Jahr gstempelt, und dann hat er den Brief mit der Pension ned gfunden.',next:'b'},
+   {tone:'verschlossen',text:'Arbeiten.',reply:'Jessas, so gsprächig. Da is ja der Amtsrat a Plaudertaschen dagegen.',next:'b'}]},
+  b:{mood:'neutral',stich:'Miete Mo',text:'Übrigens, d’Frau Stiegl kommt am Montag kassieren. Bar, wie immer, im Stiegenhaus. Haben S’ es parat?',answers:[
+   {tone:'offen',text:'Danke, gut zu wissen.',trust:.5,reply:'I sag’s nur. Genau is sie, die Frau Stiegl.'},
+   {tone:'neugierig',text:'Bar? Immer noch?',reply:'Seit i denken kann. Der Bank traut s’ ned.'},
+   {tone:'witzig',text:'Dann leg ich’s unter die Fußmatte.',trust:.5,reply:'Unterstehen S’ Ihna! Unter der Fußmatte liegt scho der Schlüssel vom Dritten.'}]}}}
+};
+const CARDS={A2:{kind:'Ahnung · Pepi',text:'„Fest machen, Rest bar.“ Die Eventservice hat 2023 auch bei Pepi angeklopft.'}};
+const STAGE=['fremd','bekannt','Stammgast','Verbündeter'];
+
+/* ===== Zustand ===== */
+let S;
+const $=id=>document.getElementById(id);
+function reset(arr){S={arr,si:EV.slots.indexOf(arr),drunk:0,fifth:false,fifthOffered:false,loose:false,trust:{...EV.trust},done:{},used:{},stich:[],mosaik:[],breach:0,cards:[],cur:null,heimArm:false,over:false}}
+const slot=()=>EV.slots[S.si];
+const inR=(r,s)=>r&&s>=r[0]&&s<=r[1];
+const hatOn=w=>inR(EV.hats[w],slot());
+const avail=()=>EV.base+(S.fifth?1:0)-S.drunk;
+function test(c){if(!c)return true;
+  if(c.not)return!test(c.not);
+  if('slot'in c&&slot()!==c.slot)return false;
+  if('hat'in c&&hatOn(EV.listener)!==c.hat)return false;
+  if('loose'in c&&S.loose!==c.loose)return false;
+  if(c.trust&&S.trust[c.trust[0]]<c.trust[1])return false;
+  return true}
+const pick=v=>Array.isArray(v)?(v.find(x=>test(x.if))||{}).t:v;
+
+/* ===== Ton ===== */
+let AC=null,snd=true;
+function noise(dur,f,g){if(!snd)return;try{AC=AC||new AudioContext();const b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),gn=AC.createGain();bp.type='bandpass';bp.frequency.value=f;gn.gain.value=g;s.buffer=b;s.connect(bp).connect(gn).connect(AC.destination);s.start()}catch(e){}}
+function clink(){if(!snd)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=2100;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.5);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.5)}catch(e){}}
+
+/* ===== Darstellung ===== */
+function hatSVG(k,col){
+  if(k==='kappe')return`<svg width="70" height="34" viewBox="0 0 70 34"><path d="M8 26 Q12 6 36 6 Q58 6 60 24 L66 28 Q40 30 8 26Z" fill="#6f7579" stroke="#2b2b2b" stroke-width="2"/></svg>`;
+  if(k==='feder')return`<svg width="80" height="48" viewBox="0 0 80 48"><path d="M50 18 Q62 0 74 4 Q64 8 56 20Z" fill="#d8d2c0" stroke="#555"/><path d="M14 30 Q18 10 40 10 Q60 10 62 30Z" fill="#3f5a2c" stroke="#1d2a14" stroke-width="2"/><rect x="18" y="24" width="42" height="6" fill="#7a4a2a"/><ellipse cx="38" cy="32" rx="34" ry="6" fill="#4b6a34" stroke="#1d2a14" stroke-width="2"/></svg>`;
+  if(k==='schirm')return`<svg width="30" height="120" viewBox="0 0 30 120"><path d="M15 4 L15 104 Q15 116 6 112" stroke="#3a2a2a" stroke-width="3" fill="none"/><path d="M15 10 L4 80 L26 80Z" fill="#8a4a63" stroke="#3a2a2a"/></svg>`;
+  return''}
+function drawRoom(){
+  const s=slot()??20,k=(Math.min(s,20)-15)/5;
+  $('win').style.background=`linear-gradient(hsl(${215-k*10} ${50-k*10}% ${72-k*58}%),hsl(${30+k*200} ${55-k*25}% ${62-k*50}%))`;
+  for(const g of['g1','g2','g3'])$(g).style.opacity=.35+k*.65;
+  const pegs=[['daniel',20],['schweiger',62],['schmae',104],['kehr',150]];
+  $('pegs').innerHTML=pegs.map(([w,x])=>`<div class="peg" style="left:${x+16}px"></div>`+(w==='daniel'?`<div class="mantel" style="left:${x}px;background:#2f3b4a" title="Daniels Mantel"></div>`:`<div class="hat${hatOn(w)?'':' gone'}" style="left:${x-(w==='schmae'?22:w==='kehr'?-6:16)}px;${w==='kehr'?'top:40px':''}" aria-hidden="${!hatOn(w)}">${hatSVG(PEOPLE[w].hat)}</div>`)).join('');
+  $('people').innerHTML=Object.entries(PEOPLE).map(([w,p])=>{
+    const here=inR(EV.present[w],slot()),t=talkFor(w),done=!t;
+    return`<button class="pp${done?' done':''}${w==='schweiger'&&slot()===17?' busy':''}" data-w="${w}" style="left:${p.x}px;top:${p.y}px" ${here&&!S.over?'':'hidden'} aria-label="${p.name}${done?', schon gesprochen':', ansprechen'}"><div class="hd" style="background:${p.col}">${p.ini}</div><div class="bd" style="background:${p.col}55"></div><div class="nm">${p.name.replace('Josef „Pepi“ Bonhuber','Pepi').replace('KR Leopold ','KR ')}${p.vorschlag?'<span class="vs">Vorschlag</span>':''}</div></button>`}).join('');
+}
+function talkFor(w){return Object.entries(TALKS).map(([id,t])=>({id,...t})).find(t=>t.who===w&&t.at&&inR(t.at,slot())&&!S.done[t.id])}
+function drawBar(){
+  const q=EV.quiet,st=EV.slots.filter(s=>!q.includes(s));
+  $('slots').innerHTML=`<span class="ph" style="left:calc(50% - 312px)">ruhige Stunde</span><span class="ph" style="left:calc(50% + 10px)">Stammtisch</span>`+EV.slots.map((s,i)=>{
+    const u=S.used[s],cls=i<EV.slots.indexOf(S.arr)?'off':u?'used':i===S.si&&!S.over?'now':'';
+    const lbl=i<EV.slots.indexOf(S.arr)?'im Amt':u?(u==='zeitung'?'Zeitung':PEOPLE[u].ini+' · Achterl'):'';
+    return`<div class="slot ${cls}" aria-label="${s}:00 ${lbl}"><b>${s}:00</b><i>${lbl}</i></div>`}).join('');
+  let h='';for(let i=0;i<5;i++){const isF=i===4,have=isF?S.fifth:true,full=have&&i>=S.drunk;
+    h+=`<div class="gl" title="${isF?'fünftes Achterl (Angebot)':'Achterl'}"><svg viewBox="0 0 26 40"><path d="M4 2 L22 2 L19 30 L7 30Z" fill="${full?'var(--wine)':'none'}" fill-opacity=".85" stroke="${have?'#e8dcc4':'#8a7258'}" stroke-width="1.6" ${isF&&!S.fifth?'stroke-dasharray="3 3"':''}/><path d="M13 30 V37 M7 38 H19" stroke="${have?'#e8dcc4':'#8a7258'}" stroke-width="1.6"/></svg></div>`}
+  $('glasses').innerHTML=h;
+}
+function matHTML(big){
+  const n=S.drunk,ticks='<svg width="'+(big?150:110)+'" height="'+(big?40:30)+'" viewBox="0 0 110 30">'+Array.from({length:n},(_,i)=>i===4?'<path d="M2 24 L60 6" stroke="#2a1a10" stroke-width="2.4" stroke-linecap="round"/>':`<path d="M${8+i*13} 4 L${6+i*13} 27" stroke="#2a1a10" stroke-width="2.4" stroke-linecap="round"/>`).join('')+'</svg>';
+  const w=S.stich.map((x,i)=>[x,i]).sort((a,b)=>b[0].p-a[0].p||a[1]-b[1]).slice(0,4).map(([x])=>`<span class="w">${x.w}</span>`).join('');
+  return`<div class="t">BEISL</div>${ticks}${w}${big?`<div style="font-size:17px;margin-top:6px;color:#5a3a20">${EV.matNote}</div>`:''}`}
+function drawFloor(){
+  $('mat').innerHTML=matHTML(false);
+  $('cards').innerHTML=S.cards.map(c=>`<div class="card"><b>${CARDS[c].kind}</b>${CARDS[c].text}</div>`).join('')||'<span style="font-size:14px;color:#8a7258">noch leer</span>';
+  const talking=!!S.cur;
+  $('bZei').disabled=talking||S.over;$('bHeim').disabled=talking||S.over;
+  $('bHeim').textContent=S.heimArm?'Wirklich heim? Restliche Plätze verfallen':'Heimgehen';$('bHeim').classList.toggle('warn',S.heimArm);
+}
+function drawDbg(){
+  const r=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+  $('dbg').innerHTML='<h4>Prototyp-Werte (verdeckt im Spiel)</h4>'+r('Ankunft',S.arr+':00')+r('Achterl',S.drunk+' von '+(EV.base+(S.fifth?1:0)))+r('fünftes / lockere Zunge',(S.fifth?'ja':'nein')+' / '+(S.loose?'ja':'nein'))+r('Hut an der Garderobe',hatOn(EV.listener)?'hängt':'nein')+r('Mosaik',S.mosaik.length?S.mosaik.map(m=>m.id+' ('+m.slot+':00, '+m.to+')').join(', '):'–')+r('Verstoß',S.breach)+Object.keys(PEOPLE).map(w=>r('Vertrauen '+w,S.trust[w])).join('')+r('Karten',S.cards.join(', ')||'–')+r('Kater morgen',S.fifth?'ja':'nein');
+}
+function draw(){drawRoom();drawBar();drawFloor();drawDbg()}
+function tick(t){$('ticker').textContent=t;clearTimeout(tick.h);tick.h=setTimeout(()=>$('ticker').textContent='',5200)}
+
+/* ===== Kreidestriche ===== */
+let shown={};
+function slateDraw(w,prev){
+  const v=S.trust[w],units=Math.round(v*2),pu=Math.round((prev??v)*2);
+  let h='';for(let k=0;k<6;k++){const x=14+Math.floor(k/2)*30,yb=32-(k%2)*14,y2=yb-14;
+    const on=k<units,was=k<pu;if(!on&&!was)continue;
+    const cls=on&&!was?'st draw':!on&&was?'st wipe':'st';
+    h+=`<path class="${cls}" d="M${x+(k%2)*2} ${yb} L${x+2+(k%2)*2} ${y2}" style="animation-delay:${on&&!was?(k-pu)*.18:0}s"/>`}
+  $('sv').innerHTML=h;$('sl').textContent=STAGE[Math.floor(v)];
+  $('slate').setAttribute('aria-label','Vertrauen '+v+' von 3, '+STAGE[Math.floor(v)]);
+  if(units!==pu)noise(.18,units>pu?3200:1800,.25);
+}
+
+/* ===== Gespräch ===== */
+function openTalk(id,after){
+  const t=TALKS[id];
+  if(!t.free){if(avail()<1){if(!S.fifthOffered){S.fifthOffered=true;openTalk('fifth',()=>{if(avail()>0)openTalk(id)});return}tick('Kein Achterl mehr. Zeitung lesen oder heimgehen.');return}
+    S.drunk++;S.used[slot()]=t.who;clink()}
+  S.cur={id,t,who:t.who,after};S.heimArm=false;
+  const p=PEOPLE[t.who];$('dnm').textContent=p.name;$('drl').textContent=p.role+(p.vorschlag?' · Vorschlag':'');
+  slateDraw(t.who);$('dlg').hidden=false;draw();goNode('a');
+}
+function addSt(w,p){if(!w)return;const o=S.stich.find(x=>x.w===w);if(o)o.p=Math.max(o.p,p);else S.stich.push({w,p})}
+function goNode(k,pre){
+  const c=S.cur;let n=c.t.nodes[k];
+  while(n&&n.skip&&test(n.skip)){k=n.skipTo;n=c.t.nodes[k]}
+  c.node=n;
+  addSt(n.stich,n.card?2:1);
+  if(n.card&&!S.cards.includes(n.card))flyCard(n.card);
+  setMood(n.mood);
+  $('dtx').innerHTML=(pre?`<p>${pre}</p>`:'')+`<p>${pick(n.text)}</p>`;
+  showAns((n.answers||[END]).map(a=>a.alt&&test(a.alt.if)?{...a,...a.alt}:a));
+}
+function setMood(m){const p=PEOPLE[S.cur.who];$('por').innerHTML=`<b style="background:${p.col}">${p.ini}</b><span>Portrait-Platzhalter<br>${p.name.split(' ').pop()} · ${m||'neutral'}</span>`}
+function showAns(list){
+  S.cur.ans=list;
+  $('ans').innerHTML=list.map((a,i)=>`<button class="an" data-i="${i}"><kbd>${i+1}</kbd>${a.tone?`<span class="tn">${a.tone}</span>`:''}<span>${a.text}</span></button>`).join('');
+  $('ans').querySelector('button').focus();
+}
+function choose(i){
+  const c=S.cur,a=c.ans[i];if(!a)return;
+  if(a.close)return closeTalk();
+  const w=c.who,prev=S.trust[w];
+  if(a.trust){S.trust[w]=Math.max(0,Math.min(3,prev+a.trust));slateDraw(w,prev)}
+  addSt(a.stich,a.leak?3:1);
+  if(a.leak&&hatOn(EV.listener)&&!S.mosaik.some(m=>m.id===a.leak))S.mosaik.push({id:a.leak,slot:slot(),to:w});
+  if(a.breach)S.breach++;
+  if(a.fifth){S.fifth=true;S.loose=true;clink()}
+  if(a.mood)setMood(a.mood);
+  draw();
+  if(a.next)return goNode(a.next,pick(a.reply));
+  if(a.reply){$('dtx').innerHTML=`<p>${pick(a.reply)}</p>`;return showAns([END])}
+  closeTalk();
+}
+function closeTalk(){
+  const c=S.cur;if(!c)return;
+  $('dlg').hidden=true;S.cur=null;
+  if(!c.t.free){S.done[c.id]=true;advance()}
+  draw();
+  if(c.after)c.after();
+  else{const b=document.querySelector('.pp:not([hidden]):not(.done)')||$('bZei');b&&b.focus()}
+}
+function advance(){
+  S.si++;
+  if(S.si>=EV.slots.length)return finish('21:00. Pepi dreht das Licht über dem Stammtisch ab. Daniel geht hinauf.');
+  const t=EV.ticker[slot()];if(t)tick(slot()+':00 · '+t);
+}
+function flyCard(id){
+  S.cards.push(id);noise(.25,900,.15);
+  const f=document.createElement('div');f.className='card fly';f.innerHTML=`<b>${CARDS[id].kind}</b>${CARDS[id].text}`;
+  f.style.left='560px';f.style.top='520px';$('stage').appendChild(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform='translate(650px,90px) rotate(4deg) scale(.95)'}));
+  setTimeout(()=>{f.remove();drawFloor()},950);
+}
+
+/* ===== Ende ===== */
+function finish(line){
+  S.over=true;draw();$('dbg').hidden=true;
+  $('bigmat').innerHTML=matHTML(true);
+  const r=(a,b)=>`<div>${a}<b>${b}</b></div>`;
+  $('endtx').innerHTML=`<h1>Bierdeckel des Abends</h1><p style="color:var(--dim);margin:0">${line}</p>
+   <div class="res">${r('Achterl',S.drunk)}${r('Kater morgen',S.fifth?'ja':'nein')}${Object.keys(PEOPLE).map(w=>r('Vertrauen '+PEOPLE[w].name.split(' ').pop(),S.trust[w]+' · '+STAGE[Math.floor(S.trust[w])])).join('')}${r('Karten in der Hand',S.cards.length?S.cards.join(', '):'keine')}${r('Mosaik (verdeckt)',S.mosaik.length?S.mosaik.map(m=>m.id+' um '+m.slot+':00').join(', '):'keins')}${r('Verstoß (verdeckt)',S.breach)}</div>
+   <div class="ch" style="grid-template-columns:1fr 1fr 1fr"><button class="cho" data-arr="15"><b>15:00</b><span>nochmal, ausgeschlafen</span></button><button class="cho" data-arr="16"><b>16:00</b><span>nochmal, normal</span></button><button class="cho" id="bOut"><b>Gaststube</b><span>ansehen</span></button></div>`;
+  $('end').hidden=false;$('end').querySelector('.cho').focus();
+}
+
+/* ===== Start und Bedienung ===== */
+function start(arr){
+  reset(arr);$('start').hidden=true;$('end').hidden=true;shown={};draw();
+  tick(arr+':00 · Heimweg vorbei. Die Tür zum Beisl.');
+  setTimeout(()=>openTalk('open'),500);
+}
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('[data-arr]');if(ch)return start(+ch.dataset.arr);
+  if(e.target.closest('#bOut')){$('end').hidden=true;return}
+  const an=e.target.closest('.an');if(an)return choose(+an.dataset.i);
+  const pp=e.target.closest('.pp');if(pp&&!S.cur&&!S.over){const w=pp.dataset.w,t=talkFor(w);
+    if(t)return openTalk(t.id);
+    tick(w==='pepi'?'Pepi zapft. „Später, Herr Finanz.“':w==='schweiger'?'Der Amtsrat liest Zeitung.':'Gerade nicht.');return}
+});
+$('bZei').onclick=()=>{if(S.cur||S.over)return;S.used[slot()]='zeitung';S.heimArm=false;tick('Zeitung an der Schank. Im Donau-Kurier nichts Neues.');advance();draw()};
+$('bHeim').onclick=()=>{if(S.cur||S.over)return;if(!S.heimArm){S.heimArm=true;drawFloor();return}finish('Daniel geht um '+slot()+':00 hinauf. Die restlichen Plätze verfallen.')};
+$('mat').onclick=()=>{if(S.over)$('end').hidden=false};
+$('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent=snd?'Ton an':'Ton aus'};
+const dbg=()=>{$('dbg').hidden=!$('dbg').hidden;drawDbg()};$('bDbg').onclick=dbg;
+document.addEventListener('keydown',e=>{
+  if(e.key==='d'||e.key==='D'){if(!e.target.closest('input'))dbg();return}
+  if(S&&S.cur){if(/^[1-4]$/.test(e.key))choose(+e.key-1);if(e.key==='Escape'&&!S.cur.t.free)closeTalk()}
+});
+function fit(){const s=Math.min(innerWidth/1440,innerHeight/810);const st=$('stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1440*s)/2+'px';st.style.top=(innerHeight-810*s)/2+'px'}
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+reset(15);draw();$('start').querySelector('.cho').focus();
+}
+</script>
+</body>
+</html>

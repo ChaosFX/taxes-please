@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { beginWork, chooseEvent, dueDeskEvents, finishPrologue, pendingEventCard, showDeskEvent, type GameState } from '../../src/core/game';
+import { advanceDay, beginWork, canGoToBeisl, chooseEvening, chooseEvent, dueDeskEvents, finishPrologue, nextMorning, pendingEventCard, settleEvening, showDeskEvent, type GameState } from '../../src/core/game';
+import { answerDialog, leaveBeisl, replayEvening } from '../../src/core/evening';
 import { join } from 'node:path';
 import { loadContentFiles, type ContentFile } from '../../src/core/loader';
 import type { Content } from '../../src/core/types';
@@ -48,4 +49,18 @@ export function begin(content: Content, s: GameState, option = 0): GameState {
 export function settle(content: Content, s: GameState): GameState {
   for (let due = dueDeskEvents(content, s); due.length; due = dueDeskEvents(content, s)) s = showDeskEvent(content, s, due[0]!);
   return s;
+}
+
+/**
+ * From the summary to the next morning (SPEC 4.5a): an evening card gets
+ * „Beisl“ when there is a slot (through the opening, then straight home, so
+ * neither „ausgeschlafen“ nor hangover, like the content report), else „heim“.
+ */
+export function nextDay(content: Content, s: GameState): GameState {
+  s = advanceDay(content, s);
+  if (s.phase !== 'evening') return s;
+  if (!canGoToBeisl(content, s)) return nextMorning(content, chooseEvening(content, s, 'home'));
+  s = chooseEvening(content, s, 'beisl');
+  for (let d = replayEvening(content, s)?.dialog; d && !d.ended && d.answers.length; d = replayEvening(content, s)?.dialog) s = answerDialog(content, s, d.answers[0]!.index);
+  return nextMorning(content, settleEvening(content, leaveBeisl(content, s)));
 }

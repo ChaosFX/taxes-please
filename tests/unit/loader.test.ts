@@ -479,7 +479,7 @@ describe('loadContentFiles: Zusammenführen', () => {
   function split() {
     const c = raw();
     const early = new Set(c.days.filter((d: any) => d.day <= 3).flatMap((d: any) => d.cases));
-    const a = { meta: c.meta, metagame: c.metagame, texts: c.texts, rules: c.rules.filter((r: any) => r.day <= 3), days: c.days.filter((d: any) => d.day <= 3), cases: c.cases.filter((k: any) => early.has(k.id)) };
+    const a = { meta: c.meta, metagame: c.metagame, figures: c.figures, hunches: c.hunches, texts: c.texts, rules: c.rules.filter((r: any) => r.day <= 3), days: c.days.filter((d: any) => d.day <= 3), cases: c.cases.filter((k: any) => early.has(k.id)) };
     const b = {
       meta: { version: '9.9.9' },
       metagame: c.metagame,
@@ -573,5 +573,93 @@ describe('loadContentFiles: Zusammenführen', () => {
 
   it('keine Datei ist ein Fehler', () => {
     expect(problems(() => loadContentFiles([]))).toEqual(['Keine Inhaltsdateien gefunden']);
+  });
+});
+
+describe('loadContent: Abend im Beisl (SPEC 3, ab 0.9.0)', () => {
+  const ev5 = (c: any) => day(c, 5).evening.beisl;
+  const talk = (c: any, id: string) => ev5(c).talks.find((t: any) => t.id === id);
+  /** Problems after `edit`; the real content has none. */
+  const after = (edit: (c: any) => void) => {
+    const c = raw();
+    edit(c);
+    return problems(() => loadContent(c));
+  };
+  /** First story event of the day that can carry a condition. */
+  const ev = (c: any, n: number) => day(c, n).storyEvents.find((e: any) => ['note', 'dialog', 'newspaper', 'call', 'event'].includes(e.type));
+  const has = (p: string[], part: string) => expect(p.some((x) => x.includes(part)), `${part}\n${p.join('\n')}`).toBe(true);
+
+  it('der echte Inhalt lädt ohne Fehler', () => {
+    expect(after(() => undefined)).toEqual([]);
+  });
+
+  it('unbekannte Figur', () => has(after((c) => (ev5(c).present[0].figure = 'franz')), 'unbekannte Figur franz'));
+  it('Platz doppelt besetzt', () => has(after((c) => (ev5(c).present[3].seat = 'stammtisch1')), 'Platz stammtisch1 ist um 19:00 doppelt besetzt'));
+  it('hatFrom nach from', () => has(after((c) => (ev5(c).present[2].hatFrom = '19:00')), 'hatFrom 19:00 liegt nach from 18:00'));
+  it('hatTo vor to', () => has(after((c) => (ev5(c).present[2].hatTo = '19:00')), 'hatTo 19:00 liegt vor to 20:00'));
+  it('from nach to', () => has(after((c) => (ev5(c).present[1].from = '20:00')), 'from 20:00 liegt nach to 17:00'));
+  it('Zeit, die kein Platz ist', () => has(after((c) => (ev5(c).ticker[0].at = '17:30')), '17:30 ist kein Platz'));
+  it('Gespräch außerhalb der Sitzzeit', () => has(after((c) => (talk(c, 't5-schweiger').to = '18:00')), 'sitzt um 18:00 nicht an ihrem Platz'));
+  it('next ins Leere', () => has(after((c) => (talk(c, 't5-kehrwisch').nodes.a.answers[0].next = 'zz')), 'unbekannten Knoten zz'));
+  it('unerreichbarer Knoten', () => has(after((c) => (talk(c, 't5-kehrwisch').nodes.x = { text: 'Hallo.' })), 'Knoten x ist nicht erreichbar'));
+  it('Fassung mit if am Ende', () => has(after((c) => (ev5(c).opening.nodes.a.text[1].if = { slot: '16:00' })), 'die letzte Fassung darf kein if haben'));
+  it('fünf Antworten', () =>
+    has(
+      after((c) => talk(c, 't5-pepi-ruhig').nodes.a.answers.push({ tone: 'offen', text: 'Noch was.' })),
+      'höchstens vier Antworten',
+    ));
+  it('unbekanntes Tonwort', () => has(after((c) => (talk(c, 't5-kehrwisch').nodes.b.answers[0].tone = 'grantig')), 'Tonwort „grantig“ fehlt in texts.tones'));
+  it('fehlendes Tonwort im Gespräch', () => has(after((c) => delete talk(c, 't5-kehrwisch').nodes.b.answers[0].tone), 'tone fehlt'));
+  it('ungenutztes Tonwort', () => has(after((c) => (c.texts.tones.grantig = 'grantig')), 'texts.tones: Schlüssel „grantig“'));
+  it('trust 0,3', () => has(after((c) => (talk(c, 't5-kehrwisch').nodes.b.answers[0].trust = 0.3)), 'trust 0,3 ist kein Vielfaches von 0,5'));
+  it('fifth ohne beisl.fifth', () => has(after((c) => delete c.metagame.beisl.fifth), 'fifth gibt es nur mit metagame.beisl.fifth'));
+  it('listens ohne hat', () => has(after((c) => (c.figures[0].listens = true)), 'Figur pepi: listens braucht einen hat'));
+  it('ungerade Sternchen', () => has(after((c) => (talk(c, 't5-kehrwisch').nodes.b.text = '*Sie lacht. Na?')), 'ungepaarte Sternchen'));
+  it('unbekannte Ahnung', () => has(after((c) => (talk(c, 't5-pepi-stammtisch').nodes.b.hunch = 'A9')), 'unbekannte Ahnung A9'));
+  it('Gesprächs-ID doppelt', () => has(after((c) => (talk(c, 't5-kehrwisch').id = 't5-schweiger')), 'Gesprächs-ID doppelt: t5-schweiger'));
+  it('Abend mit beisl ohne metagame.beisl', () => has(after((c) => delete c.metagame.beisl), 'braucht metagame.beisl in derselben Inhaltsdatei'));
+  it('startRested nicht vor start', () => has(after((c) => (c.metagame.clock.startRested = '08:00')), 'clock.startRested 08:00 muss vor clock.start'));
+  it('close nicht nach dem letzten Platz', () => has(after((c) => (c.metagame.beisl.close = '20:00')), 'beisl.close 20:00 muss nach dem letzten Platz'));
+  it('Phasen nicht am ersten Platz', () => has(after((c) => (c.metagame.beisl.phases[0].from = '16:00')), 'beginnt mit 16:00'));
+  it('fifth.from keine Figur', () => has(after((c) => (c.metagame.beisl.fifth.from = 'franz')), 'beisl.fifth.from nennt die unbekannte Figur franz'));
+  it('Farbe im falschen Format', () => has(after((c) => (c.figures[0].color = 'orange')), 'Farbe im Format #rrggbb'));
+  it('Figuren-ID doppelt', () => has(after((c) => c.figures.push(clone(c.figures[0]))), 'Figuren-ID doppelt: pepi'));
+  it('Ahnung von unbekannter Figur', () => has(after((c) => (c.hunches[0].from = 'franz')), 'Ahnung A2: from nennt die unbekannte Figur franz'));
+
+  it('Frage nur mit Ahnungen', () =>
+    has(
+      after((c) => day(c, 7).questions.push({ id: 'qa', text: 'Wer?', clues: [{ hunch: 'A2' }], answer: { text: 'Er.' } })),
+      'Ahnungen allein reichen nicht',
+    ));
+  it('Ahnung als Hinweis einer Frage ist erlaubt', () =>
+    expect(after((c) => day(c, 7).questions[0].clues.push({ hunch: 'A2' }))).toEqual([]));
+  it('Ahnung als Hinweis kann nicht given sein', () =>
+    has(
+      after((c) => day(c, 7).questions[0].clues.push({ hunch: 'A2', given: true })),
+      'Tag 7',
+    ));
+
+  it('leak in einer Bedingung vor dem Abend, der es vergibt', () =>
+    has(
+      after((c) => (ev(c, 4).condition = { leak: 'M1' })),
+      'Mosaikstein M1 wird erst am Abend von Tag 5 vergeben',
+    ));
+  it('leak nach dem Abend ist erlaubt', () => expect(after((c) => (ev(c, 6).condition = { leak: 'M1' }))).toEqual([]));
+  it('hunch im selben Abend ist erlaubt, am Tag davor nicht', () => {
+    expect(after((c) => (talk(c, 't5-kehrwisch').nodes.b.answers[0].if = { hunch: 'A2' }))).toEqual([]);
+    has(after((c) => (ev(c, 5).condition = { hunch: 'A2' })), 'Ahnung A2 wird erst am Abend von Tag 5 vergeben');
+  });
+  it('trust mit unbekannter Figur oder über 3', () => {
+    has(after((c) => (ev(c, 6).condition = { trust: ['franz', 1] })), 'unbekannte Figur franz');
+    has(after((c) => (ev(c, 6).condition = { trust: ['pepi', 4] })), 'trust 4 liegt nicht zwischen 0 und 3');
+  });
+  it('evening nennt keinen früheren Tag mit Beisl', () => {
+    has(after((c) => (ev(c, 5).condition = { evening: 5 })), 'nicht früher als Tag 5');
+    has(after((c) => (ev(c, 6).condition = { evening: 3 })), 'der keinen Abend im Beisl hat');
+    expect(after((c) => (ev(c, 6).condition = { evening: 5 }))).toEqual([]);
+  });
+  it('slot, listening und loose nur im Abend', () => {
+    has(after((c) => (ev(c, 6).condition = { loose: true })), 'loose gibt es nur in Knoten und Antworten eines Abends');
+    has(after((c) => (talk(c, 't5-kehrwisch').nodes.b.answers[0].if = { slot: '21:00' })), 'slot 21:00 ist kein Platz');
   });
 });

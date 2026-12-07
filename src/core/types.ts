@@ -25,6 +25,17 @@ import type {
   QuestionSchema,
   MetagameSchema,
   ClockSchema,
+  EveningSchema,
+  BeislEveningSchema,
+  TalkSchema,
+  TalkNodeSchema,
+  TalkAnswerSchema,
+  OpeningSchema,
+  FigureSchema,
+  HunchSchema,
+  VariantTextSchema,
+  SeatSchema,
+  MoodSchema,
 } from './schema';
 export type { Condition } from './schema';
 
@@ -56,6 +67,18 @@ export type Content = z.infer<typeof ContentSchema>;
 export type Texts = z.infer<typeof TextsSchema>;
 export type Metagame = z.infer<typeof MetagameSchema>;
 export type Clock = z.infer<typeof ClockSchema>;
+export type Evening = z.infer<typeof EveningSchema>;
+export type BeislEvening = z.infer<typeof BeislEveningSchema>;
+export type Talk = z.infer<typeof TalkSchema>;
+export type Opening = z.infer<typeof OpeningSchema>;
+export type TalkNode = z.infer<typeof TalkNodeSchema>;
+export type TalkAnswer = z.infer<typeof TalkAnswerSchema>;
+export type Figure = z.infer<typeof FigureSchema>;
+export type Hunch = z.infer<typeof HunchSchema>;
+export type VariantText = z.infer<typeof VariantTextSchema>;
+export type Seat = z.infer<typeof SeatSchema>;
+export type Mood = z.infer<typeof MoodSchema>;
+export type Beisl = NonNullable<Metagame['beisl']>;
 
 export const isAmountDecision = (d: EDecision): d is AmountDecision => 'answerType' in d;
 

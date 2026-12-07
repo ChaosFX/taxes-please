@@ -2,6 +2,7 @@ import * as board from './board';
 import { EMPTY_BOARD, type BoardState, type ClueRef } from './board';
 import { DEFAULT_CODEX, type CodexProgress } from './codex';
 import { samePair, evaluate } from './evaluate';
+import { arrivalSlot, eveningOf, replayEvening, standing, type Evenings } from './evening';
 import { getAkte } from './loader';
 import {
   EMPTY_METERS,
@@ -17,8 +18,13 @@ import {
 import { answersCase, atStart, isDeskEvent, momentOf } from './timeline';
 import type { Answer, CaseResult, Content, Day, Mark, PlayerVerdict, Settings, Stamp, StoryEvent, Tool } from './types';
 
-/** `prologue`: the screens before the first day of an act (SPEC 4.1a). `actEnd`: the end screen of an act („Ende von Akt {act}“, SPEC 4.8). */
-export type Phase = 'prologue' | 'intro' | 'desk' | 'summary' | 'actEnd';
+/**
+ * `prologue`: the screens before the first day of an act (SPEC 4.1a). `actEnd`:
+ * the end screen of an act („Ende von Akt {act}“, SPEC 4.8). Ab 0.9.0 after the
+ * summary of a day with `evening`: `evening` (the card: Beisl or home),
+ * `home` (the evening at home), `beisl` (the room) and `mat` (the beer mat).
+ */
+export type Phase = 'prologue' | 'intro' | 'desk' | 'summary' | 'evening' | 'home' | 'beisl' | 'mat' | 'actEnd';
 
 export interface PendingFollowUp {
   akteId: string;
@@ -63,18 +69,21 @@ export interface GameState {
   backlog: BacklogEntry[];
   /** The day whose question at closing time is answered, with the answer. */
   closingAsked: { day: number; answer: ClosingAnswer } | null;
+  /** Per day the evening chosen and its steps (SPEC 9, ab 0.9.0). */
+  evenings: Evenings;
 }
 
 export const DEFAULT_SETTINGS: Settings = { effects: 'voll', volume: 0.7, music: 0.5 };
 
 /** Metagame part of a new game (and of an old save, SPEC 9). */
-export const EMPTY_META: Pick<GameState, 'flags' | 'meters' | 'eventChoices' | 'late' | 'backlog' | 'closingAsked'> = {
+export const EMPTY_META: Pick<GameState, 'flags' | 'meters' | 'eventChoices' | 'late' | 'backlog' | 'closingAsked' | 'evenings'> = {
   flags: [],
   meters: { ...EMPTY_METERS },
   eventChoices: {},
   late: [],
   backlog: [],
   closingAsked: null,
+  evenings: {},
 };
 
 /** The day as defined in the content. Every playable day is in the content. */
@@ -257,23 +266,54 @@ export function introItems(content: Content, state: GameState): IntroItem[] {
 
 export type Note = Extract<StoryEvent, { type: 'note' }>;
 
+/** What is tucked in at the edge of the pad (SPEC 7.9): the latest home note, or the beer mat of the last evening in the Beisl. */
+export type Keepsake = { kind: 'note'; note: Note } | { kind: 'mat'; day: number };
+
 /**
  * The home card (SPEC 7.9): the latest note with `keep: "home"` shown so far,
- * `metagame.home.lateNote` included. Null before the first one.
+ * `metagame.home.lateNote` included, or from 0.9.0 the beer mat of an evening
+ * in the Beisl: it takes the place the next morning, a later home note takes it
+ * back. Null before the first one.
  */
-export function homeNote(content: Content, state: GameState): Note | null {
-  let out: Note | null = null;
+export function keepsake(content: Content, state: GameState): Keepsake | null {
+  let out: Keepsake | null = null;
+  const note = (n: Note | null) => {
+    if (n) out = { kind: 'note', note: n };
+  };
   const isHome = (e: StoryEvent): e is Note => e.type === 'note' && e.keep === 'home' && eventMet(content, state, e);
   for (const d of [...content.days].sort((a, b) => a.day - b.day)) {
     if (d.day > state.day || (d.day === state.day && state.phase === 'prologue')) break;
-    out = lateNoteFor(content, state, d.day) ?? out;
-    for (const e of d.storyEvents) if (atStart(e) && isHome(e)) out = e;
+    note(lateNoteFor(content, state, d.day));
+    for (const e of d.storyEvents) if (atStart(e) && isHome(e)) note(e);
     for (const i of state.eventsShown[d.day] ?? []) {
       const e = d.storyEvents[i];
-      if (e && isHome(e)) out = e;
+      if (e && isHome(e)) note(e);
     }
+    if (d.day < state.day && state.evenings[d.day]?.choice === 'beisl') out = { kind: 'mat', day: d.day };
   }
   return out;
+}
+
+/** The home note of the home card, if a note is there (not the beer mat). */
+export function homeNote(content: Content, state: GameState): Note | null {
+  const k = keepsake(content, state);
+  return k?.kind === 'note' ? k.note : null;
+}
+
+/** The beer mat of an evening in the Beisl (SPEC 3, Bierdeckel): Achterl, words, note. */
+export interface BeerMat {
+  day: number;
+  drunk: number;
+  words: string[];
+  note?: string;
+  noteFrom?: string;
+}
+
+export function beerMat(content: Content, state: GameState, day: number): BeerMat | null {
+  const r = replayEvening(content, state, day);
+  if (!r) return null;
+  const mat = eveningOf(content, day)?.beisl?.mat;
+  return { day, drunk: r.drunk, words: r.mat, note: mat?.note, noteFrom: mat?.noteFrom };
 }
 
 /** The event card of the morning waiting for a choice, by position in `storyEvents`. */
@@ -482,16 +522,56 @@ export function actEndingOn(content: Content, day: number): number | null {
 }
 
 /**
- * From the day summary to the next day. After a day with `actSummary` the end
- * screen of the act comes first. Without a next day the game ends on an act
- * screen (the act of the content when the day names none).
+ * From the day summary to the next day. A day with `evening` first shows the
+ * evening card (SPEC 4.5a). After a day with `actSummary` the end screen of the
+ * act comes first. Without a next day the game ends on an act screen (the act
+ * of the content when the day names none).
  */
 export function advanceDay(content: Content, state: GameState): GameState {
   if (state.phase !== 'summary') return state;
+  if (eveningOf(content, state.day) && !state.evenings[state.day]) return { ...state, phase: 'evening' };
+  return afterEvening(content, state);
+}
+
+/** The next day, or the end screen of the act (SPEC 4.8). */
+function afterEvening(content: Content, state: GameState): GameState {
   const act = actEndingOn(content, state.day);
   const next = nextPlayableDay(content, state.day);
   if (act !== null || next === null) return { ...state, phase: 'actEnd', act: act ?? content.meta.akt };
   return startDay(content, state, next);
+}
+
+// ---------- Evening (SPEC 4.5a, 7.11) ----------
+
+/** The Beisl is open after today: an evening with `beisl` and a slot left after the way home. */
+export const canGoToBeisl = (content: Content, state: GameState): boolean => arrivalSlot(content, state) !== null;
+
+/** The choice on the evening card: final. „Beisl“ only when there is a slot left. */
+export function chooseEvening(content: Content, state: GameState, choice: 'beisl' | 'home'): GameState {
+  if (state.phase !== 'evening' || state.evenings[state.day]) return state;
+  if (choice === 'beisl' && !canGoToBeisl(content, state)) return state;
+  return {
+    ...state,
+    phase: choice === 'beisl' ? 'beisl' : 'home',
+    evenings: { ...state.evenings, [state.day]: choice === 'beisl' ? { choice, steps: [] } : { choice } },
+  };
+}
+
+/** The evening in the Beisl is over (no slot left, or Daniel went upstairs): on to the beer mat. */
+export function settleEvening(content: Content, state: GameState): GameState {
+  if (state.phase !== 'beisl') return state;
+  return replayEvening(content, state)?.over ? { ...state, phase: 'mat' } : state;
+}
+
+/** „Zum nächsten Morgen“ after the evening at home or the beer mat. */
+export function nextMorning(content: Content, state: GameState): GameState {
+  if (state.phase !== 'home' && state.phase !== 'mat') return state;
+  return afterEvening(content, state);
+}
+
+/** Context of the pinboard with the hunches from the Beisl (SPEC 7.6). */
+export function gameBoard(content: Content, state: GameState): board.BoardContext {
+  return { ...board.boardContext(state), hunches: standing(content, state).hunches };
 }
 
 /** From an act's end screen to the next day; stays there if there is none. */
@@ -539,19 +619,19 @@ export function markDeliverySeen(state: GameState, day: number): GameState {
 export const hasPinboard = (state: GameState): boolean => state.tools.includes('pinboard');
 
 /** Needle on the lines and carbon copies: with the pinboard and a question that needs pinning (SPEC 7.6). */
-export const hasNeedles = (content: Content, state: GameState): boolean => hasPinboard(state) && board.needlesActive(content, board.boardContext(state));
+export const hasNeedles = (content: Content, state: GameState): boolean => hasPinboard(state) && board.needlesActive(content, gameBoard(content, state));
 
 /** Pins a place into the hand. Only with the pinboard on the desk. */
 export function pinClue(content: Content, state: GameState, ref: ClueRef): { state: GameState; result: board.PinResult } {
   if (!hasNeedles(content, state)) return { state, result: 'invalid' };
-  const r = board.pin(content, board.boardContext(state), ref);
+  const r = board.pin(content, gameBoard(content, state), ref);
   return { state: r.board === state.board ? state : { ...state, board: r.board }, result: r.result };
 }
 
 /** Lays a card from the hand on a question. Never touches errors or results (SPEC 5). */
 export function placeClue(content: Content, state: GameState, key: string, questionId: string): { state: GameState; result: board.PlaceResult } {
   if (!hasPinboard(state)) return { state, result: 'invalid' };
-  const r = board.place(content, board.boardContext(state), key, questionId);
+  const r = board.place(content, gameBoard(content, state), key, questionId);
   return { state: r.board === state.board ? state : { ...state, board: r.board }, result: r.result };
 }
 
@@ -562,6 +642,6 @@ export function discardClue(state: GameState, key: string): GameState {
 
 /** Everything in the hand and on the wall has been seen (the pinboard was open). */
 export function seeBoard(content: Content, state: GameState): GameState {
-  const b = board.markBoardSeen(content, board.boardContext(state));
+  const b = board.markBoardSeen(content, gameBoard(content, state));
   return b === state.board ? state : { ...state, board: b };
 }

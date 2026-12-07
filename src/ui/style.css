@@ -1405,3 +1405,205 @@ html[data-effects='voll'] .atmo-rain { transition: opacity 1.5s linear; }
 /* The banker's lamp at the front edge of the desk, left of the drawer, seen from above: it covers no place to put things. */
 .desk-lamp { left: 300px; top: 758px; width: 160px; height: 64px; filter: drop-shadow(5px 7px 6px rgba(0, 0, 0, 0.55)); }
 .desk-lamp .lamp-lit { opacity: calc(0.12 + var(--light) * 0.3); }
+
+/* ==========================================================================
+   Abend im Beisl (SPEC 4.5a, 7.11, Auftrag 10): evening card, evening at home,
+   the room on its own stage, the dialog with the slate, the beer mat.
+   Warmer than the office: wood, ochre wall, lamp amber, chalk on slate.
+   Layout after the prototype `auftraege/10-prototyp-beisl.html` (1440 × 810).
+   ========================================================================== */
+:root {
+  --beisl-wood: #2a1a12;
+  --beisl-wall: #8a5a33;
+  --beisl-wall-2: #5e3a20;
+  --beisl-amber: #f2b35a;
+  --beisl-ink: #f3e9d6;
+  --beisl-dim: #b8a58a;
+  --beisl-line: #6b5440;
+  --chalk: #f1ece0;
+  --slate: #262b29;
+  --mat: #eadcbf;
+  --mat-red: #a3271f;
+  --wine: #e9d58a;
+  --hunch: #c9842b;
+}
+
+/* ---------- Evening card ---------- */
+.evening-card .evening-heading { margin: 0; font: 700 1.1rem var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+.evening-arrival { margin: 0; font: 1rem/1.5 var(--type); color: var(--ink-muted); }
+.evening-warning { margin: 0.2rem 0 0; font: italic 1rem/1.5 var(--type); color: var(--pencil-red); }
+.evening-choices { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
+
+/* ---------- Evening at home ---------- */
+.home-evening .note { margin: 0 0 1.6rem; }
+.home-evening .buttons { justify-content: flex-end; }
+
+/* ---------- The room: its own stage ---------- */
+.stage.beisl-stage { width: 1440px; height: 810px; background: var(--beisl-wood); color: var(--beisl-ink); font: 17px/1.45 var(--book); border-radius: 8px; user-select: none; }
+.beisl-scene { position: absolute; inset: 0; }
+.beisl-stage button { color: inherit; }
+
+/* Bar: day, slots grouped by phases, glasses. */
+/* Right padding: the settings button lies over the top right corner of a 16:9 window. */
+.beisl-bar { position: absolute; left: 0; top: 0; width: 1440px; height: 92px; display: flex; align-items: center; gap: 22px; padding: 0 190px 0 22px; background: linear-gradient(#1c120c, #24170f); border-bottom: 2px solid #000; z-index: 5; }
+.beisl-day { width: 150px; line-height: 1.1; flex: none; }
+.beisl-day b { display: block; font-size: 22px; }
+.beisl-day span { font-size: 14px; color: var(--beisl-dim); }
+.beisl-slots { flex: 1; display: flex; justify-content: center; gap: 14px; }
+.beisl-phase { display: grid; gap: 2px; }
+.phase-label { font-size: 13px; color: var(--beisl-dim); letter-spacing: 0.02em; min-height: 18px; }
+.beisl-phase ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.beisl-slot { width: 98px; height: 58px; border: 1px dashed var(--beisl-line); border-radius: 8px; display: grid; place-items: center; align-content: center; font-size: 14px; color: var(--beisl-dim); background: #1a110b; }
+.beisl-slot b { font-size: 19px; color: var(--beisl-ink); font-weight: 600; }
+.beisl-slot i { font-style: normal; font-size: 13px; min-height: 1em; }
+.beisl-slot.now { border: 2px solid var(--beisl-amber); background: #33220f; box-shadow: 0 0 18px rgba(242, 179, 90, 0.33); }
+.beisl-slot.used { border-style: solid; border-color: #5a4330; background: #22170f; }
+.beisl-slot.off { opacity: 0.35; }
+html[data-effects='voll'] .beisl-slot, html[data-effects='reduziert'] .beisl-slot { transition: background 0.4s, border-color 0.4s; }
+.beisl-glasses { display: flex; gap: 8px; align-items: flex-end; flex: none; }
+.glasses-had { display: flex; gap: 8px; }
+.beisl-glasses svg { width: 26px; height: 40px; display: block; }
+.glass path { fill: none; stroke: #e8dcc4; stroke-width: 1.6; }
+.glass.full .glass-bowl { fill: var(--wine); fill-opacity: 0.85; }
+.glass.offer path { stroke: #8a7258; stroke-dasharray: 3 3; }
+
+/* Ticker below the bar (live region). */
+.beisl-ticker { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); z-index: 4; display: grid; gap: 2px; max-width: 1100px; background: rgba(18, 11, 7, 0.85); border: 1px solid #5a4330; border-radius: 20px; padding: 5px 18px; font-size: 16px; font-style: italic; color: var(--beisl-ink); opacity: 0; pointer-events: none; }
+.beisl-ticker.show { opacity: 1; }
+.beisl-ticker:empty { display: none; }
+.ticker-line time { font-style: normal; color: var(--beisl-amber); margin-right: 0.5em; }
+html[data-effects='voll'] .beisl-ticker, html[data-effects='reduziert'] .beisl-ticker { transition: opacity 0.4s; }
+
+/* Room: wall, wainscot, lamps after the light (SPEC 7.10: --light 0..2). */
+.beisl-room { position: absolute; left: 0; top: 92px; width: 1440px; height: 478px; background: linear-gradient(180deg, var(--beisl-wall) 0, var(--beisl-wall-2) 64%, #3b2414 64%, #2a190e 100%); }
+.beisl-room::after { content: ''; position: absolute; left: 0; right: 0; top: 64%; height: 10px; background: #1d110a; }
+.room-glow { position: absolute; width: 520px; height: 420px; border-radius: 50%; background: radial-gradient(rgba(255, 207, 125, 0.53), rgba(255, 207, 125, 0) 70%); pointer-events: none; opacity: calc(0.35 + var(--light) * 0.325); }
+.room-glow.g1 { left: 160px; top: -80px; }
+.room-glow.g2 { left: 620px; top: -60px; }
+.room-glow.g3 { left: 1030px; top: -80px; }
+.room-lamp { position: absolute; top: 0; width: 4px; height: 60px; background: #111; }
+.room-lamp::after { content: ''; position: absolute; left: -26px; top: 58px; width: 56px; height: 24px; border-radius: 28px 28px 6px 6px; background: #3a2a1a; box-shadow: 0 14px 26px 6px rgba(255, 210, 138, calc(0.2 + var(--light) * 0.2)); }
+.room-window {
+  position: absolute; left: 1220px; top: 34px; width: 170px; height: 150px; border: 8px solid #2b1a10; border-radius: 4px;
+  background: linear-gradient(color-mix(in srgb, #1a2433 calc(var(--light) * 50%), #a9c3d6), color-mix(in srgb, #241a2c calc(var(--light) * 50%), #e2b27a));
+}
+.room-window::before, .room-window::after { content: ''; position: absolute; background: #2b1a10; }
+.room-window::before { left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; }
+.room-window::after { top: 46%; left: 0; right: 0; height: 6px; }
+.chalkboard { position: absolute; left: 280px; top: 22px; width: 250px; height: 168px; overflow: hidden; background: var(--slate); border: 9px solid #4a2f1c; border-radius: 4px; padding: 8px 16px; color: var(--chalk); font: 500 23px/1.2 var(--hand); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
+.coat-rack { position: absolute; }
+.coat-label { position: absolute; left: 0; right: 0; top: -2px; text-align: center; font-size: 14px; color: rgba(243, 233, 214, 0.67); }
+.rack-bar { position: absolute; left: 0; right: 0; top: 30px; height: 12px; background: #24150c; border-radius: 4px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); }
+.peg { position: absolute; top: 40px; width: 8px; height: 22px; background: #24150c; border-radius: 0 0 4px 4px; }
+.coat { position: absolute; top: 60px; width: 44px; height: 150px; border-radius: 14px 14px 6px 6px; background: #2f3b4a; opacity: 0.9; }
+.hat { position: absolute; }
+.hat svg { display: block; }
+.hat.gone { opacity: 0; transform: translateY(-14px); }
+html[data-effects='voll'] .hat { transition: opacity 0.7s, transform 0.7s; }
+html[data-effects='reduziert'] .hat { transition: opacity 0.3s; }
+.bar-counter { position: absolute; left: 250px; top: 300px; width: 330px; height: 150px; background: linear-gradient(#5a361d, #3a2312); border-top: 12px solid #6e4426; border-radius: 4px; box-shadow: 0 10px 18px rgba(0, 0, 0, 0.55); }
+.bar-counter .tap { position: absolute; top: -46px; width: 10px; height: 36px; background: #c9b48a; border-radius: 3px; }
+.regulars-table { position: absolute; left: 660px; top: 330px; width: 340px; height: 92px; border-radius: 50%; background: radial-gradient(#6b4325, #3f2612); box-shadow: 0 14px 20px rgba(0, 0, 0, 0.6); }
+.corner-table { position: absolute; left: 1120px; top: 340px; width: 250px; height: 70px; background: linear-gradient(#6b4325, #3f2612); border-radius: 6px; box-shadow: 0 14px 20px rgba(0, 0, 0, 0.6); }
+.seat-label { position: absolute; width: 200px; text-align: center; font-size: 14px; color: rgba(243, 233, 214, 0.75); }
+
+/* Figures: placeholders until the portraits come. */
+.beisl-figure { position: absolute; width: 130px; height: 190px; border: 0; background: none; padding: 0; display: grid; justify-items: center; align-content: start; }
+.fig-head { width: 62px; height: 62px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.33); display: grid; place-items: center; font: 600 20px var(--book); color: #1b120b; }
+.fig-body { width: 110px; height: 100px; margin-top: 4px; border-radius: 40px 40px 8px 8px; border: 2px dashed rgba(255, 255, 255, 0.25); }
+.fig-name { margin-top: -30px; background: rgba(18, 11, 7, 0.9); border: 1px solid var(--beisl-line); border-radius: 5px; padding: 1px 8px; font-size: 15px; white-space: nowrap; }
+.beisl-figure.dim { opacity: 0.55; }
+.beisl-figure:focus-visible { outline: 3px solid var(--beisl-amber); outline-offset: 3px; box-shadow: none; }
+html[data-effects='voll'] .beisl-figure { transition: transform 0.3s, opacity 0.6s; }
+html[data-effects='voll'] .beisl-figure:hover, html[data-effects='voll'] .beisl-figure:focus-visible { transform: translateY(-4px); }
+
+/* Floor: beer mat, tabs, hand. */
+.beisl-floor { position: absolute; left: 0; top: 570px; width: 1440px; height: 240px; }
+.beisl-acts { position: absolute; left: 470px; top: 72px; display: flex; gap: 24px; }
+.beisl-acts .lasche { font-size: 17px; padding: 12px 30px 12px 18px; color: var(--ink); }
+.beisl-acts .lasche.warn::before { background-color: var(--note-yellow); }
+.beisl-acts .lasche:disabled { opacity: 0.45; cursor: default; }
+.beisl-hand { position: absolute; right: 24px; top: 14px; width: 230px; height: 206px; overflow: auto; border: 1px dashed var(--beisl-line); border-radius: 10px; padding: 8px 10px; }
+.beisl-hand h2 { margin: 0 0 6px; font: 400 15px var(--book); color: var(--beisl-dim); display: grid; }
+.beisl-hand h2 small { font-size: 13px; }
+.hand-empty { margin: 0; font-size: 14px; color: #8a7258; }
+.hunch-card { background: #f6efe0; color: #2a1a10; border-radius: 4px; padding: 6px 8px; font: 14px/1.2 var(--book); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); border-left: 6px solid var(--hunch); margin-bottom: 6px; }
+.hunch-card b { display: block; font-size: 12px; color: #8a5a20; }
+.hunch-card.flying { position: absolute; left: 560px; top: 520px; width: 210px; z-index: 30; pointer-events: none; }
+html[data-effects='voll'] .hunch-card.flying { transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.2, 1); }
+html[data-effects='reduziert'] .hunch-card.flying { transition: transform 0.3s linear; }
+.hunch-card.flying.landed { transform: translate(650px, 90px) rotate(4deg) scale(0.95); }
+
+/* ---------- Beer mat ---------- */
+.beer-mat {
+  border-radius: 50%; background: var(--mat); color: #2a1a10; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6), inset 0 0 0 9px var(--mat), inset 0 0 0 12px var(--mat-red);
+}
+.mat-title { font: 700 24px var(--press); letter-spacing: 4px; color: var(--mat-red); text-transform: uppercase; }
+.mat-tally { width: 110px; height: 30px; }
+.mat-tally path { stroke: #2a1a10; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.mat-words { display: grid; font: 500 19px/1.05 var(--hand); }
+.mat-note { display: block; margin-top: 6px; font: 500 17px/1.1 var(--hand); color: #5a3a20; }
+.mat-from::before { content: ' – '; }
+.small-mat { position: absolute; left: 26px; top: 14px; width: 206px; height: 206px; padding: 26px; transform: rotate(-7deg); }
+.big-mat { width: 320px; height: 320px; padding: 40px 52px; transform: rotate(-6deg); flex: none; box-shadow: 0 12px 30px #000, inset 0 0 0 12px var(--mat), inset 0 0 0 16px var(--mat-red); }
+.big-mat .mat-title { font-size: 34px; letter-spacing: 6px; }
+.big-mat .mat-tally { width: 150px; height: 40px; }
+.big-mat .mat-words { font-size: 25px; }
+.big-mat .mat-note { font-size: 18px; }
+.screen.mat-end { position: fixed; inset: 0; max-width: none; display: grid; place-items: center; background: rgba(11, 7, 5, 0.93); color: var(--beisl-ink); }
+.mat-end-inner { display: flex; align-items: center; gap: 48px; max-width: min(1000px, 94vw); flex-wrap: wrap; justify-content: center; }
+.mat-end-text { max-width: 520px; display: grid; gap: 0.8rem; justify-items: start; }
+.mat-end-text h1 { margin: 0; font: 600 2.2rem var(--book); }
+.mat-end-text p { margin: 0; font: 1.15rem/1.5 var(--book); color: var(--beisl-dim); }
+html[data-effects='voll'] .big-mat { animation: mat-in 420ms ease-out; }
+@keyframes mat-in { from { opacity: 0; transform: rotate(-16deg) scale(0.9); } }
+
+/* The mat the morning after, at the place of the home card (SPEC 7.9). */
+.stage .desk-mat { position: absolute; z-index: 0; padding: 6px; transform: rotate(-9deg); cursor: zoom-in; box-shadow: var(--shadow-paper), inset 0 0 0 4px var(--mat), inset 0 0 0 5.5px var(--mat-red); gap: 0; overflow: hidden; }
+.desk-mat .mat-title { font-size: 9px; letter-spacing: 1.5px; }
+.desk-mat .mat-tally { width: 40px; height: 12px; }
+.desk-mat .mat-words { font-size: 10px; line-height: 1; }
+.desk-mat .mat-note { display: none; }
+.beer-mat.desk-mat.zoomed { width: min(360px, 88vw); height: min(360px, 88vw); padding: 44px 58px; transform: rotate(-4deg); cursor: default; box-shadow: 0 12px 30px #000, inset 0 0 0 12px var(--mat), inset 0 0 0 16px var(--mat-red); }
+.desk-mat.zoomed .mat-title { font-size: 34px; letter-spacing: 6px; }
+.desk-mat.zoomed .mat-tally { width: 150px; height: 40px; }
+.desk-mat.zoomed .mat-words { font-size: 27px; }
+.desk-mat.zoomed .mat-note { display: block; font-size: 19px; }
+
+/* ---------- Dialog: lies over the lower part of the stage ---------- */
+.beisl-dialog { position: absolute; left: 250px; top: 462px; width: 990px; height: 334px; z-index: 20; display: grid; grid-template-columns: 170px 1fr; gap: 18px; padding: 16px 20px; background: linear-gradient(#1f150e, #160e09); border: 2px solid var(--beisl-line); border-radius: 12px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8); }
+html[data-effects='voll'] .beisl-dialog { animation: dialog-in 220ms ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
+.portrait { width: 170px; height: 298px; border: 2px dashed #8a7258; border-radius: 8px; background: repeating-linear-gradient(45deg, #2a1d13 0 10px, #241810 10px 20px); display: grid; place-items: center; align-content: center; text-align: center; gap: 4px; }
+.portrait b { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; font: 600 30px var(--book); color: #1b120b; }
+.portrait span { font-size: 13px; color: var(--beisl-dim); line-height: 1.2; }
+.dialog-main { display: flex; flex-direction: column; min-height: 0; }
+.dialog-head { display: flex; align-items: center; gap: 14px; }
+.dialog-head h2 { margin: 0; font: 600 22px var(--book); }
+.dialog-head small { font-size: 14px; color: var(--beisl-dim); }
+.slate { display: flex; align-items: center; gap: 6px; margin-left: auto; background: var(--slate); border: 4px solid #4a2f1c; border-radius: 4px; padding: 0 8px; height: 44px; }
+.slate svg { width: 96px; height: 36px; }
+.slate span { font: 500 19px var(--hand); color: var(--chalk); }
+.stroke { stroke: var(--chalk); stroke-width: 3.2; stroke-linecap: round; fill: none; }
+.stroke.draw { stroke-dasharray: 16; stroke-dashoffset: 16; animation: chalk-draw 0.5s ease-out forwards; }
+.stroke.wipe { animation: chalk-wipe 0.7s ease-in forwards; }
+html[data-effects='reduziert'] .stroke.draw { animation-duration: 0.15s; animation-delay: 0s !important; }
+html[data-effects='reduziert'] .stroke.wipe { animation-duration: 0.2s; }
+@keyframes chalk-draw { to { stroke-dashoffset: 0; } }
+@keyframes chalk-wipe { to { opacity: 0; stroke-width: 9; transform: translateX(6px); } }
+.dialog-text { margin: 6px 0 8px; font-size: 18px; line-height: 1.4; flex: 0 1 auto; min-height: 50px; overflow: auto; }
+.dialog-text p { margin: 0 0 6px; }
+.dialog-text em { color: var(--beisl-dim); }
+.dialog-text .reply { color: var(--beisl-ink); }
+.dialog-answers { display: grid; gap: 5px; flex: none; }
+.beisl-answer { display: flex; gap: 10px; align-items: baseline; text-align: left; background: #2a1d13; border: 1px solid #5a4330; border-radius: 7px; padding: 4px 12px; font: 17px/1.3 var(--book); min-height: 34px; }
+.beisl-answer:hover { border-color: var(--beisl-amber); }
+.beisl-answer:focus-visible { outline: 3px solid var(--beisl-amber); outline-offset: 1px; box-shadow: none; }
+.beisl-answer kbd { font: 13px var(--type); color: var(--beisl-dim); border: 1px solid var(--beisl-line); border-radius: 3px; padding: 0 5px; }
+.answer-tone { font-size: 14px; color: var(--beisl-amber); min-width: 84px; font-style: italic; }
+
+/* Hunches from the Beisl in the hand of the pinboard: their own colour, not discardable (SPEC 7.6). */
+.clue-card.hunch { background-color: #f3e3a8; border-left: 6px solid var(--hunch); font-family: var(--book); font-size: 13.5px; }
+.clue-card.hunch .clue-title { color: #8a5a20; }
+.clue-card.hunch .clue-value { font-weight: 400; }

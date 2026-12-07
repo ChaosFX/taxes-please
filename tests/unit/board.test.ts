@@ -37,7 +37,7 @@ import {
 } from '../../src/core/game';
 import { getAkte, loadContent } from '../../src/core/loader';
 import { loadGame, saveGame } from '../../src/core/save';
-import { MemoryStore, begin, clone, rawContentFiles, realContent, settle } from './helpers';
+import { MemoryStore, begin, clone, rawContentFiles, realContent, settle, nextDay } from './helpers';
 
 /*
  * Pinboard and drawer (SPEC 3 „Fragen“, 4, 7.6, 7.7, 9, 11 „Pinnwand mit Fragen und Lade“).
@@ -385,7 +385,7 @@ describe('ganzer Akt mit Pinnwand', () => {
       }
       seen.push(ids(visibleQuestions(content, boardContext(s))));
       expect(errorsOfDay(s, s.day)).toBe(0);
-      s = advanceDay(content, s);
+      s = nextDay(content, s);
     }
     expect(seen[6]).toEqual(['q1', 'q2']);
     // Akt I 0.4.0: q4 follows q3 on day 10.

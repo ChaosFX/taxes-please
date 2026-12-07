@@ -519,7 +519,7 @@ export class Table implements TableHooks {
       this.host.update(next);
       // Filing may bring a clue for a question on the pinboard (SPEC 4).
       if (core.hasPinboard(next)) {
-        const gained = core.cluesGained(this.host.content, core.boardContext(s), core.boardContext(next));
+        const gained = core.cluesGained(this.host.content, core.gameBoard(this.host.content, s), core.gameBoard(this.host.content, next));
         if (gained[0]) this.say('pinboard.newClue', { text: core.clueValue(this.host.content, gained[0].ref) });
       }
     });

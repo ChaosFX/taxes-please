@@ -1,8 +1,8 @@
 import { fromCents, parseAmount } from '../core/amount';
 import type { CalcKey, CalcState } from '../core/calculator';
 import { formatEuro } from '../core/format';
-import { boardContext, newClues, unseenAnswers, visibleQuestions, isAnswered } from '../core/board';
-import { canMark, dayInfo, hasNeedles, hasPinboard, resultsOfDay, type GameState, type PendingLine } from '../core/game';
+import { newClues, unseenAnswers, visibleQuestions, isAnswered } from '../core/board';
+import { canMark, dayInfo, gameBoard, hasNeedles, hasPinboard, resultsOfDay, type GameState, type PendingLine } from '../core/game';
 import { getAkte, optionValue } from '../core/loader';
 import type { CalendarContent } from '../core/schema';
 import {
@@ -652,7 +652,7 @@ function outbox(content: Content, state: GameState): HTMLElement {
 
 /** Cork board in the right rail (SPEC 7.1, 7.6): new clues and an unseen answer show on it. */
 function pinboardSpot(content: Content, state: GameState, a: DeskActions): HTMLElement {
-  const ctx = boardContext(state);
+  const ctx = gameBoard(content, state);
   const fresh = newClues(content, ctx).length;
   const answered = unseenAnswers(content, ctx).length > 0;
   const open = visibleQuestions(content, ctx).filter((q) => !isAnswered(state.board, q)).length;

@@ -2,6 +2,12 @@
 
 Gemeinsame Dateien (`SPEC.md`, `content/*.json`) werden im Claude-Projekt und in diesem Repo parallel geführt. Jede Änderung steht hier mit Datum, Datei und Version.
 
+## 07.12.2026
+
+- `SPEC.md` 0.9.0 (Auftrag 10, Abend im Beisl, freigegeben 07.12.2026, Zeitkosten vorläufig): Abendkarte nach der Auswertung (`Day.evening`, Abschnitte 3, 4 und 7.11), Gaststube mit Stunden-Plätzen, Achterln, Figuren und Garderobe, Dialogfenster mit Tonwörtern und Vertrauen als Kreidestriche, Mosaik (`leak`) und Verstoß (`breach`) verdeckt, Bierdeckel an der Stelle der Zuhause-Karte (7.9), Ahnungen in der Hand der Pinnwand und als Hinweis an Fragen (7.6), `figures`, `hunches`, `texts.tones`, `metagame.beisl`, `clock.startRested`, `clock.unnecessaryErgaenzungTime`, `clock.hangoverTime`, neue Bedingungsformen, Spielstand mit `evenings` (Abschnitt 9), Inhaltsbericht und Screenshots (Abschnitt 10), Abnahmekriterien (Abschnitt 11), Abgrenzung (Abschnitt 12). `auftraege/10-abend-im-beisl.md` und `auftraege/10-prototyp-beisl.html` angelegt. Liegt auf dem Branch `auftrag-10-abend-im-beisl`.
+- `content/akt1.json` 0.7.0: `clock.ergaenzungTime` 0, neu `startRested` 07:00, `unnecessaryErgaenzungTime` 1, `hangoverTime` 1. Neu `metagame.beisl` (Heimweg 2, Plätze 15:00 bis 20:00, Schluss 21:00, Phasen, vier Achterl, fünftes als Angebot), `figures` (Pepi, Schweiger, Schmähtandler, Kehrwisch), `hunches` (A2), `texts.tones`, `evening` an Tag 4 (Heimabend) und Tag 5 (großer Abend aus dem Prototyp vom 06.12.2026). Alle neuen Texte `provisional`. Nachtrag 07.12.2026: Pepi erwähnt in der Begrüßung an Tag 5 das Grätzlfest im Juni (Vorbereitung für das Plakat an Tag 10).
+- `content/ui.json` 0.8.0: neue Bereiche `evening` und `beisl`, neu in `aria`: `eveningCard`, `beisl`, `beislSlots`, `slot`, `glasses`, `glassOffer`, `figure`, `figureDone`, `hat`, `beislDialog`, `portrait`, `trust`, `answer`, `bierdeckel`. Nichts entfernt.
+
 ## 02.12.2026
 
 - `SPEC.md` 0.8.0 (Auftrag 09, Look „Wiener Noir“): Lichtkurve `metagame.light` mit Loader-Prüfungen (Abschnitt 3), das Licht folgt der Wanduhr, Palette und Lichtebenen (neuer Abschnitt 7.10, Abschnitt 8 ohne Stub), Schriften mit Caveat für Handschrift, Reiter und Papierlaschen statt Buttons, Optionen ohne Button-Fläche, Dialogkarte statt Sprechblase (Abschnitte 3, 7, 7.8, 7.9), Screenshots (Abschnitt 10), Abnahmekriterien (Abschnitt 11), Abgrenzung (Abschnitt 12). `auftraege/09-wiener-noir.md`, `auftraege/09-wiener-noir-tokens.json` und `auftraege/09-wiener-noir-vorschau.html` angelegt. Liegt auf dem Branch `auftrag-09-wiener-noir`.

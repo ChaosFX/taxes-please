@@ -1,6 +1,11 @@
 import { correctAnswer } from './evaluate';
+import { answerDialog, arrivalSlot, beislOf, eveningOf, leaveBeisl, replayEvening } from './evening';
 import {
   advanceDay,
+  canGoToBeisl,
+  chooseEvening,
+  nextMorning,
+  settleEvening,
   applyStamp,
   beginWork,
   chooseEvent,
@@ -18,7 +23,7 @@ import {
   type GameState,
 } from './game';
 import { getAkte } from './loader';
-import { clockOf, leaveOf, lightLevel } from './metagame';
+import { clockOf, leaveOf, lightLevel, previousDay } from './metagame';
 import type { Content } from './types';
 
 /*
@@ -35,11 +40,15 @@ export interface DayEnd {
   late: boolean;
   /** Light level at the end of the day (SPEC 7.10, 10.5). */
   light: number;
+  /** Ab 0.9.0, for a day with `evening.beisl`: slot of arrival in the Beisl (`HH:MM`), or null when it is too late. */
+  arrival?: string | null;
 }
 
 export interface DayEndReport extends DayEnd {
   /** For a day with event cards: the end with each option of the first card (the rest of the day as usual). */
   options?: DayEnd[];
+  /** Ab 0.9.0, when the day before had an evening: the day „ausgeschlafen“ (Daniel went home the evening before). */
+  rested?: DayEnd;
 }
 
 /** Plays the desk of the current day to its summary, everything right, every event card with `option`. */
@@ -71,8 +80,30 @@ function playDay(content: Content, s: GameState, option: number): GameState {
 
 const endOf = (content: Content, s: GameState): DayEnd => {
   const end = clockOf(content, s);
-  return { day: s.day, end, late: end > leaveOf(content, s.day), light: lightLevel(content, end, s.day) };
+  const out: DayEnd = { day: s.day, end, late: end > leaveOf(content, s.day), light: lightLevel(content, end, s.day) };
+  if (eveningOf(content, s.day)?.beisl) {
+    const i = arrivalSlot(content, s);
+    out.arrival = i === null ? null : (beislOf(content, s.day)?.slots[i] ?? null);
+  }
+  return out;
 };
+
+/**
+ * The evening after the summary (SPEC 10.5): Beisl if there is a slot left,
+ * through the opening and straight home, so without the fifth Achterl; else home.
+ */
+function playEvening(content: Content, s: GameState): GameState {
+  if (s.phase !== 'evening') return s;
+  if (!canGoToBeisl(content, s)) return nextMorning(content, chooseEvening(content, s, 'home'));
+  s = chooseEvening(content, s, 'beisl');
+  for (let guard = 0; guard < 100; guard++) {
+    const d = replayEvening(content, s)?.dialog;
+    if (!d || d.ended || !d.answers.length) break;
+    s = answerDialog(content, s, d.answers[0]!.index);
+  }
+  s = settleEvening(content, leaveBeisl(content, s));
+  return nextMorning(content, s);
+}
 
 /**
  * Day ends of the whole content, played with the first option of every event
@@ -90,8 +121,13 @@ export function dayEnds(content: Content): DayEndReport[] {
       const card = dayInfo(content, s.day).storyEvents.find((e) => e.type === 'event');
       report.options = (card?.type === 'event' ? card.options : []).map((_, i) => endOf(content, playDay(content, start, i)));
     }
+    const prev = previousDay(content, start.day);
+    if (prev !== null && start.evenings[prev]?.choice === 'beisl') {
+      const home: GameState = { ...start, evenings: { ...start.evenings, [prev]: { choice: 'home' } } };
+      report.rested = endOf(content, playDay(content, home, 0));
+    }
     out.push(report);
-    const next = advanceDay(content, s);
+    const next = playEvening(content, advanceDay(content, s));
     s = next.phase === 'actEnd' ? continueAfterAct(content, next) : next;
     if (s.phase === 'actEnd' || s.day === report.day) break;
   }

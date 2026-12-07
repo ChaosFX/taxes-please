@@ -14,7 +14,19 @@ import type { Clue, Content, Question, StoryEvent } from './types';
 /** A place in an Akte: a line of a paper, or the office stamp of the representative. */
 export type ClueRef =
   | { case: string; document: string; line: string; followUp?: true }
-  | { case: string; field: 'representative'; followUp?: true };
+  | { case: string; field: 'representative'; followUp?: true }
+  /** A hunch from the Beisl (ab 0.9.0). */
+  | { hunch: string };
+
+/** A place in an Akte (not a hunch). */
+export type PlaceRef = Exclude<ClueRef, { hunch: string }>;
+
+/** A clue that is a place in an Akte (not a hunch). */
+export type PlaceClue = Exclude<Clue, { hunch: string }>;
+
+export const isHunchClue = (c: Clue | ClueRef): c is { hunch: string } => 'hunch' in c;
+const isGiven = (c: Clue): boolean => !isHunchClue(c) && c.given === true;
+const sourceOf = (c: Clue): 'auto' | 'pin' => (isHunchClue(c) ? 'auto' : (c.source ?? 'auto'));
 
 /** What the player did at the pinboard (save, SPEC 9). */
 export interface BoardState {
@@ -38,6 +50,8 @@ export interface BoardContext {
   board: BoardState;
   /** Ids of the Akten in the outbox (results), follow-ups with `/folge`. */
   filed: readonly string[];
+  /** Hunches Daniel has got in the Beisl, in order (ab 0.9.0). */
+  hunches?: readonly string[];
 }
 
 /** A question with the day it belongs to. */
@@ -47,12 +61,14 @@ export interface DayQuestion extends Question {
 
 /** Stable key of a place: `case|document|line` or `case|@field`; follow-ups carry `/folge` at the case. */
 export function clueKey(ref: ClueRef | Clue): string {
+  if (isHunchClue(ref)) return `@hunch|${ref.hunch}`;
   const c = 'followUp' in ref && ref.followUp ? ref.case + FOLLOW_UP_SUFFIX : ref.case;
   return 'field' in ref ? `${c}|@${ref.field}` : `${c}|${ref.document}|${ref.line}`;
 }
 
 /** The place of a clue, without `given` and `source`. */
 export function refOf(clue: Clue): ClueRef {
+  if (isHunchClue(clue)) return { hunch: clue.hunch };
   return 'field' in clue ? { case: clue.case, field: 'representative' } : { case: clue.case, document: clue.document, line: clue.line };
 }
 
@@ -63,7 +79,7 @@ export function allQuestions(content: Content): DayQuestion[] {
 
 /** A clue hangs at the question: given from the start, or placed by the player. */
 export function isPlaced(board: BoardState, q: Question, clue: Clue): boolean {
-  return clue.given === true || (board.placed[q.id] ?? []).includes(clueKey(clue));
+  return isGiven(clue) || (board.placed[q.id] ?? []).includes(clueKey(clue));
 }
 
 /** A question is answered when all its clues hang at it (given ones count). */
@@ -108,7 +124,7 @@ export function visibleQuestions(content: Content, ctx: Pick<BoardContext, 'day'
  * wall stays there, so they stay too. Derived from the content, no switch of its own.
  */
 export function needlesActive(content: Content, ctx: Pick<BoardContext, 'day' | 'board'>): boolean {
-  return visibleQuestions(content, ctx).some((q) => q.clues.some((c) => c.source === 'pin'));
+  return visibleQuestions(content, ctx).some((q) => q.clues.some((c) => sourceOf(c) === 'pin'));
 }
 
 /** One question as it hangs on the wall. */
@@ -140,7 +156,7 @@ export function wall(content: Content, ctx: Pick<BoardContext, 'day' | 'board'>)
     const order = ctx.board.placed[q.id] ?? [];
     const hanging = q.clues
       .filter((c) => isPlaced(ctx.board, q, c))
-      .sort((a, b) => Number(!a.given) - Number(!b.given) || order.indexOf(clueKey(a)) - order.indexOf(clueKey(b)));
+      .sort((a, b) => Number(!isGiven(a)) - Number(!isGiven(b)) || order.indexOf(clueKey(a)) - order.indexOf(clueKey(b)));
     col.questions.push({ question: q, answered: isAnswered(ctx.board, q), hanging, have: hanging.length, total: q.clues.length });
   }
   return cols;
@@ -170,7 +186,7 @@ const caseFiled = (filed: readonly string[], caseId: string) => filed.includes(c
  * offers by itself: `auto` clues whose Akte lies in the outbox.
  */
 function autoClues(q: Question, ctx: BoardContext): Clue[] {
-  return q.clues.filter((c) => !isPlaced(ctx.board, q, c) && c.source !== 'pin' && caseFiled(ctx.filed, c.case));
+  return q.clues.filter((c) => !isPlaced(ctx.board, q, c) && sourceOf(c) !== 'pin' && (isHunchClue(c) ? (ctx.hunches ?? []).includes(c.hunch) : caseFiled(ctx.filed, c.case)));
 }
 
 /**
@@ -194,6 +210,14 @@ export function hand(content: Content, ctx: BoardContext): HandCard[] {
     if (keys.has(key)) continue;
     keys.add(key);
     out.push({ ref, key, auto: false });
+  }
+  // A hunch stays in the hand until it hangs at a question and no other one waits for it (SPEC 7.6). It cannot be laid away.
+  const placed = new Set(Object.values(ctx.board.placed).flat());
+  for (const id of ctx.hunches ?? []) {
+    const key = clueKey({ hunch: id });
+    if (keys.has(key) || placed.has(key)) continue;
+    keys.add(key);
+    out.push({ ref: { hunch: id }, key, auto: true });
   }
   return out;
 }
@@ -227,6 +251,7 @@ export function cluesGained(content: Content, before: BoardContext, after: Board
 
 /** True if the place exists in the content: a line of a paper, or a visible office stamp. */
 export function refExists(content: Content, ref: ClueRef): boolean {
+  if (isHunchClue(ref)) return (content.hunches ?? []).some((h) => h.id === ref.hunch);
   const k = content.cases.find((x) => x.id === ref.case);
   if (!k) return false;
   const docs = ref.followUp ? k.followUp?.documents : k.documents;
@@ -237,6 +262,7 @@ export function refExists(content: Content, ref: ClueRef): boolean {
 
 /** What a card shows: the value of the line, or the name of the representative. */
 export function clueValue(content: Content, ref: ClueRef): string {
+  if (isHunchClue(ref)) return content.hunches?.find((h) => h.id === ref.hunch)?.text ?? '';
   const k = content.cases.find((x) => x.id === ref.case);
   if (!k) return '';
   if ('field' in ref) return k.representative?.name ?? '';
@@ -253,7 +279,7 @@ export type PinResult = 'pinned' | 'already' | 'invalid';
  * content, or if it already lies in the hand.
  */
 export function pin(content: Content, ctx: BoardContext, ref: ClueRef): { board: BoardState; result: PinResult } {
-  if (!refExists(content, ref)) return { board: ctx.board, result: 'invalid' };
+  if (isHunchClue(ref) || !refExists(content, ref)) return { board: ctx.board, result: 'invalid' };
   const key = clueKey(ref);
   const clean: ClueRef = 'field' in ref ? { case: ref.case, field: 'representative' } : { case: ref.case, document: ref.document, line: ref.line };
   if (ref.followUp) clean.followUp = true;
@@ -313,7 +339,7 @@ export function copies(results: readonly { akteId: string; day: number }[]): Cop
 }
 
 /** The ref of a line on the papers of an Akte on the desk or a copy (follow-ups marked). */
-export function refOnAkte(content: Content, akteId: string, place: { document: string; line: string } | { field: 'representative' }): ClueRef {
+export function refOnAkte(content: Content, akteId: string, place: { document: string; line: string } | { field: 'representative' }): PlaceRef {
   const akte = getAkte(content, akteId);
   const base = 'field' in place ? { case: akte.sourceCaseId, field: 'representative' as const } : { case: akte.sourceCaseId, document: place.document, line: place.line };
   return akte.isFollowUp ? { ...base, followUp: true } : base;
@@ -338,7 +364,7 @@ export function drawerNotes(content: Content, state: { day: number; eventsShown?
 
 // ---------- Save ----------
 
-const isRef = (v: unknown): v is ClueRef => {
+const isRef = (v: unknown): v is PlaceRef => {
   if (typeof v !== 'object' || v === null) return false;
   const r = v as Record<string, unknown>;
   if (typeof r.case !== 'string') return false;
@@ -360,7 +386,7 @@ export function boardFromSave(content: Content, raw: unknown): BoardState {
     for (const [id, keys] of Object.entries(r.placed)) {
       const q = questions.get(id);
       if (!q) continue;
-      const known = new Set(q.clues.filter((c) => !c.given).map(clueKey));
+      const known = new Set(q.clues.filter((c) => !isGiven(c)).map(clueKey));
       const kept = [...new Set(strings(keys).filter((k) => known.has(k)))];
       if (kept.length) placed[id] = kept;
     }

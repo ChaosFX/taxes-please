@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "title": {
     "heading": "Taxes Please",
     "year": "Veranlagungsjahr {year}",
@@ -201,6 +201,49 @@
     "close": "Lade schließen",
     "stored": "Der Zettel kommt in die Lade."
   },
+  "evening": {
+    "heading": "Feierabend",
+    "arrival": "Ins Beisl käme ich um {time}.",
+    "tooLate": "Für das Beisl ist es heute zu spät.",
+    "toBeisl": "Ins Beisl",
+    "goHome": "Heim",
+    "homeAnyway": "Trotzdem heim",
+    "back": "Doch ins Beisl",
+    "homeHeading": "Daheim",
+    "nextMorning": "Zum nächsten Morgen"
+  },
+  "beisl": {
+    "slotsLabel": "Stunden-Plätze",
+    "slotWork": "im Amt",
+    "slotNewspaper": "Zeitung",
+    "slotTalk": "{initials}",
+    "newspaper": "Zeitung lesen an der Schank",
+    "goHome": "Heimgehen",
+    "goHomeConfirm": "Wirklich heim? Restliche Plätze verfallen",
+    "leftEarly": "Daniel geht um {time} hinauf. Die restlichen Plätze verfallen.",
+    "endTalk": "Gespräch beenden",
+    "noGlass": "Kein Achterl mehr. Zeitung lesen oder heimgehen.",
+    "notNow": "Gerade nicht.",
+    "trust0": "fremd",
+    "trust1": "bekannt",
+    "trust2": "Stammgast",
+    "trust3": "Verbündeter",
+    "moodNeutral": "neutral",
+    "moodFreundlich": "freundlich",
+    "moodVerschlossen": "verschlossen",
+    "portraitPlaceholder": "Portrait-Platzhalter",
+    "seatSchank": "Schank",
+    "seatStammtisch": "Stammtisch",
+    "seatEcktisch": "Ecktisch",
+    "garderobe": "Garderobe",
+    "hand": "Hand",
+    "handNote": "Ahnungen kommen an die Pinnwand.",
+    "handEmpty": "noch leer",
+    "newHunch": "Neue Ahnung in der Hand: {text}",
+    "matHeading": "Bierdeckel des Abends",
+    "matTitle": "Beisl",
+    "matStored": "Der Bierdeckel steckt jetzt am Rand der Unterlage."
+  },
   "settings": {
     "heading": "Einstellungen",
     "effects": "Effekte",
@@ -260,6 +303,20 @@
     "clock": "Wanduhr, {time} Uhr",
     "homeCard": "Zeichnung von zu Hause: {title}",
     "eventCard": "Entscheidung",
-    "closing": "Dienstschluss"
+    "closing": "Dienstschluss",
+    "eveningCard": "Feierabend: Beisl oder heim",
+    "beisl": "Gaststube",
+    "beislSlots": "Stunden-Plätze, jetzt {time}",
+    "slot": "{time}, {state}",
+    "glasses": "{drunk} von {max} Achterl getrunken",
+    "glassOffer": "fünftes Achterl, nur als Angebot",
+    "figure": "{name} ansprechen",
+    "figureDone": "{name}, schon gesprochen",
+    "hat": "An der Garderobe: {label}",
+    "beislDialog": "Gespräch mit {name}",
+    "portrait": "{name}, {mood}",
+    "trust": "Vertrauen {value} von 3, {stage}",
+    "answer": "Antwort {n}: {tone} {text}",
+    "bierdeckel": "Bierdeckel: {count} Achterl, {words}"
   }
 }

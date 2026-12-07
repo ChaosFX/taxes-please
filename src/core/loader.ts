@@ -1,4 +1,5 @@
 import { momentOf, momentRank } from './timeline';
+import { checkEvenings, checkNewForm, givers } from './loader-evening';
 import { toCents } from './amount';
 import { CalendarSchema, ContentSchema, OFFEN, type CalendarContent, type Condition } from './schema';
 import {
@@ -299,6 +300,7 @@ function crossCheck(c: Content): string[] {
   problems.push(...checkQuestions(c, scheduled, (day) => unlockedBy('pinboard', day)));
   problems.push(...checkMetagame(c));
   problems.push(...checkConditions(c, scheduled));
+  problems.push(...checkEvenings(c, eveningConditionWalker(c, scheduled, problems)));
   // Marking (SPEC 7, Freischaltung der Werkzeuge): unlocked by the first day with an Akte that has discrepancies.
   for (const day of days) {
     for (const id of day.cases) {
@@ -363,6 +365,7 @@ function checkConditions(c: Content, scheduled: Map<string, number>): string[] {
   }
   const questionDay = new Map(c.days.flatMap((d) => (d.questions ?? []).map((q) => [q.id, d.day] as const)));
   const dayNumbers = new Set(c.days.map((d) => d.day));
+  const g = givers(c);
   for (const d of days) {
     d.storyEvents.forEach((e, i) => {
       if (!('condition' in e) || e.condition === undefined) return;
@@ -375,6 +378,7 @@ function checkConditions(c: Content, scheduled: Map<string, number>): string[] {
         return [...followUps, ...d.cases].indexOf(akteId);
       };
       const walk = (cond: Condition): void => {
+        if (checkNewForm(c, g, cond, where, { day: d.day, evening: null }, problems)) return;
         if ('flag' in cond) {
           if (!setters.some((s) => s.flag === cond.flag && before(s.at, here))) problems.push(`${where}: Merker „${cond.flag}“ wird vorher von keiner Ereigniskarte gesetzt`);
         } else if ('stamp' in cond) {
@@ -401,12 +405,49 @@ function checkConditions(c: Content, scheduled: Map<string, number>): string[] {
           else if (!dayNumbers.has(cond.late)) problems.push(`${where}: late nennt Tag ${cond.late}, den es nicht gibt`);
         } else if ('not' in cond) walk(cond.not);
         else if ('all' in cond) cond.all.forEach(walk);
-        else cond.any.forEach(walk);
+        else if ('any' in cond) cond.any.forEach(walk);
       };
       walk(e.condition);
     });
   }
   return problems;
+}
+
+/**
+ * Conditions in the nodes and answers of an evening (SPEC 3, Bedingungen im
+ * Abend): the forms of every story event as of the end of that day, plus
+ * `slot`, `listening` and `loose`.
+ */
+function eveningConditionWalker(c: Content, scheduled: Map<string, number>, problems: string[]) {
+  const g = givers(c);
+  const flagDays = new Map<string, number>();
+  for (const d of [...c.days].sort((a, b) => a.day - b.day)) {
+    for (const e of d.storyEvents) if (e.type === 'event') for (const o of e.options) for (const f of o.sets) if (!flagDays.has(f)) flagDays.set(f, d.day);
+  }
+  const questionDay = new Map(c.days.flatMap((d) => (d.questions ?? []).map((q) => [q.id, d.day] as const)));
+  const walk = (cond: Condition, where: string, day: number, beisl: NonNullable<Metagame['beisl']>): void => {
+    if (checkNewForm(c, g, cond, where, { day, evening: beisl }, problems)) return;
+    if ('flag' in cond) {
+      const fd = flagDays.get(cond.flag);
+      if (fd === undefined || fd > day) problems.push(`${where}: Merker „${cond.flag}“ wird bis Tag ${day} von keiner Ereigniskarte gesetzt`);
+    } else if ('stamp' in cond) {
+      const isFollow = cond.case.endsWith(FOLLOW_UP_SUFFIX);
+      const caseId = isFollow ? cond.case.slice(0, -FOLLOW_UP_SUFFIX.length) : cond.case;
+      const k = c.cases.find((x) => x.id === caseId);
+      const onDay = isFollow ? k?.followUp?.arrivesOnDay : scheduled.get(caseId);
+      if (!k || (isFollow && !k.followUp)) problems.push(`${where}: unbekannte Akte ${cond.case}`);
+      else if (onDay !== undefined && onDay > day) problems.push(`${where}: Akte ${cond.case} kommt erst an Tag ${onDay}, nach dem Abend`);
+    } else if ('answered' in cond) {
+      const qd = questionDay.get(cond.answered);
+      if (qd === undefined) problems.push(`${where}: unbekannte Frage ${cond.answered}`);
+      else if (qd > day) problems.push(`${where}: Frage ${cond.answered} hängt erst ab Tag ${qd}`);
+    } else if ('late' in cond) {
+      if (cond.late > day || !c.days.some((x) => x.day === cond.late)) problems.push(`${where}: late nennt Tag ${cond.late}, keinen Tag bis zum Abend von Tag ${day}`);
+    } else if ('not' in cond) walk(cond.not, where, day, beisl);
+    else if ('all' in cond) cond.all.forEach((x) => walk(x, where, day, beisl));
+    else if ('any' in cond) cond.any.forEach((x) => walk(x, where, day, beisl));
+  };
+  return walk;
 }
 
 /** Questions for the pinboard (SPEC 3, Fragen): clues, `given`, `after` and the unlock of the pinboard. */
@@ -419,10 +460,15 @@ function checkQuestions(c: Content, scheduled: Map<string, number>, pinboardBy: 
   for (const { q, day } of all) {
     const at = `Tag ${day}, Frage ${q.id}`;
     if (!pinboardBy(day)) problems.push(`${at}: die Pinnwand ist an diesem Tag noch nicht freigeschaltet`);
-    if (q.clues.every((k) => k.given)) problems.push(`${at}: mindestens ein Hinweis darf nicht „given“ sein`);
+    if (q.clues.every((k) => 'hunch' in k || k.given)) problems.push(`${at}: mindestens ein Hinweis darf nicht „given“ sein`);
+    if (q.clues.every((k) => 'hunch' in k)) problems.push(`${at}: braucht mindestens einen Hinweis aus einer Akte, Ahnungen allein reichen nicht`);
     for (const d of duplicates(q.clues.map(clueRefKey))) problems.push(`${at}: Hinweis doppelt: ${d}`);
     q.clues.forEach((clue, i) => {
       const label = `${at}, Hinweis ${i + 1}`;
+      if ('hunch' in clue) {
+        if (!(c.hunches ?? []).some((h) => h.id === clue.hunch)) problems.push(`${label}: unbekannte Ahnung ${clue.hunch}`);
+        return;
+      }
       const k = c.cases.find((x) => x.id === clue.case);
       if (!k) {
         problems.push(`${label}: unbekannte Akte ${clue.case}`);
@@ -465,8 +511,8 @@ function checkQuestions(c: Content, scheduled: Map<string, number>, pinboardBy: 
 }
 
 /** Key of a place in the content for the checks: case, document and line, or case and field. */
-const clueRefKey = (k: { case: string; document?: string; line?: string; field?: string }) =>
-  k.field !== undefined ? `${k.case}, ${k.field}` : `${k.case}, ${k.document}, ${k.line}`;
+const clueRefKey = (k: { case: string; document?: string; line?: string; field?: string } | { hunch: string }) =>
+  'hunch' in k ? `Ahnung ${k.hunch}` : k.field !== undefined ? `${k.case}, ${k.field}` : `${k.case}, ${k.document}, ${k.line}`;
 
 function kindOf(k: Case): Akte['kind'] {
   switch (k.type) {
@@ -604,6 +650,9 @@ export function loadContentFiles(files: ContentFile[]): Content {
     meta: objects[0]!.meta,
     texts: { ...texts, optionLabels },
     rules: files.flatMap((f, i) => list(objects[i]!, 'rules', f.name)),
+    // Figures and hunches of all files; a figure keeps its trust across acts (SPEC 3).
+    figures: files.flatMap((f, i) => list(objects[i]!, 'figures', f.name)),
+    hunches: files.flatMap((f, i) => list(objects[i]!, 'hunches', f.name)),
     days: files.flatMap((f, i) => list(objects[i]!, 'days', f.name)),
     cases: files.flatMap((f, i) => list(objects[i]!, 'cases', f.name)),
     // The prologue of each file belongs to its act and comes before the first day of that file (SPEC 3).
