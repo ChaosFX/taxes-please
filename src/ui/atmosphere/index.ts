@@ -72,11 +72,11 @@ function update(): void {
   rain?.run(raining);
 }
 
-/** The banker's lamp from above: brass foot, green glass shade with brass caps, the pull chain. */
+/** The banker's lamp from above, standing at the back edge: brass foot behind, green glass shade with brass caps in front, the pull chain towards the player. */
 function lamp(): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'desk-lamp');
-  svg.setAttribute('viewBox', '0 0 160 64');
+  svg.setAttribute('viewBox', '0 0 160 56');
   svg.setAttribute('focusable', 'false');
   const gilt = ACCENTS.gilt;
   svg.innerHTML = [
@@ -84,11 +84,11 @@ function lamp(): SVGSVGElement {
     '<linearGradient id="lamp-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7a52"/><stop offset=".45" stop-color="#1f5a3c"/><stop offset="1" stop-color="#123323"/></linearGradient>',
     `<radialGradient id="lamp-foot" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#e3c77d"/><stop offset=".6" stop-color="${gilt}"/><stop offset="1" stop-color="#6e5726"/></radialGradient>`,
     '</defs>',
-    '<ellipse class="lamp-foot" cx="80" cy="56" rx="36" ry="20" fill="url(#lamp-foot)"/>',
-    '<rect class="lamp-shade" x="14" y="12" width="132" height="32" rx="16" fill="url(#lamp-glass)"/>',
-    '<rect class="lamp-lit" x="22" y="16" width="116" height="10" rx="5" fill="#bfe8c9"/>',
-    `<circle cx="16" cy="28" r="6" fill="${gilt}"/><circle cx="144" cy="28" r="6" fill="${gilt}"/>`,
-    `<path d="M104 44 l3 5 l3 5 l3 5" stroke="${gilt}" stroke-width="2" stroke-dasharray="2 2" fill="none"/>`,
+    '<ellipse class="lamp-foot" cx="80" cy="12" rx="36" ry="12" fill="url(#lamp-foot)"/>',
+    '<rect class="lamp-shade" x="14" y="14" width="132" height="30" rx="15" fill="url(#lamp-glass)"/>',
+    '<rect class="lamp-lit" x="22" y="18" width="116" height="9" rx="4.5" fill="#bfe8c9"/>',
+    `<circle cx="16" cy="29" r="6" fill="${gilt}"/><circle cx="144" cy="29" r="6" fill="${gilt}"/>`,
+    `<path d="M104 44 l2 4 l2 4 l2 4" stroke="${gilt}" stroke-width="2" stroke-dasharray="2 2" fill="none"/>`,
   ].join('');
   return svg;
 }

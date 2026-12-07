@@ -777,7 +777,7 @@ mark.find {
 .stage .slot { position: absolute; border: 1.5px dashed rgba(255, 236, 200, 0.22); border-radius: 8px; }
 .stage .slot-label { position: absolute; top: -21px; left: 2px; font: 700 12px var(--type); letter-spacing: 0.14em; text-transform: uppercase; color: var(--label-wood); white-space: nowrap; }
 .stage .day-label {
-  position: absolute; left: 14px; top: 6px; z-index: 1; font: 700 14px var(--type); background: var(--paper); padding: 2px 10px;
+  position: absolute; left: 14px; top: 58px; z-index: 1; font: 700 14px var(--type); background: var(--paper); padding: 2px 10px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); transform: rotate(-1.5deg);
 }
 .stage .inbox .slot-label { left: auto; right: 2px; }
@@ -923,6 +923,8 @@ html[data-effects='reduziert'] .folder.open.opening .folder-body { animation: fa
 .outbox-pile { position: absolute; left: 0; right: 0; top: 40px; height: 230px; pointer-events: none; }
 .outbox-pile .folder.closed { transform-origin: 50% 0; }
 .desk-phone { position: absolute; display: grid; place-items: center; }
+/* At the desk the phone sits in a grid cell, where `flex` gives it no width: size it here. */
+.desk-phone .phone { flex: none; width: 58px; height: 42px; margin-top: 12px; }
 
 /* Tools in the rail and on the pad (SPEC 7.4) */
 .tool.closed { cursor: grab; }
@@ -1399,13 +1401,13 @@ html[data-effects='voll'] .reiter:hover:not(:disabled), html[data-effects='reduz
 .atmosphere.raining .atmo-rain { opacity: 1; }
 html[data-effects='voll'] .atmo-rain { transition: opacity 1.5s linear; }
 /* 2. The lamp cone on the pad; at level 0 hardly there. */
-.atmo-lamp-glow { inset: 0; background: radial-gradient(ellipse 520px 380px at 560px 520px, var(--lamp-glow), transparent 72%); mix-blend-mode: screen; }
+.atmo-lamp-glow { inset: 0; background: radial-gradient(ellipse 560px 420px at 470px 330px, var(--lamp-glow), transparent 72%); mix-blend-mode: screen; }
 /* 3. Vignette towards the edges. */
 .atmo-vignette { inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 45%, var(--vignette)); }
 /* 4. Film grain, a little stronger at night. It stands still: moving it cost too much time on every render of the stage. */
 .atmo-grain { inset: 0; background-image: var(--grain); opacity: calc(0.55 + var(--light) * 0.3); }
-/* The banker's lamp at the front edge of the desk, left of the drawer, seen from above: it covers no place to put things. */
-.desk-lamp { left: 300px; top: 758px; width: 160px; height: 64px; filter: drop-shadow(5px 7px 6px rgba(0, 0, 0, 0.55)); }
+/* The banker's lamp at the back edge of the desk, top left above the inbox, seen from above: it covers no place to put things. */
+.desk-lamp { left: 20px; top: 2px; width: 160px; height: 56px; filter: drop-shadow(5px 7px 6px rgba(0, 0, 0, 0.55)); }
 .desk-lamp .lamp-lit { opacity: calc(0.12 + var(--light) * 0.3); }
 
 /* ==========================================================================
