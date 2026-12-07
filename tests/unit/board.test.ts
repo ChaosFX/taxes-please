@@ -51,6 +51,10 @@ const keys = (cards: { key: string }[]) => cards.map((c) => c.key);
 const ES118 = '7-3|Rechnung Eventservice GmbH|Rechnungsnummer';
 const WOLF_EMPLOYER = '2-4|Arbeitnehmerveranlagung 2025|Arbeitgeber';
 const STAMP_10_4 = '10-4|@representative';
+const KUNDE_SEIT = '5-3|Rechnung Eventservice GmbH|Kunde seit';
+/** Hunch cards (akt1 0.8.0: q2 needs A3, q3 A1, q5 A4). */
+const A1 = clueKey({ hunch: 'A1' });
+const A3 = clueKey({ hunch: 'A3' });
 /** All Akten of the days before `day` (as if filed). */
 const filedBefore = (day: number) => content.days.filter((d) => d.day < day).flatMap((d) => d.cases);
 
@@ -59,7 +63,7 @@ describe('sichtbare Fragen', () => {
     expect(ids(visibleQuestions(content, ctx(6)))).toEqual([]);
     expect(ids(visibleQuestions(content, ctx(7)))).toEqual(['q1']);
     expect(ids(visibleQuestions(content, ctx(9)))).toEqual(['q1']);
-    expect(ids(visibleQuestions(content, ctx(10)))).toEqual(['q1', 'q3']);
+    expect(ids(visibleQuestions(content, ctx(10)))).toEqual(['q1', 'q3', 'q5']);
   });
 
   it('mit after erst, wenn die vorige beantwortet ist, als Kette', () => {
@@ -71,14 +75,17 @@ describe('sichtbare Fragen', () => {
     expect(ids(visibleQuestions(cc, ctx(7, [], EMPTY_BOARD)))).toEqual(['q1']);
     expect(ids(visibleQuestions(cc, ctx(7, [], b1)))).toEqual(['q1', 'q2']);
     const b2: BoardState = { ...b1, placed: { ...b1.placed, q2: [WOLF_EMPLOYER] } };
-    expect(ids(visibleQuestions(cc, ctx(7, [], b2)))).toEqual(['q1', 'q2', 'q2b']);
+    // q2 needs the hunch A3 as well (akt1 0.8.0).
+    expect(ids(visibleQuestions(cc, ctx(7, [], b2)))).toEqual(['q1', 'q2']);
+    const b3: BoardState = { ...b1, placed: { ...b1.placed, q2: [WOLF_EMPLOYER, A3] } };
+    expect(ids(visibleQuestions(cc, ctx(7, [], b3)))).toEqual(['q1', 'q2', 'q2b']);
     // A later day keeps the order in which the questions came up.
-    expect(ids(visibleQuestions(cc, ctx(10, [], b2)))).toEqual(['q1', 'q2', 'q2b', 'q3']);
+    expect(ids(visibleQuestions(cc, ctx(10, [], b3)))).toEqual(['q1', 'q2', 'q2b', 'q3', 'q5']);
   });
 
   it('neue Fragen des Tages ohne after kommen als Zettel', () => {
     expect(ids(newQuestionsOfDay(content, 7))).toEqual(['q1']);
-    expect(ids(newQuestionsOfDay(content, 10))).toEqual(['q3']);
+    expect(ids(newQuestionsOfDay(content, 10))).toEqual(['q3', 'q5']);
     expect(ids(newQuestionsOfDay(content, 8))).toEqual([]);
   });
 });
@@ -94,8 +101,10 @@ describe('Inhalt der Hand', () => {
     const filed = [...filedBefore(7), '7-3'];
     const b: BoardState = { ...EMPTY_BOARD, placed: { q1: [ES118] } };
     expect(keys(hand(content, ctx(7, filed, b)))).toEqual([WOLF_EMPLOYER]);
-    // q3 on day 10: 10-4 filed, the two given stamps hang already.
-    expect(keys(hand(content, ctx(10, [...filedBefore(10), '10-4'], b)))).toEqual([WOLF_EMPLOYER, STAMP_10_4]);
+    // q3 on day 10: 10-4 filed, the two given stamps hang already; q5 with the line from 5-3.
+    expect(keys(hand(content, ctx(10, [...filedBefore(10), '10-4'], b)))).toEqual([WOLF_EMPLOYER, STAMP_10_4, KUNDE_SEIT]);
+    // A hunch lies in the hand once Daniel has it (SPEC 7.6).
+    expect(keys(hand(content, { ...ctx(10, [...filedBefore(10), '10-4'], b), hunches: ['A1'] }))).toContain(A1);
   });
 
   it('ein Hinweis zu zwei offenen Fragen liegt nur einmal in der Hand', () => {
@@ -109,7 +118,9 @@ describe('Inhalt der Hand', () => {
 
   it('pin: kommt nicht von selbst, nur angeheftet', () => {
     const c = clone(rawContentFiles()[0]!.data) as any;
-    c.days.find((d: any) => d.day === 10).questions[0].clues[2].source = 'pin';
+    const q3 = c.days.find((d: any) => d.day === 10).questions[0];
+    q3.clues[2].source = 'pin';
+    q3.clues = q3.clues.filter((x: any) => !x.hunch);
     const cc = loadContent(c);
     const filed = [...filedBefore(10), '10-4'];
     expect(keys(hand(cc, ctx(10, filed)))).not.toContain(STAMP_10_4);
@@ -154,16 +165,20 @@ describe('Zuordnen', () => {
     expect(col.map((c) => c.group)).toEqual(['Eventservice GmbH']);
     expect(col[0]!.questions.map((q) => [q.question.id, q.answered, q.have, q.total])).toEqual([
       ['q1', true, 2, 2],
-      ['q2', false, 0, 1],
+      ['q2', false, 0, 2],
     ]);
     const r2 = placeClue(content, r.state, WOLF_EMPLOYER, 'q2');
-    expect(r2.result).toBe('answered');
+    expect(r2.result).toBe('placed');
+    const r3 = placeClue(content, { ...r2.state, evenings: {} }, A3, 'q2');
+    // Without A3 from the Beisl (day 8) the card is not in the hand.
+    expect(r3.result).toBe('invalid');
   });
 
   it('q3 an Tag 10 mit dem Kanzleistempel aus 10-4', () => {
     const s0 = gameAt(content, 10, [...filedBefore(10), '10-4']);
     expect(wall(content, boardContext(s0)).find((c) => c.group === 'Pernold & Partner')!.questions[0]!.have).toBe(2);
-    expect(placeClue(content, s0, STAMP_10_4, 'q3').result).toBe('answered');
+    // q3 needs the hunch A1 from Schmähtandler as well (akt1 0.8.0).
+    expect(placeClue(content, s0, STAMP_10_4, 'q3').result).toBe('placed');
     expect(clueValue(content, { case: '10-4', field: 'representative' })).toBe('Pernold & Partner Steuerberatung');
   });
 
@@ -308,17 +323,23 @@ describe('Durchschläge', () => {
 });
 
 describe('Lade', () => {
-  it('Zettel mit keep: drawer erst, wenn sie gezeigt sind (an Tag 10 am Tagesende)', () => {
-    expect(drawerNotes(content, { day: 9 })).toEqual([]);
-    expect(drawerNotes(content, { day: 10 })).toEqual([]);
-    const events = content.days.find((d) => d.day === 10)!.storyEvents;
-    const kept = events.flatMap((e, i) => (e.type === 'note' && e.keep === 'drawer' ? [i] : []));
-    expect(drawerNotes(content, { day: 10, eventsShown: { 10: [kept[0]!] } })).toHaveLength(1);
-    const notes = drawerNotes(content, { day: 10, eventsShown: { 10: kept } });
-    expect(notes).toHaveLength(2);
-    expect(notes.every((n) => n.day === 10 && n.keep === 'drawer')).toBe(true);
+  it('Zettel mit keep: drawer vom Morgen gleich, die vom Tagesende erst, wenn sie gezeigt sind', () => {
+    // Akt I 0.8.0: Notizbuch and Beurteilung come with the day card of day 9.
+    expect(drawerNotes(content, { day: 8 })).toEqual([]);
+    const morning = drawerNotes(content, { day: 9 });
+    expect(morning).toHaveLength(2);
+    expect(morning.every((n) => n.day === 9 && n.keep === 'drawer')).toBe(true);
+    // A fixture with the two notes at the end of day 9.
+    const c = clone(rawContentFiles()[0]!.data) as any;
+    const events = c.days.find((d: any) => d.day === 9).storyEvents;
+    const kept: number[] = events.flatMap((e: any, i: number) => (e.type === 'note' && e.keep === 'drawer' ? [i] : []));
+    for (const i of kept) events[i].at = 'end';
+    const cc = loadContent(c);
+    expect(drawerNotes(cc, { day: 9 })).toEqual([]);
+    expect(drawerNotes(cc, { day: 9, eventsShown: { 9: [kept[0]!] } })).toHaveLength(1);
+    expect(drawerNotes(cc, { day: 9, eventsShown: { 9: kept } })).toHaveLength(2);
     // Next day they are there anyway.
-    expect(drawerNotes(content, { day: 11 })).toHaveLength(2);
+    expect(drawerNotes(cc, { day: 10 })).toHaveLength(2);
   });
 });
 
@@ -388,9 +409,15 @@ describe('ganzer Akt mit Pinnwand', () => {
       s = nextDay(content, s);
     }
     expect(seen[6]).toEqual(['q1', 'q2']);
-    // Akt I 0.4.0: q4 follows q3 on day 10.
-    expect(seen[9]).toEqual(['q1', 'q2', 'q3', 'q4']);
-    expect(wall(content, boardContext(s)).flatMap((c) => c.questions.map((q) => q.answered))).toEqual([true, true, true, true]);
+    // Akt I 0.8.0: q2, q3 and q5 need hunches from talks in the Beisl; this run only hears the openings,
+    // so only q1 is answered and q4 (after q3) never comes up.
+    expect(seen[9]).toEqual(['q1', 'q2', 'q3', 'q5']);
+    expect(wall(content, boardContext(s)).flatMap((c) => c.questions.map((q) => [q.question.id, q.answered]))).toEqual([
+      ['q1', true],
+      ['q2', false],
+      ['q3', false],
+      ['q5', false],
+    ]);
   });
 });
 

@@ -23,7 +23,7 @@ import {
   type GameState,
 } from './game';
 import { getAkte } from './loader';
-import { clockOf, leaveOf, lightLevel, previousDay } from './metagame';
+import { clockOf, lightLevel, previousDay } from './metagame';
 import type { Content } from './types';
 
 /*
@@ -80,7 +80,7 @@ function playDay(content: Content, s: GameState, option: number): GameState {
 
 const endOf = (content: Content, s: GameState): DayEnd => {
   const end = clockOf(content, s);
-  const out: DayEnd = { day: s.day, end, late: end > leaveOf(content, s.day), light: lightLevel(content, end, s.day) };
+  const out: DayEnd = { day: s.day, end, late: s.late.includes(s.day), light: lightLevel(content, end, s.day) };
   if (eveningOf(content, s.day)?.beisl) {
     const i = arrivalSlot(content, s);
     out.arrival = i === null ? null : (beislOf(content, s.day)?.slots[i] ?? null);

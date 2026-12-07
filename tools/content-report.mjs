@@ -10,6 +10,8 @@
  * (normal und ausgeschlafen), Anwesenheit je Platz, Gespräche, Ahnungen und
  * Mosaik-IDs, dazu die vorläufigen Texte der Abende. Gerechnet wird jeder Abend
  * mit „Beisl“ und ohne fünftes Achterl, also ohne „ausgeschlafen“ und Kater.
+ * Ab 0.9.2 wird ohne Fehler gespielt: jede Bedingung `errors` ist erfüllt, die
+ * Fassungen für mehr Fehler stehen nur in der Liste der Bedingungen.
  */
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,7 +38,8 @@ const content = core.loadContentFiles(files.map((name) => ({ name, data: JSON.pa
 const ends = new Map(core.dayEnds(content).map((d) => [d.day, d]));
 /** Light level with a decimal comma (SPEC 7.10). */
 const lightText = (l) => (Math.round(l * 100) / 100).toLocaleString('de-AT');
-const endText = (e) => `${core.formatClock(e.end)}${e.late ? ' (nach Dienstschluss)' : ''}, Lichtstufe ${lightText(e.light)}`;
+const endText = (e) =>
+  `${core.formatClock(e.end)}${e.late ? ' (nach Dienstschluss)' : ''}, Lichtstufe ${lightText(e.light)}${e.arrival === undefined ? '' : `, Ankunft im Beisl ${e.arrival ?? 'zu spät'}`}`;
 /** A condition in short (SPEC 3, Bedingungen). */
 const cond = (c) =>
   'flag' in c ? `Merker ${c.flag}`
@@ -47,6 +50,7 @@ const cond = (c) =>
   : 'leak' in c ? `Mosaikstein ${c.leak}`
   : 'hunch' in c ? `Ahnung ${c.hunch}`
   : 'evening' in c ? `im Beisl an Tag ${c.evening}`
+  : 'errors' in c ? `Fehler an Tag ${c.errors.days[0]} bis ${c.errors.days[1]} höchstens ${c.errors.max}`
   : 'slot' in c ? `Platz ${c.slot}`
   : 'listening' in c ? (c.listening ? 'Hut eines Zuhörers hängt' : 'kein Hut eines Zuhörers')
   : 'loose' in c ? (c.loose ? 'fünftes Achterl' : 'ohne fünftes Achterl')

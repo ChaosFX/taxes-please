@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { advanceDay, beginWork, canGoToBeisl, chooseEvening, chooseEvent, dueDeskEvents, finishPrologue, nextMorning, pendingEventCard, settleEvening, showDeskEvent, type GameState } from '../../src/core/game';
+import { advanceDay, beginWork, dayInfo, canGoToBeisl, chooseEvening, chooseEvent, dueDeskEvents, finishPrologue, nextMorning, pendingEventCard, settleEvening, showDeskEvent, type GameState } from '../../src/core/game';
 import { answerDialog, leaveBeisl, replayEvening } from '../../src/core/evening';
 import { join } from 'node:path';
 import { loadContentFiles, type ContentFile } from '../../src/core/loader';
@@ -45,9 +45,15 @@ export function begin(content: Content, s: GameState, option = 0): GameState {
   return beginWork(s, content);
 }
 
-/** Closes every event due at the desk, in order (as the player would click „Weiter“). */
-export function settle(content: Content, s: GameState): GameState {
-  for (let due = dueDeskEvents(content, s); due.length; due = dueDeskEvents(content, s)) s = showDeskEvent(content, s, due[0]!);
+/**
+ * Closes every event due at the desk, in order (as the player would click
+ * „Weiter“). An event card at the desk gets option `option` (default the first).
+ */
+export function settle(content: Content, s: GameState, option = 0): GameState {
+  for (let due = dueDeskEvents(content, s); due.length; due = dueDeskEvents(content, s)) {
+    const i = due[0]!;
+    s = dayInfo(content, s.day).storyEvents[i]!.type === 'event' ? chooseEvent(content, s, i, option) : showDeskEvent(content, s, i);
+  }
   return s;
 }
 

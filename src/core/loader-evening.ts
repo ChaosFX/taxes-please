@@ -66,9 +66,22 @@ export function checkNewForm(
   g: Givers,
   cond: Condition,
   where: string,
-  at: { day: number; evening: Beisl | null },
+  at: { day: number; evening: Beisl | null; end?: boolean },
   problems: string[],
 ): boolean {
+  if ('errors' in cond) {
+    const [from, to] = cond.errors.days;
+    const { max } = cond.errors;
+    if (!Number.isInteger(from) || !Number.isInteger(to)) problems.push(`${where}: errors.days braucht zwei ganze Zahlen`);
+    else if (from > to) problems.push(`${where}: errors.days von Tag ${from} liegt nach bis Tag ${to}`);
+    else {
+      for (const d of [from, to]) if (!c.days.some((x) => x.day === d)) problems.push(`${where}: errors.days nennt Tag ${d}, den es nicht gibt`);
+      if (to > at.day) problems.push(`${where}: errors.days reicht bis Tag ${to}, nach Tag ${at.day}`);
+      else if (to === at.day && !at.evening && !at.end) problems.push(`${where}: errors.days reicht bis Tag ${to}, das geht am selben Tag nur mit at „end“ oder im Abend`);
+    }
+    if (!Number.isInteger(max) || max < 0) problems.push(`${where}: errors.max ${max} ist keine ganze Zahl ab 0`);
+    return true;
+  }
   if ('trust' in cond) {
     const [fig, n] = cond.trust;
     if (!c.figures?.some((f) => f.id === fig)) problems.push(`${where}: trust nennt die unbekannte Figur ${fig}`);
