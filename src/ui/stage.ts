@@ -35,10 +35,11 @@ export const RIGHT_RAIL: Rect = { x: 1250, y: 0, w: 190, h: STAGE_H };
 
 /** Places in the rails. */
 export const SLOTS = {
-  inbox: { x: 16, y: 40, w: 168, h: 158 },
-  codex: { x: 16, y: 222, w: 168, h: 200 },
-  calendar: { x: 16, y: 444, w: 168, h: 136 },
-  calculator: { x: 16, y: 602, w: 168, h: 190 },
+  /** The banker's lamp stands above the inbox at the back edge of the desk (SPEC 7.10), so the rail starts lower. */
+  inbox: { x: 16, y: 84, w: 168, h: 158 },
+  codex: { x: 16, y: 256, w: 168, h: 186 },
+  calendar: { x: 16, y: 452, w: 168, h: 136 },
+  calculator: { x: 16, y: 600, w: 168, h: 190 },
   /** Cork board at the top of the right rail, from `unlock: pinboard` (SPEC 7.1, 7.6). */
   pinboard: { x: 1262, y: 14, w: 166, h: 150 },
   /** Phone and wall clock share the row below the pinboard (SPEC 7.9): neither takes anything. */
@@ -72,7 +73,7 @@ export interface Zone {
 export const ZONES: readonly Zone[] = [
   { name: 'pocket', rect: null, accepts: ['paper'] },
   { name: 'inbox', rect: SLOTS.inbox, accepts: [] },
-  { name: 'tools', rect: { x: 0, y: 206, w: LEFT_RAIL.w, h: STAGE_H - 206 }, accepts: ['codex', 'calendar', 'calculator'] },
+  { name: 'tools', rect: { x: 0, y: 250, w: LEFT_RAIL.w, h: STAGE_H - 250 }, accepts: ['codex', 'calendar', 'calculator'] },
   { name: 'pad', rect: PAD, accepts: ['folder', 'paper', 'codex', 'calendar', 'calculator', 'newspaper'] },
   { name: 'rack', rect: SLOTS.rack, accepts: [] },
   { name: 'outbox', rect: SLOTS.outbox, accepts: ['folder'] },
