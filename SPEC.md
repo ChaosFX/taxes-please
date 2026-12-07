@@ -1,6 +1,6 @@
 # Taxes Please – Spezifikation Akt I (Tag 1 bis 10)
 
-Stand: 07.12.2026 · Version 0.9.0 (Entwurf) · passt zu `content/akt1.json` Version 0.7.0, `content/ui.json` Version 0.8.0 und `content/kalender.json` Version 0.1.0
+Stand: 07.12.2026 · Version 0.9.0 · passt zu `content/akt1.json` Version 0.7.0, `content/ui.json` Version 0.8.0 und `content/kalender.json` Version 0.1.0
 
 Ein Lernspiel im Stil von Papers Please: Der Spieler sitzt als Sachbearbeiter Daniel Winkler in einem fiktiven Wiener Finanzamt, prüft Papierakten nach einem Steuerrechts-Kodex, der täglich wächst, und stempelt Entscheidungen. Ziel ist, österreichisches Steuerrecht für die Dienstprüfung zu lernen und anderen zu vermitteln.
 
@@ -12,7 +12,7 @@ Diese Version umfasst den ganzen Akt I: zehn Spieltage mit 48 Akten, 6 Folgeakte
 - **Figuren, Ahnungen, Tonwörter** (Abschnitt 3): `figures` und `hunches` je Akt-Datei, `texts.tones`. Gespräche bestehen aus Knoten mit Antworten. Der Code kennt keine Figur.
 - **Vertrauen, Mosaik und Verstoß** (Abschnitte 3 und 9): Vertrauen je Figur, Mosaik (`leak`) und Verstoß (`breach`) entstehen aus den Antworten. Mosaik und Verstoß sind verdeckt und haben in dieser Version nur über Bedingungen eine Wirkung.
 - **Bierdeckel** (7.9, 7.11): Nach einem Abend im Beisl steckt am nächsten Morgen der Bierdeckel an der Stelle der Zuhause-Karte.
-- **Uhr** (Abschnitt 3): `clock.startRested` (ausgeschlafen nach einem Heimabend), `clock.unnecessaryErgaenzungTime` (nur ein unnötiges Ergänzungsersuchen kostet Zeit, Akt I setzt `ergaenzungTime` auf 0), `clock.hangoverTime` (Kater nach dem fünften Achterl), `metagame.beisl` mit Heimweg und Stunden-Plätzen.
+- **Uhr** (Abschnitt 3, die Zahlen in Akt I sind vorläufig und werden nach dem ersten Durchspielen eingestellt): `clock.startRested` (ausgeschlafen nach einem Heimabend), `clock.unnecessaryErgaenzungTime` (nur ein unnötiges Ergänzungsersuchen kostet Zeit, Akt I setzt `ergaenzungTime` auf 0), `clock.hangoverTime` (Kater nach dem fünften Achterl), `metagame.beisl` mit Heimweg und Stunden-Plätzen.
 - **Bedingungen** um `trust`, `leak`, `hunch` und `evening` erweitert, im Abend zusätzlich `slot`, `listening` und `loose` (Abschnitt 3).
 - **Ahnungen an der Pinnwand** (Abschnitte 3 und 7.6): Ahnungen liegen ab `unlock: pinboard` in der Hand. Fragen dürfen `{ "hunch": … }` als Hinweis haben, brauchen aber mindestens einen Hinweis aus einer Akte.
 - Inhalt: `akt1.json` 0.7.0, `ui.json` 0.8.0 (neue Bereiche `evening` und `beisl`, neue `aria`-Schlüssel).

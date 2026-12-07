@@ -1,6 +1,6 @@
 # Auftrag 10: Abend im Beisl
 
-Stand: 07.12.2026 · **Entwurf, noch nicht freigegeben** · gehört zu SPEC 0.9.0, Abschnitte 3, 4, 7.6, 7.9, 7.11, 9, 10, 11 und 12 · baut auf Auftrag 09 auf · Inhalte: `akt1.json` 0.7.0, `ui.json` 0.8.0, `kalender.json` 0.1.0 unverändert
+Stand: 07.12.2026 · freigegeben von Dominik am 07.12.2026 (Kehrwisch als Figur ja, Zeitkosten vorläufig) · gehört zu SPEC 0.9.0, Abschnitte 3, 4, 7.6, 7.9, 7.11, 9, 10, 11 und 12 · baut auf Auftrag 09 auf · Inhalte: `akt1.json` 0.7.0, `ui.json` 0.8.0, `kalender.json` 0.1.0 unverändert
 
 Die Inhalte liegen auf dem Branch `auftrag-10-abend-im-beisl`, weil der heutige Code `evening`, `figures`, `hunches`, `texts.tones`, `metagame.beisl` und die neuen Felder von `clock` nicht kennt (die Schemas sind strikt). Arbeite auf diesem Branch und merge erst, wenn alles grün ist.
 
@@ -13,7 +13,7 @@ Das Metagame heißt seit dem 05.12.2026 „Amt und Beisl“: tagsüber das Amt, 
 3. **Dialogfenster** mit Portrait-Platzhalter, Tonwörtern als Antworten und Vertrauen als Kreidestriche auf einer Schiefertafel.
 4. **Verdeckte Werte:** Vertrauen je Figur, Mosaiksteine (nur, solange der Hut einer zuhörenden Figur hängt) und Verstöße. Sie entstehen aus den Antworten und wirken in dieser Version nur über Bedingungen.
 5. **Bierdeckel** am Ende des Abends, am nächsten Morgen an der Stelle der Zuhause-Karte. **Ahnungen** fliegen in die Hand und liegen ab Tag 7 an der Pinnwand.
-6. **Uhr:** Nur ein unnötiges Ergänzungsersuchen kostet noch Zeit („schnell heißt richtig“), dazu „ausgeschlafen“ und „Kater“.
+6. **Uhr:** Nur ein unnötiges Ergänzungsersuchen kostet noch Zeit („schnell heißt richtig“), dazu „ausgeschlafen“ und „Kater“. Die Zahlen in `akt1.json` sind vorläufig. Dominik stellt sie nach dem ersten Durchspielen ein, der Code darf deshalb keine dieser Zahlen voraussetzen.
 
 In Akt I haben vorerst nur zwei Tage einen Abend: Tag 4 (Heimabend, im Beisl ist nichts los) und Tag 5 (großer Abend mit Pepi, Schweiger, Schmähtandler und Kehrwisch). Die übrigen Abende kommen mit dem Neubau von Akt I. Die neuen Texte sind alle `provisional`. Andere Texte von Akt I nennen noch Sedlak, Gerri, Johanna und Mia, das ist bekannt und wird mit dem Neubau ersetzt.
 
