@@ -159,9 +159,14 @@ describe('Uhr ab 0.9.0 (SPEC 3, 4b)', () => {
   });
 
   it('ohne evening am Vortag kein „ausgeschlafen“', () => {
+    // Akt I 0.8.0 has an evening on every day; a fixture without one on day 3.
+    const c = raw();
+    delete c.days.find((d: any) => d.day === 3).evening;
+    const other = loadContent(c);
     expect(day4.day).toBe(4);
-    expect(content.days.find((d) => d.day === 3)!.evening).toBeUndefined();
-    expect(formatClock(clockOf(content, { ...day4, results: day4.results.filter((x) => x.day !== 4) }))).toBe('7:30');
+    const morning = { ...day4, results: day4.results.filter((x) => x.day !== 4), evenings: { ...day4.evenings, 3: { choice: 'home' as const } } };
+    expect(formatClock(clockOf(other, morning))).toBe('7:30');
+    expect(formatClock(clockOf(content, morning))).toBe('7:00');
   });
 
   it('nach dem fünften Achterl dauert die erste Akte von Tag 6 eine Viertelstunde länger (Kater)', () => {
@@ -285,6 +290,31 @@ describe('Gaststube an Tag 5 (SPEC 11)', () => {
     expect(r(s).offered).toBe(false);
   });
 
+  it('Bierdeckel: Striche für jedes Achterl, das Daniel bekommen hat, auch ein fünftes ohne weiteres Gespräch (ab 0.9.1)', () => {
+    const mat = (s: GameState) => {
+      const t = settleEvening(content, leaveBeisl(content, s));
+      return beerMat(content, t, 5)!.drunk;
+    };
+    // Schmähtandler's round gives the fifth after one talk: two strokes.
+    let s = rested5;
+    for (let i = 0; i < 3; i++) s = readNewspaper(content, s);
+    s = talk(s, 'schmaehtandler', 1, 3, 0);
+    expect(r(s).drunk).toBe(1);
+    expect(mat(s)).toBe(2);
+    // Four talks, the round among them: five strokes, though there was no talk after the fifth.
+    let t = talk(rested5, 'pepi', 3, 3);
+    t = talk(t, 'schweiger', 3, 1);
+    t = readNewspaper(content, t);
+    t = talk(t, 'schmaehtandler', 1, 3, 0);
+    t = talk(t, 'pepi', 2);
+    expect(r(t).drunk).toBe(4);
+    expect(r(t).fifth).toBe(true);
+    expect(mat(t)).toBe(5);
+    // Never more than glasses + 1.
+    const glasses = content.metagames![0]!.metagame.beisl!.glasses;
+    expect(mat(t)).toBeLessThanOrEqual(glasses + 1);
+  });
+
   it('Pepis Ahnung A2 kommt am Stammtisch nur bei Vertrauen 2', () => {
     let s = talk(rested5, 'pepi', 0, 2); // trust 1 → 2 → 2.5
     expect(standing(content, s).trust.pepi).toBe(2.5);
@@ -305,7 +335,7 @@ describe('Gaststube an Tag 5 (SPEC 11)', () => {
     s = readNewspaper(content, readNewspaper(content, s));
     s = nextMorning(content, settleEvening(content, leaveBeisl(content, talk(s, 'pepi', 2, 0))));
     s = work(content, begin(content, s));
-    s = begin(content, advanceDay(content, s));
+    s = begin(content, nextMorning(content, chooseEvening(content, advanceDay(content, s), 'home')));
     expect(s.day).toBe(7);
     expect(s.tools).toContain('pinboard');
     const cards = hand(content, gameBoard(content, s));
@@ -328,16 +358,17 @@ describe('Gaststube an Tag 5 (SPEC 11)', () => {
   });
 
   it('Bierdeckel: Strichliste, höchstens vier Stichworte nach Vorrang, mit M1 steht „Wirte“ drauf', () => {
+    // Akt I 0.8.0: Schmähtandler's node c gives A1, so „Berni“ ranks with the hunches.
     let s = talk(rested5, 'pepi', 0, 2); // Wirte (no mosaic), Hirschen
     s = talk(s, 'schweiger', 2, 0, 0); // Lade, Wände
     s = readNewspaper(content, s);
     s = talk(s, 'pepi', 2, 0); // Eventservice? (hunch)
-    s = talk(s, 'schmaehtandler', 0, 2, 0); // Runde KR, Wirte (loose, M1), Berni
+    s = talk(s, 'schmaehtandler', 0, 2, 0); // Runde KR, Wirte (loose, M1), Berni (hunch A1)
     s = talk(s, 'kehrwisch', 1, 0); // Miete Mo
     const e = r(s);
     expect(e.over).toBe(true);
     expect(e.drunk).toBe(5);
-    expect(e.mat).toEqual(['Wirte', 'Hirschen', 'Lade', 'Eventservice?']);
+    expect(e.mat).toEqual(['Wirte', 'Hirschen', 'Eventservice?', 'Berni']);
     expect(settleEvening(content, s).phase).toBe('mat');
   });
 
@@ -473,6 +504,11 @@ describe('Der Code kennt keine Figur, keinen Platz und keine Uhrzeit des Beisl (
       { id: 'gast', name: 'Herr Huber', short: 'Huber', role: 'Gast', initials: 'HH', color: '#335577', trust: 2, hat: { shape: 'schirm', label: 'Schirm' }, listens: true },
     ];
     c.hunches = [{ id: 'X1', from: 'gast', text: 'Eine Ahnung.' }];
+    // Without the figures of Akt I there are no hunches A1 to A4 and no mosaic stones: no question or event may ask for them.
+    for (const d of c.days) {
+      for (const q of d.questions ?? []) q.clues = q.clues.filter((x: any) => !x.hunch);
+      d.storyEvents = d.storyEvents.filter((e: any) => !/"(leak|hunch|trust)"/.test(JSON.stringify(e.condition ?? {})));
+    }
     c.texts.tones = { laut: 'laut', leise: 'leise' };
     const m = c.metagame;
     m.clock.startRested = '06:00';
@@ -547,13 +583,20 @@ describe('Bierdeckel am Morgen (SPEC 7.9)', () => {
   });
 
   it('nach einem Heimabend bleibt die Zuhause-Karte; ein späterer Zettel mit keep home löst den Bierdeckel ab', () => {
-    let s = summaryOf(5, { 4: 'home' });
-    s = nextMorning(content, chooseEvening(content, advanceDay(content, s), 'home'));
-    expect(keepsake(content, s)?.kind).toBe('note');
-    const c = raw();
-    c.days.find((d: any) => d.day === 6).storyEvents.push({ type: 'note', from: 'Mia', text: 'Neue Zeichnung.', keep: 'home' });
-    const other = loadContent(c);
+    // Akt I 0.8.0 has no note with keep „home“; a fixture with one on day 4 and one on day 6.
+    const withNotes = (later: boolean) => {
+      const c = raw();
+      c.days.find((d: any) => d.day === 4).storyEvents.push({ type: 'note', from: 'Nachbarin', text: 'Gute Nacht.', keep: 'home' });
+      if (later) c.days.find((d: any) => d.day === 6).storyEvents.push({ type: 'note', from: 'Nachbarin', text: 'Neue Nachricht.', keep: 'home' });
+      return loadContent(c);
+    };
+    const one = withNotes(false);
+    let s = summaryOf(5, { 4: 'home' }, one);
+    s = nextMorning(one, chooseEvening(one, advanceDay(one, s), 'home'));
+    expect(keepsake(one, s)).toMatchObject({ kind: 'note', note: { text: 'Gute Nacht.' } });
+    expect(keepsake(one, morning6(one))).toEqual({ kind: 'mat', day: 5 });
+    const other = withNotes(true);
     const later = beginWork(morning6(other), other);
-    expect(keepsake(other, later)).toMatchObject({ kind: 'note', note: { text: 'Neue Zeichnung.' } });
+    expect(keepsake(other, later)).toMatchObject({ kind: 'note', note: { text: 'Neue Nachricht.' } });
   });
 });

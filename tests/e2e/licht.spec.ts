@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SMOKE, enter, key, openAkte, solutionFor, startAtDay } from './helpers';
+import { SMOKE, enter, filedOn, key, oneHourOn, openAkte, solutionFor, startAtDay } from './helpers';
 
 /*
  * Wiener Noir (SPEC 7.10, 11, Auftrag 09): das Licht folgt der Wanduhr, die
  * Lichtebenen nehmen nichts an, am Tisch gibt es keine Systemschrift und keine
- * weiße Button-Fläche. Kurz gehalten: Tag 9 mit 9-1 bis 9-4 im Ausgangskorb.
+ * weiße Button-Fläche. Kurz gehalten: Tag 9 mit 9-1 bis 9-4 und einer Stunde mehr im Ausgangskorb.
  */
 
 const light = (page: Page) => page.evaluate(() => Number(document.documentElement.dataset.light));
@@ -12,10 +12,10 @@ const light = (page: Page) => page.evaluate(() => Number(document.documentElemen
 const shown = (page: Page) => page.evaluate(() => Number(getComputedStyle(document.documentElement).getPropertyValue('--light')));
 const paperColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim());
 
-/** Tag 9 mit Option 2 der Ereigniskarte und 9-1 bis 9-4 abgelegt: 14:30 (das nötige Ergänzungsersuchen bei 9-2 kostet ab 0.9.0 keine Zeit). */
+/** Tag 9 mit 9-1 bis 9-4 und einer Stunde mehr abgelegt: 14:30 (das nötige Ergänzungsersuchen bei 9-2 kostet ab 0.9.0 keine Zeit). */
 async function day9(page: Page, effects: 'aus' | 'voll' = 'aus') {
-  const done = ['9-1', '9-2', '9-3', '9-4'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
-  await startAtDay(page, 9, { card: 1, queue: ['9-5', '9-6'], results: done, pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects });
+  const done = [...filedOn(['9-1', '9-2', '9-3', '9-4'], 9), ...oneHourOn(9)];
+  await startAtDay(page, 9, { queue: ['9-5', '9-6'], results: done, pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects });
   await key(page, 'begin').click();
   await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '14:30');
 }
@@ -49,8 +49,8 @@ test('Licht rückt beim Ablegen weiter, bei „aus“ ohne Übergang, Regen nur 
 
 test('Regen ab Stufe 1,5 nur bei „voll“, das Licht wandert dort langsam', async ({ page }) => {
   // After „Bleiben“ at 16:00 two more Akten: 9-6 ends at 16:30 (level 1.47, no rain yet), 10-1 later; a third keeps the desk.
-  const done = ['9-1', '9-2', '9-3', '9-4', '9-5'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
-  await startAtDay(page, 9, { card: 1, queue: ['9-6', '10-1', '10-2'], results: done, effects: 'voll', meta: { closingAsked: { day: 9, answer: 'overtime' } } });
+  const done = [...filedOn(['9-1', '9-2', '9-3', '9-4', '9-5'], 9), ...oneHourOn(9)];
+  await startAtDay(page, 9, { queue: ['9-6', '10-1', '10-2'], results: done, effects: 'voll', meta: { closingAsked: { day: 9, answer: 'overtime' } } });
   await key(page, 'begin').click();
   await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:00');
   for (const at of ['16:30', null]) {

@@ -13,19 +13,29 @@ import { BASE_PATH } from './tests/e2e/base-path';
 
 const viewport = { width: 1440, height: 900 };
 
+/** Screenshots (SPEC 10) only on request: `npm run screenshots` sets SCREENSHOTS=1. */
+const screenshots = !!process.env.SCREENSHOTS;
+/** A push to main may retry once; a pull request fails at once (Auftrag 11: fail fast). */
+const retryOnMain = !!process.env.CI && process.env.GITHUB_EVENT_NAME === 'push';
+
 export default defineConfig({
   testDir: 'tests/e2e',
-  // CI runners are slower and share their CPU: one retry, reported as „flaky“.
-  retries: process.env.CI ? 1 : 0,
-  // Trace of the retry run lands in test-results/ and is uploaded by the CI on failure.
-  use: { baseURL: `http://localhost:4173${BASE_PATH}`, viewport, trace: 'on-first-retry' },
+  // Fail fast: a short test hangs at most 30 s, a single step at most 10 s.
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  // A broken content breaks many tests at once: stop after a few (the report names them).
+  maxFailures: process.env.CI ? 5 : 0,
+  retries: retryOnMain ? 1 : 0,
+  // Trace of a failing test lands in test-results/ and is uploaded by the CI on failure.
+  use: { baseURL: `http://localhost:4173${BASE_PATH}`, viewport, trace: 'retain-on-failure', actionTimeout: 10_000 },
+  testIgnore: screenshots ? undefined : /screenshots\.spec\.ts/,
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport }, testIgnore: /screenshots\.spec\.ts/ },
     // WebKit paints without GPU on Linux and at times stops painting on CI runners,
     // so it runs only the smoke set (tests tagged @smoke). A hang fails after two
     // minutes and is not retried.
-    { name: 'webkit', grep: /@smoke/, timeout: 120_000, retries: 0, use: { ...devices['Desktop Safari'], viewport } },
+    { name: 'webkit', grep: /@smoke/, timeout: 60_000, retries: 0, use: { ...devices['Desktop Safari'], viewport } },
   ],
   webServer: {
     command: `npm run build && npx vite preview --port 4173 --strictPort --base ${BASE_PATH}`,

@@ -1,5 +1,9 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { caseToAkte, followUpToAkte, rulesOf } from '../../src/core/loader';
+import { conditionMet } from '../../src/core/metagame';
+import type { Standing } from '../../src/core/evening';
 import type { Akte, Case } from '../../src/core/types';
 import { realContent } from './helpers';
 
@@ -69,5 +73,46 @@ describe('Inhalt content/*.json', () => {
   it('Akte 2-2, Tageszeitung verweist auf R3 und R5', () => {
     const k = content.cases.find((c) => c.id === '2-2')!;
     expect(k.type === 'werbungskosten' && k.positions[1]!.rules).toEqual(['R3', 'R5']);
+  });
+});
+
+describe('Neubau Akt I (SPEC 11, akt1 0.8.0)', () => {
+  const content = realContent();
+  const dir = join(__dirname, '..', '..', 'content');
+
+  it('kein Spieltext nennt Sedlak, Gerri, Johanna, Mia oder den Kindergarten (alle Inhaltsdateien)', () => {
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files.length).toBeGreaterThanOrEqual(3);
+    for (const f of files) {
+      const text = readFileSync(join(dir, f), 'utf8');
+      for (const word of [/Sedlak/, /Gerri/, /Johanna/, /\bMia\b/, /Kindergarten/]) expect(text, `${f}: ${word}`).not.toMatch(word);
+    }
+  });
+
+  it('alle zehn Tage haben einen Abend mit Beisl', () => {
+    expect(content.days.filter((d) => d.evening?.beisl).map((d) => d.day)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  const state = { results: [], flags: [], late: [], board: { placed: {}, pinned: [], seenClues: [], seenAnswers: [], misses: 0 } };
+  const now = (...leaks: string[]): Standing => ({ trust: {}, leaks: leaks.map((id) => ({ id, day: 7, slot: '16:00' })), breaches: 0, hunches: [] });
+
+  it('Z1: der Zettel nach der Folgeakte 7-3 an Tag 8 kommt nur mit M3', () => {
+    const z1 = content.days.find((d) => d.day === 8)!.storyEvents.find((e) => e.type === 'note' && 'at' in e && typeof e.at === 'object')!;
+    const cond = 'condition' in z1 ? z1.condition : undefined;
+    expect(cond).toBeDefined();
+    const filed = { ...state, results: [{ akteId: '7-3', day: 7, answer: { positions: {}, stamp: 'ergaenzung' as const }, errors: [] }] };
+    expect(conditionMet(content, filed, cond, now('M3'))).toBe(true);
+    expect(conditionMet(content, filed, cond, now('M1', 'M2'))).toBe(false);
+  });
+
+  it('Z2: Schmähtandlers Knoten a an Tag 8 nur mit M1 oder M2, sonst a2', () => {
+    const talk = content.days.find((d) => d.day === 8)!.evening!.beisl!.talks.find((t) => t.id === 't8-schmaehtandler')!;
+    expect(talk.start).toBe('a');
+    const a = talk.nodes.a!;
+    expect(a.skipTo).toBe('a2');
+    // The node is skipped (to a2) when its condition holds.
+    expect(conditionMet(content, state, a.skip, now('M1'))).toBe(false);
+    expect(conditionMet(content, state, a.skip, now('M2'))).toBe(false);
+    expect(conditionMet(content, state, a.skip, now('M3', 'M4'))).toBe(true);
   });
 });

@@ -378,7 +378,7 @@ function checkConditions(c: Content, scheduled: Map<string, number>): string[] {
         return [...followUps, ...d.cases].indexOf(akteId);
       };
       const walk = (cond: Condition): void => {
-        if (checkNewForm(c, g, cond, where, { day: d.day, evening: null }, problems)) return;
+        if (checkNewForm(c, g, cond, where, { day: d.day, evening: null, end: m === 'end' }, problems)) return;
         if ('flag' in cond) {
           if (!setters.some((s) => s.flag === cond.flag && before(s.at, here))) problems.push(`${where}: Merker „${cond.flag}“ wird vorher von keiner Ereigniskarte gesetzt`);
         } else if ('stamp' in cond) {

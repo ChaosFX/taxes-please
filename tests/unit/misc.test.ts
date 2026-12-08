@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { correctAnswer } from '../../src/core/evaluate';
 import { formatEuro } from '../../src/core/format';
-import { advanceDay, drawNext, fileCurrent, applyStamp, decidePosition, newGame, toolsUntil, type GameState } from '../../src/core/game';
+import { drawNext, fileCurrent, applyStamp, decidePosition, newGame, toolsUntil, type GameState } from '../../src/core/game';
 import { getAkte } from '../../src/core/loader';
 import { clearSave, hasSave, loadGame, SAVE_KEY, saveGame } from '../../src/core/save';
-import { MemoryStore, begin, realContent } from './helpers';
+import { MemoryStore, begin, nextDay, realContent } from './helpers';
 
 const content = realContent();
 
@@ -83,7 +83,7 @@ describe('Spielstände aus 0.2 (SPEC 9)', () => {
         s = applyStamp(content, s, s.current!.akteId === '3-4' ? stamp34 : a.stamp!);
         s = fileCurrent(content, s);
       }
-      if (d < 3) s = advanceDay(content, s);
+      if (d < 3) s = nextDay(content, s);
     }
     return s;
   }
@@ -147,7 +147,7 @@ describe('Spielstände aus 0.2 (SPEC 9)', () => {
     const { tools: _t, ...rest } = s;
     const loaded = load({ ...rest, version: 1 })!;
     expect(loaded).toEqual({ ...s, version: 2, tools: [] });
-    const next = advanceDay(content, loaded);
+    const next = nextDay(content, loaded);
     expect(next.day).toBe(4);
     expect(next.queue[0]).toBe('3-4/folge');
   });

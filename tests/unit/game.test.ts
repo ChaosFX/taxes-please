@@ -131,7 +131,7 @@ describe('Tagesablauf Akt I', () => {
     expect(advanceDay(content, s)).toBe(s);
   });
 
-  it('Werkzeuge: Kalender ab Tag 4, Markieren ab Tag 5, Pinnwand ab 7, Rechner ab 8, Lade am Ende von Tag 10, und sie bleiben', () => {
+  it('Werkzeuge: Kalender ab Tag 4, Markieren ab Tag 5, Pinnwand ab 7, Rechner ab 8, Lade an Tag 9, und sie bleiben', () => {
     let s = newGame(content);
     const tools: Record<number, string[]> = {};
     while (s.phase !== 'actEnd') {
@@ -143,8 +143,9 @@ describe('Tagesablauf Akt I', () => {
     expect(tools[5]).toEqual(['calendar', 'marking']);
     expect(tools[7]).toEqual(['calendar', 'marking', 'pinboard']);
     expect(tools[8]).toEqual(['calendar', 'marking', 'pinboard', 'calculator']);
-    // The drawer opens only at the end of day 10 (akt1 0.4.0, `at: "end"`).
-    expect(tools[10]).toEqual(['calendar', 'marking', 'pinboard', 'calculator']);
+    // The drawer opens on day 9 with the day card, after Wallner's talk (akt1 0.8.0).
+    expect(tools[9]).toEqual(['calendar', 'marking', 'pinboard', 'calculator', 'drawer']);
+    expect(tools[10]).toEqual(['calendar', 'marking', 'pinboard', 'calculator', 'drawer']);
     expect(s.tools).toEqual(['calendar', 'marking', 'pinboard', 'calculator', 'drawer']);
   });
 

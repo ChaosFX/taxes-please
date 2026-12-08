@@ -133,6 +133,24 @@ export function clockOf(content: Content, state: ClockState, day = state.day): n
   return q;
 }
 
+/**
+ * Time of the event cards with `at: "end"` chosen on `day`, in quarter hours.
+ * It moves the end of the day and the arrival in the Beisl but never makes
+ * Daniel late (SPEC 4d, ab 0.9.2).
+ */
+export function endEventTime(content: Content, state: Pick<ClockState, 'eventChoices'>, day: number): number {
+  let q = 0;
+  for (const [id, choice] of Object.entries(state.eventChoices)) {
+    if (choice === null) continue;
+    const card = eventCard(content, id);
+    if (card?.day === day && card.event.at === 'end') q -= card.event.options[choice]?.effects.time ?? 0;
+  }
+  return q;
+}
+
+/** The clock when the stack ran empty: without the event cards at the end of the day (SPEC 4d, ab 0.9.2). */
+export const clockAtStackEnd = (content: Content, state: ClockState, day = state.day): number => clockOf(content, state, day) - endEventTime(content, state, day);
+
 /** The parts of the state the evening reads, with empty defaults for states built without them. */
 function withDefaults(state: ClockState) {
   return { ...state, flags: state.flags ?? [], late: state.late ?? [], board: state.board ?? { placed: {}, pinned: [], seenClues: [], seenAnswers: [], misses: 0 } };
@@ -161,6 +179,7 @@ export function conditionMet(content: Content, state: ConditionState, cond: Cond
   if ('leak' in cond) return st().leaks.some((l) => l.id === cond.leak);
   if ('hunch' in cond) return st().hunches.includes(cond.hunch);
   if ('evening' in cond) return state.evenings?.[cond.evening]?.choice === 'beisl';
+  if ('errors' in cond) return errorsBetween(state.results, cond.errors.days) <= cond.errors.max;
   if ('slot' in cond || 'listening' in cond || 'loose' in cond) return false;
   if ('flag' in cond) return state.flags.includes(cond.flag);
   if ('stamp' in cond) return state.results.some((r) => r.akteId === cond.case && r.answer.stamp === cond.stamp);
@@ -172,6 +191,15 @@ export function conditionMet(content: Content, state: ConditionState, cond: Cond
   if ('not' in cond) return !conditionMet(content, state, cond.not, now);
   if ('all' in cond) return cond.all.every((c) => conditionMet(content, state, c, now));
   return cond.any.some((c) => conditionMet(content, state, c, now));
+}
+
+/**
+ * Errors of the day summaries of days `from` to `to` (SPEC 3, `errors`): an
+ * Akte counts on the day it was filed (a backlog Akte too), today with the
+ * Akten filed so far.
+ */
+export function errorsBetween(results: readonly CaseResult[], [from, to]: readonly [number, number]): number {
+  return results.reduce((n, r) => (r.day >= from && r.day <= to ? n + r.errors.length : n), 0);
 }
 
 /** True if a story event appears given its condition. */

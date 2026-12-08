@@ -1,20 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
-import { LONG, SMOKE, drawUntil, enter, fileAkte, freshStart, inboxCount, key, longTest, markKey, openAkte, playDay, pullOut, raw, solutionFor, solveNext, stampAkte, startAtDay, throughEvening, zoomNewspaper, newGame } from './helpers';
+import { LONG, SMOKE, closeDeskEvents, drawUntil, enter, fileAkte, freshStart, inboxCount, key, longTest, markKey, openAkte, playDay, pullOut, raw, solutionFor, solveNext, stampAkte, startAtDay, nextDay, zoomNewspaper, newGame } from './helpers';
 
 const FOLLOW_UP_DAYS: Record<number, string> = { 4: '3-4/folge', 5: '4-1/folge', 6: '5-3/folge', 7: '6-3/folge', 8: '7-3/folge', 10: '9-2/folge' };
 /** Events on the card of the day: those without `at` (later ones appear at the desk, Auftrag 07). */
 const eventsOf = (day: number): { type: string; feature?: string; at?: unknown }[] => raw.days.find((d: { day: number }) => d.day === day).storyEvents.filter((e: { at?: unknown }) => e.at === undefined);
 
 /**
- * Akt I all the way through (SPEC 11): once with the mouse by dragging (Akte onto the
- * pad, papers out of the pocket, Akte into the outbox), once with the keyboard only.
+ * Akt I all the way through (SPEC 11), once: day by day alternately with the mouse
+ * by dragging (Akte onto the pad, papers out of the pocket, Akte into the outbox)
+ * and with the keyboard only, with a reload every third day. Every day ends with
+ * its evening: home, on day 5 and 9 the Beisl, home right after the opening.
  */
-for (const way of ['drag', 'keys'] as const) {
-test(`Akt I richtig durchspielen (${way === 'drag' ? 'Maus mit Ziehen' : 'nur Tastatur'}) mit Neuladen: null Fehler an allen zehn Tagen, dann „Ende von Akt I“`, LONG, async ({ page }) => {
+test('Akt I richtig durchspielen, abwechselnd Maus mit Ziehen und nur Tastatur, mit Neuladen: null Fehler an allen zehn Tagen, dann „Ende von Akt I“', LONG, async ({ page }) => {
   longTest(300_000);
   await freshStart(page);
   await newGame(page);
   for (let day = 1; day <= 10; day++) {
+    const way = day % 2 ? 'drag' : 'keys';
     await expect(page.locator('.day-card h1')).toHaveText(`Tag ${day}`);
     // Story events of the day appear as in the JSON.
     const events = eventsOf(day);
@@ -26,10 +28,7 @@ test(`Akt I richtig durchspielen (${way === 'drag' ? 'Maus mit Ziehen' : 'nur Ta
     await expect(page.getByTestId('errors-total')).toHaveText('Keine Fehler.');
     await expect(page.locator('.result')).toHaveCount(raw.days[day - 1].cases.length + (FOLLOW_UP_DAYS[day] ? 1 : 0));
     if (FOLLOW_UP_DAYS[day]) await expect(page.locator('.result').first()).toHaveAttribute('data-akte', FOLLOW_UP_DAYS[day]!);
-    await key(page, 'advance').click();
-    // Day 4 home, day 5 in the Beisl, home right after the opening (Auftrag 10).
-    if (day === 4) await throughEvening(page, 'home', way);
-    if (day === 5) await throughEvening(page, 'beisl', way);
+    await nextDay(page, day === 5 || day === 9 ? 'beisl' : 'home', way);
   }
   await expect(page.locator('.screen.finished h1')).toHaveText('Ende von Akt I');
   const rows = page.locator('.overview tbody tr');
@@ -40,11 +39,10 @@ test(`Akt I richtig durchspielen (${way === 'drag' ? 'Maus mit Ziehen' : 'nur Ta
   await key(page, 'continue').click();
   await expect(page.locator('.screen.finished h1')).toHaveText('Ende von Akt I');
 });
-}
 
-/** Plays the day starting at `day`, `wrong` for one Akte; returns the error lines of that Akte. */
+/** Day `day` with only the Akte `akteId` in the stack, `wrong` for it; returns its error lines. */
 async function oneWrong(page: Page, day: number, akteId: string, wrong: (s: ReturnType<typeof solutionFor>) => ReturnType<typeof solutionFor>) {
-  await startAtDay(page, day);
+  await startAtDay(page, day, { queue: [akteId] });
   await playDay(page, { answer: (id) => (id === akteId ? wrong(solutionFor(id)) : solutionFor(id)) });
   await expect(page.getByTestId('errors-total')).toHaveText('Fehler heute: 1');
   return page.locator(`.result[data-akte="${akteId}"] .errors li`);
@@ -69,18 +67,17 @@ test('falsche Nachfrage: genau ein Fehler, die Folgeakte kommt trotzdem', async 
   const result = page.locator('.result[data-akte="6-3"]');
   await expect(result).toContainText('Ihre Frage: Wie wurde die Küchenmaschine bezahlt?');
   await expect(result).toContainText('Richtige Frage: Wo steht die Küchenmaschine und wofür wird sie genutzt?');
-  await key(page, 'advance').click();
+  await nextDay(page);
   await key(page, 'begin').click();
   await openAkte(page);
   await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '6-3/folge');
 });
 
 test('Bescheid statt Ergänzungsersuchen: keine Folgeakte am nächsten Tag', async ({ page }) => {
-  await startAtDay(page, 5);
-  await playDay(page, { answer: (id) => (id === '5-3' ? { ...solutionFor(id), stamp: 'bescheid', marks: [] } : solutionFor(id)) });
+  await startAtDay(page, 5, { queue: ['5-3'] });
+  await playDay(page, { answer: (id) => ({ ...solutionFor(id), stamp: 'bescheid', marks: [] }) });
   await expect(page.getByTestId('errors-total')).toHaveText('Fehler heute: 1');
-  await key(page, 'advance').click();
-  await throughEvening(page, 'home');
+  await nextDay(page);
   await key(page, 'begin').click();
   await openAkte(page);
   await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '6-1');
@@ -139,8 +136,9 @@ test('Gegenüberstellung: b vor a zählt, Verschieben im selben Papier, Paare bl
 });
 
 test('Markieren und Nachfrage mit der Tastatur', async ({ page }) => {
-  await startAtDay(page, 9);
-  await drawUntil(page, '9-2');
+  await startAtDay(page, 9, { queue: ['9-2'] });
+  await key(page, 'begin').click();
+  await openAkte(page);
   const s = solutionFor('9-2');
   /** Tabs to the element with data-key and presses `k`. Fails if unreachable. */
   const press = async (dataKey: string, k = 'Enter') => {
@@ -184,8 +182,7 @@ test('Markieren und Nachfrage mit der Tastatur', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(key(page, 'folder-outbox')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(key(page, 'stack')).toBeFocused();
-  while (await page.locator('.screen.desk').isVisible()) await solveNext(page);
+  await closeDeskEvents(page);
   await expect(page.getByTestId('errors-total')).toHaveText('Keine Fehler.');
 });
 

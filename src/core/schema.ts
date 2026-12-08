@@ -55,6 +55,7 @@ export type Condition =
   | { leak: string }
   | { hunch: string }
   | { evening: number }
+  | { errors: { days: [number, number]; max: number } }
   | { slot: string }
   | { listening: boolean }
   | { loose: boolean }
@@ -77,6 +78,8 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.strictObject({ leak: text }),
     z.strictObject({ hunch: text }),
     z.strictObject({ evening: z.number().int().positive() }),
+    // Ab 0.9.2. Integers, order and days are checked by the loader, so the message names the event.
+    z.strictObject({ errors: z.strictObject({ days: z.tuple([z.number(), z.number()]), max: z.number() }) }),
     z.strictObject({ slot: clockTime }),
     z.strictObject({ listening: z.boolean() }),
     z.strictObject({ loose: z.boolean() }),

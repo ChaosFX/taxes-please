@@ -2,15 +2,15 @@ import * as board from './board';
 import { EMPTY_BOARD, type BoardState, type ClueRef } from './board';
 import { DEFAULT_CODEX, type CodexProgress } from './codex';
 import { samePair, evaluate } from './evaluate';
-import { arrivalSlot, eveningOf, replayEvening, standing, type Evenings } from './evening';
+import { arrivalSlot, beislOf, eveningOf, replayEvening, standing, type Evenings } from './evening';
 import { getAkte } from './loader';
 import {
   EMPTY_METERS,
-  clockOf,
   eventMet,
   lateNoteFor,
   leaveOf,
   pastLeave,
+  clockAtStackEnd,
   type BacklogEntry,
   type ClosingAnswer,
   type Meters,
@@ -180,7 +180,7 @@ export function settleDesk(content: Content, state: GameState): GameState {
   if (!done) return next;
   next = { ...next, phase: 'summary' };
   const leftOnTime = next.closingAsked?.day === next.day && next.closingAsked.answer === 'home';
-  if (!leftOnTime && clockOf(content, next) > leaveOf(content, next.day) && !next.late.includes(next.day)) next = { ...next, late: [...next.late, next.day] };
+  if (!leftOnTime && clockAtStackEnd(content, next) > leaveOf(content, next.day) && !next.late.includes(next.day)) next = { ...next, late: [...next.late, next.day] };
   return next;
 }
 
@@ -313,7 +313,10 @@ export function beerMat(content: Content, state: GameState, day: number): BeerMa
   const r = replayEvening(content, state, day);
   if (!r) return null;
   const mat = eveningOf(content, day)?.beisl?.mat;
-  return { day, drunk: r.drunk, words: r.mat, note: mat?.note, noteFrom: mat?.noteFrom };
+  // Every Achterl Daniel got: the talks, plus the fifth once accepted or given, at most `glasses` + 1 (SPEC 3, ab 0.9.1).
+  const glasses = beislOf(content, day)?.glasses ?? r.drunk;
+  const drunk = Math.min(r.drunk + (r.fifth ? 1 : 0), glasses + 1);
+  return { day, drunk, words: r.mat, note: mat?.note, noteFrom: mat?.noteFrom };
 }
 
 /** The event card of the morning waiting for a choice, by position in `storyEvents`. */

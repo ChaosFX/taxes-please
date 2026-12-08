@@ -43,8 +43,9 @@ describe('loadContent: Schema', () => {
 
   it('meldet Ereigniskarte mit nicht ganzzahliger Wirkung', () => {
     const c = raw();
-    day(c, 9).storyEvents.find((e: any) => e.type === 'event').options[0].effects.time = 0.5;
-    expect(problems(() => loadContent(c)).some((x) => x.startsWith('Tag 9, storyEvents.3.options.0.effects.time'))).toBe(true);
+    const i = day(c, 9).storyEvents.findIndex((e: any) => e.type === 'event');
+    day(c, 9).storyEvents[i].options[0].effects.time = 0.5;
+    expect(problems(() => loadContent(c)).some((x) => x.startsWith(`Tag 9, storyEvents.${i}.options.0.effects.time`))).toBe(true);
   });
 
   it('meldet Betrag mit mehr als zwei Nachkommastellen', () => {
@@ -339,12 +340,12 @@ describe('loadContent: Querprüfungen', () => {
     });
     it('meldet keep: "drawer" am selben Tag vor der Freischaltung', () => {
       const c = raw();
-      const events = day(c, 10).storyEvents;
+      const events = day(c, 9).storyEvents;
       const unlock = events.findIndex((e: any) => e.type === 'unlock');
       const [u] = events.splice(unlock, 1);
       events.push(u);
       const i = events.findIndex((e: any) => e.keep === 'drawer');
-      expect(problems(() => loadContent(c))).toContain(`Tag 10, storyEvents.${i}: Zettel mit keep „drawer“, aber die Lade ist noch nicht freigeschaltet`);
+      expect(problems(() => loadContent(c))).toContain(`Tag 9, storyEvents.${i}: Zettel mit keep „drawer“, aber die Lade ist noch nicht freigeschaltet`);
     });
     it('meldet keep an einem anderen Typ als note', () => {
       const c = raw();
@@ -352,8 +353,8 @@ describe('loadContent: Querprüfungen', () => {
       day(c, 10).storyEvents[i].keep = 'drawer';
       expect(problems(() => loadContent(c)).some((x) => x.startsWith(`Tag 10, storyEvents.${i}`))).toBe(true);
     });
-    it('Akt I hat zwei Zettel in der Lade an Tag 10', () => {
-      expect(notes(raw(), 10).filter((e: any) => e.keep === 'drawer')).toHaveLength(2);
+    it('Akt I hat zwei Zettel in der Lade an Tag 9', () => {
+      expect(notes(raw(), 9).filter((e: any) => e.keep === 'drawer')).toHaveLength(2);
     });
   });
 
@@ -382,7 +383,7 @@ describe('loadContent: Querprüfungen', () => {
     it('nimmt at "start" und "end" an', () => {
       const c = raw();
       day(c, 6).storyEvents[0].at = 'start';
-      day(c, 6).storyEvents[2].at = 'end';
+      day(c, 6).storyEvents[1].at = 'end';
       expect(() => loadContent(c)).not.toThrow();
     });
     it('meldet at.case mit einer Akte, die an diesem Tag weder im Stapel liegt noch als Folgeakte kommt', () => {
@@ -410,14 +411,17 @@ describe('loadContent: Querprüfungen', () => {
       expect(problems(() => loadContent(d))).toContain(`Tag 5, storyEvents.${i}: Randnotiz ohne noteFrom`);
     });
     it('meldet einen Zettel mit keep, der über at vor dem unlock: drawer erscheint', () => {
+      // Akt I 0.8.0: the drawer opens on day 9 in the morning; here it opens at the end instead.
       const c = raw();
-      const i = idx(c, 10, (e) => e.keep === 'drawer');
-      day(c, 10).storyEvents[i].at = 'start';
-      expect(problems(() => loadContent(c))).toContain(`Tag 10, storyEvents.${i}: Zettel mit keep „drawer“, aber die Lade ist noch nicht freigeschaltet`);
-      // After the Akte 10-1 is before the end, too.
+      const i = idx(c, 9, (e) => e.keep === 'drawer');
+      const u = idx(c, 9, (e) => e.type === 'unlock');
+      day(c, 9).storyEvents[u].at = 'end';
+      expect(problems(() => loadContent(c))).toContain(`Tag 9, storyEvents.${i}: Zettel mit keep „drawer“, aber die Lade ist noch nicht freigeschaltet`);
+      // After the Akte 9-1 is before the end, too.
       const d = raw();
-      day(d, 10).storyEvents[i].at = { case: '10-1' };
-      expect(problems(() => loadContent(d))).toContain(`Tag 10, storyEvents.${i}: Zettel mit keep „drawer“, aber die Lade ist noch nicht freigeschaltet`);
+      day(d, 9).storyEvents[u].at = 'end';
+      day(d, 9).storyEvents[i].at = { case: '9-1' };
+      expect(problems(() => loadContent(d))).toContain(`Tag 9, storyEvents.${i}: Zettel mit keep „drawer“, aber die Lade ist noch nicht freigeschaltet`);
     });
   });
 
@@ -463,7 +467,7 @@ describe('loadContent: Querprüfungen', () => {
     expect(getAkte(c, '1-1').isFollowUp).toBe(false);
     const f = getAkte(c, '3-4/folge');
     expect(f.isFollowUp).toBe(true);
-    expect(f.taxpayer.name).toBe('Petra Lang');
+    expect(f.taxpayer.name).toBe(getAkte(c, '3-4').taxpayer.name);
     expect(f.correctStamp).toBe('bescheid');
     const e = getAkte(c, '9-2/folge');
     expect(e.kind.type).toBe('entscheidungen');
@@ -624,7 +628,7 @@ describe('loadContent: Abend im Beisl (SPEC 3, ab 0.9.0)', () => {
   it('fifth.from keine Figur', () => has(after((c) => (c.metagame.beisl.fifth.from = 'franz')), 'beisl.fifth.from nennt die unbekannte Figur franz'));
   it('Farbe im falschen Format', () => has(after((c) => (c.figures[0].color = 'orange')), 'Farbe im Format #rrggbb'));
   it('Figuren-ID doppelt', () => has(after((c) => c.figures.push(clone(c.figures[0]))), 'Figuren-ID doppelt: pepi'));
-  it('Ahnung von unbekannter Figur', () => has(after((c) => (c.hunches[0].from = 'franz')), 'Ahnung A2: from nennt die unbekannte Figur franz'));
+  it('Ahnung von unbekannter Figur', () => has(after((c) => (c.hunches[0].from = 'franz')), `Ahnung ${raw().hunches[0].id}: from nennt die unbekannte Figur franz`));
 
   it('Frage nur mit Ahnungen', () =>
     has(
@@ -655,7 +659,13 @@ describe('loadContent: Abend im Beisl (SPEC 3, ab 0.9.0)', () => {
   });
   it('evening nennt keinen früheren Tag mit Beisl', () => {
     has(after((c) => (ev(c, 5).condition = { evening: 5 })), 'nicht früher als Tag 5');
-    has(after((c) => (ev(c, 6).condition = { evening: 3 })), 'der keinen Abend im Beisl hat');
+    has(
+      after((c) => {
+        day(c, 3).evening.beisl = undefined;
+        ev(c, 6).condition = { evening: 3 };
+      }),
+      'der keinen Abend im Beisl hat',
+    );
     expect(after((c) => (ev(c, 6).condition = { evening: 5 }))).toEqual([]);
   });
   it('slot, listening und loose nur im Abend', () => {

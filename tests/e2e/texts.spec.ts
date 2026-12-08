@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LONG, drawUntil, enter, fileAkte, freshStart, key, longTest, markKey, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
+import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, markKey, nextDay, openAkte, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
 
 /**
  * Auftrag 02: Jeder Text, den der Spieler sieht oder ein Screenreader vorliest,
@@ -168,13 +168,13 @@ test('jeder sichtbare und vorgelesene Text stammt aus ui.json oder dem Inhalt', 
   }
   await check(page, 'Auswertung Tag 1 mit Ermahnung');
 
-  // Day 2 correct, day 3 with a wrong option and 3-4 sent back for documents.
-  await key(page, 'advance').click();
+  // Day 2 correct, day 3 with a wrong option and 3-4 sent back for documents; every evening at home.
+  await nextDay(page);
   await check(page, 'Tag 2 Beginn');
   await key(page, 'begin').click();
   while (await page.locator('.screen.desk').isVisible()) await solveNext(page);
   await check(page, 'Auswertung Tag 2');
-  await key(page, 'advance').click();
+  await nextDay(page);
   await check(page, 'Tag 3 Beginn');
   await key(page, 'begin').click();
   while (await page.locator('.screen.desk').isVisible()) {
@@ -191,7 +191,7 @@ test('jeder sichtbare und vorgelesene Text stammt aus ui.json oder dem Inhalt', 
     await fileAkte(page);
   }
   await check(page, 'Auswertung Tag 3');
-  await key(page, 'advance').click();
+  await nextDay(page);
   await check(page, 'Tag 4 Beginn mit Zeitung');
   await key(page, 'begin').click();
   await key(page, 'stack').click();
@@ -261,8 +261,8 @@ test('jeder sichtbare und vorgelesene Text stammt aus ui.json oder dem Inhalt', 
   await check(page, 'Frage beantwortet');
   await key(page, 'pb-close').click();
 
-  // Day 10: the drawer.
-  await startAtDay(page, 10, { queue: ['10-1'] });
+  // Day 9: the drawer (akt1 0.8.0: open from the morning of day 9).
+  await startAtDay(page, 9, { queue: ['9-1'] });
   await key(page, 'begin').click();
   await key(page, 'drawer').click();
   await check(page, 'Lade offen');
@@ -295,17 +295,24 @@ test('jeder sichtbare und vorgelesene Text stammt aus ui.json oder dem Inhalt', 
   await check(page, 'Auswertung Beträge');
   await startAtDay(page, 9);
   await check(page, 'Tag 9 Anruf');
+  // An event card at the end of the day (akt1 0.8.0: Wallner's Zusatzakte).
+  await startAtDay(page, 9, { queue: ['9-6'], results: filedOn(['9-1', '9-2', '9-3', '9-4', '9-5'], 9) });
+  await key(page, 'begin').click();
+  await openAkte(page);
+  await enter(page, '9-6', solutionFor('9-6'), 'click', { keepEvents: true });
+  await expect(page.locator('[data-event-card]')).toBeVisible();
+  await check(page, 'Ereigniskarte am Tagesende');
 
   // Day 10: note with title, then the end screen of Akt I.
   await startAtDay(page, 10);
-  await check(page, 'Tag 10 Notizbuch');
+  await check(page, 'Tag 10 Beginn');
   await playDay(page);
   await check(page, 'Auswertung Tag 10');
   await page.locator('.result details > summary').first().click();
   await page.locator('.rule-jump').first().click();
   await check(page, 'Sprung in den Kodex');
   await page.keyboard.press('Escape');
-  await key(page, 'advance').click();
+  await nextDay(page);
   await check(page, 'Ende von Akt I');
 
   // Coverage: the walk reached the labels that used to be raw enum values.

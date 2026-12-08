@@ -3,7 +3,10 @@ name: E2E tests
 # Runs the Playwright suite against the Pages build in Chromium (Chrome, Edge),
 # Firefox and WebKit (Safari, smoke set only: tests tagged @smoke). WebKit does
 # not install on every Linux, so the full browser matrix runs here. Long tests
-# (@long) run only on a push to main.
+# (@long) run only on a push to main, screenshots only with `npm run screenshots`.
+# The browsers come with the Playwright image (no install per run); its version
+# must match @playwright/test in package-lock.json. A job stops after 15 minutes,
+# the suite after 5 failed tests (playwright.config.ts).
 
 on:
   push:
@@ -26,6 +29,11 @@ concurrency:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      # Firefox refuses to start as root with a foreign HOME.
+      options: --user 1001
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +45,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
       # Long tests (@long) only on a push to main; a given grep picks its own tests.
       - run: |
           if [ -n "$GREP" ]; then set -- --grep "$GREP"
