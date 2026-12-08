@@ -54,10 +54,10 @@ describe('Einstellungen und alte Spielstände (SPEC 9)', () => {
   it('ein Spielstand ohne einzelne Einstellungsfelder lädt, der Rest bleibt unverändert', async () => {
     const { loadSavedGame } = await import('../../src/ui/settings');
     const core = await import('../../src/core');
-    const { MemoryStore, realContent } = await import('./helpers');
+    const { MemoryStore, fixtureContent } = await import('./helpers');
     // A game in progress: day 1, first Akte drawn, decided and stamped (an Akte without
     // stamp goes back to the inbox on loading, SPEC 9).
-    const content = realContent();
+    const content = fixtureContent();
     let state = core.beginWork(core.finishPrologue(content, core.newGame(content, { ...full })));
     state = core.drawNext(state);
     state = core.decidePosition(state, 'p1', 'anerkennen');

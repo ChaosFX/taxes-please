@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { correctAnswer, evaluate } from '../../src/core/evaluate';
 import { getAkte } from '../../src/core/loader';
 import type { Answer } from '../../src/core/types';
-import { realContent } from './helpers';
+import { fixtureContent } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 const akte = (id: string) => getAkte(content, id);
 const allIds = content.cases.flatMap((k) => (k.followUp ? [k.id, `${k.id}/folge`] : [k.id]));
 

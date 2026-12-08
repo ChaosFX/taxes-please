@@ -10,7 +10,7 @@ import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, m
  * auch wenn er über eine Variable hineinkommt (z. B. ein Enum-Wert als Beschriftung).
  */
 
-const dir = join(import.meta.dirname, '..', '..', 'content');
+const dir = join(import.meta.dirname, '..', 'fixtures', 'content');
 const ui = JSON.parse(readFileSync(join(dir, 'ui.json'), 'utf8')) as Record<string, Record<string, string> | string>;
 const content = JSON.parse(readFileSync(join(dir, 'akt1.json'), 'utf8'));
 

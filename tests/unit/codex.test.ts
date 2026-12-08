@@ -17,9 +17,9 @@ import {
 import { markDeliverySeen, newGame, rememberCodexPlace } from '../../src/core/game';
 import { loadGame, SAVE_KEY, saveGame } from '../../src/core/save';
 import type { Rule } from '../../src/core/types';
-import { MemoryStore, realContent } from './helpers';
+import { MemoryStore, fixtureContent } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 const rules = content.rules;
 
 const rule = (id: string, day: number, title: string, text: string, hint = false): Rule => ({

@@ -35,9 +35,9 @@ import { ContentError, getAkte, loadContent } from '../../src/core/loader';
 import { clockOf, conditionMet, errorsBetween, formatClock, quartersOf } from '../../src/core/metagame';
 import { loadGame, saveGame } from '../../src/core/save';
 import type { CaseError, CaseResult, Content } from '../../src/core/types';
-import { MemoryStore, clone, rawContentFiles, realContent, nextDay, settle } from './helpers';
+import { MemoryStore, clone, rawContentFiles, fixtureContent, nextDay, settle } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 const raw = () => clone(rawContentFiles()[0]!.data) as any;
 const day = (c: any, n: number) => c.days.find((x: any) => x.day === n);
 const CARD = 'e-tag9-zusatzakte';

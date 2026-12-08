@@ -14,9 +14,9 @@ import {
 import { applyStamp, beginWork, drawNext, finishPrologue, newGame } from '../../src/core/game';
 import { ContentError, loadCalendar, loadContentFiles } from '../../src/core/loader';
 import { loadGame, saveGame } from '../../src/core/save';
-import { clone, MemoryStore, rawContentFiles, realContent } from './helpers';
+import { clone, MemoryStore, rawContentFiles, fixtureContent } from './helpers';
 
-const rawCalendar = JSON.parse(readFileSync(join(__dirname, '..', '..', 'content', 'kalender.json'), 'utf8')) as Record<string, unknown>;
+const rawCalendar = JSON.parse(readFileSync(join(__dirname, '..', 'fixtures', 'content', 'kalender.json'), 'utf8')) as Record<string, unknown>;
 const calendar = loadCalendar(rawCalendar);
 const d = (year: number, month: number, day: number): CalDate => ({ year, month, day });
 
@@ -108,7 +108,7 @@ describe('Monate blättern und Startmonat', () => {
   });
 
   it('Akt I schlägt im April 2026 auf, ohne Angabe im Jänner nach dem Veranlagungsjahr', () => {
-    expect(calendarStart(realContent().meta)).toEqual({ year: 2026, month: 4 });
+    expect(calendarStart(fixtureContent().meta)).toEqual({ year: 2026, month: 4 });
     expect(calendarStart({ veranlagungsjahr: 2025 })).toEqual({ year: 2026, month: 1 });
   });
 });
@@ -157,7 +157,7 @@ describe('Loader: kalender.json', () => {
 
 describe('Inhalt: unlock calendar und meta.kalenderStart', () => {
   it('Tag 4 schaltet den Kalender frei', () => {
-    const day4 = realContent().days.find((x) => x.day === 4)!;
+    const day4 = fixtureContent().days.find((x) => x.day === 4)!;
     expect(day4.storyEvents).toContainEqual({ type: 'unlock', feature: 'calendar' });
   });
 
@@ -169,7 +169,7 @@ describe('Inhalt: unlock calendar und meta.kalenderStart', () => {
 });
 
 describe('Neuladen mit offener Akte (SPEC 9)', () => {
-  const content = realContent();
+  const content = fixtureContent();
 
   it('eine ungestempelte Akte liegt wieder oben im Eingang, ihre Eingaben sind leer', () => {
     const store = new MemoryStore();

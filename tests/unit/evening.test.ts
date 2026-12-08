@@ -42,9 +42,9 @@ import { getAkte, loadContent } from '../../src/core/loader';
 import { akteTime, clockOf, conditionMet, formatClock } from '../../src/core/metagame';
 import { loadGame, saveGame } from '../../src/core/save';
 import type { Content } from '../../src/core/types';
-import { MemoryStore, begin, clone, rawContentFiles, realContent } from './helpers';
+import { MemoryStore, begin, clone, rawContentFiles, fixtureContent } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 const raw = () => clone(rawContentFiles()[0]!.data) as any;
 
 /** Draws the top Akte, solves it correctly (or with `stamp`) and files it. */

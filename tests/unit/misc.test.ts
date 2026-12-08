@@ -4,9 +4,9 @@ import { formatEuro } from '../../src/core/format';
 import { drawNext, fileCurrent, applyStamp, decidePosition, newGame, toolsUntil, type GameState } from '../../src/core/game';
 import { getAkte } from '../../src/core/loader';
 import { clearSave, hasSave, loadGame, SAVE_KEY, saveGame } from '../../src/core/save';
-import { MemoryStore, begin, nextDay, realContent } from './helpers';
+import { MemoryStore, begin, nextDay, fixtureContent } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 
 describe('formatEuro', () => {
   it.each([

@@ -27,9 +27,9 @@ import {
 import { getAkte } from '../../src/core/loader';
 import { loadGame, saveGame } from '../../src/core/save';
 import type { Answer } from '../../src/core/types';
-import { MemoryStore, begin, realContent, settle, nextDay } from './helpers';
+import { MemoryStore, begin, fixtureContent, settle, nextDay } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 
 /** Enters the answer through the game actions, stamps and files. */
 function play(state: GameState, answer: (akteId: string) => Answer): GameState {

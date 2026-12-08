@@ -6,14 +6,14 @@ import { ContentError, getAkte, loadContentFiles } from '../../src/core/loader';
 import { clockOf, lightLevel, lightOf, quartersOf } from '../../src/core/metagame';
 import { loadGame, saveGame } from '../../src/core/save';
 import type { Content } from '../../src/core/types';
-import { MemoryStore, begin, clone, rawContentFiles, realContent, settle } from './helpers';
+import { MemoryStore, begin, clone, rawContentFiles, fixtureContent, settle } from './helpers';
 
 /*
  * Licht nach der Uhr (SPEC 3, `light`; SPEC 7.10; SPEC 11, Wiener Noir).
  * The expected levels follow from the curve in the test, not from the code.
  */
 
-const content = realContent();
+const content = fixtureContent();
 const q = quartersOf;
 
 /** The real content with another light curve (or none). */
