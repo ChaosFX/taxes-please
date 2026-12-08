@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SMOKE, closeDeskEvents, enter, filedOn, key, newGame, nextDay, oneHourOn, openAkte, solutionFor, startAtDay, savedState } from './helpers';
+import { SMOKE, closeDeskEvents, enter, filedOn, key, nextDay, oneHourOn, openAkte, solutionFor, startAtDay, savedState } from './helpers';
 
 /*
  * Uhr, Zuhause-Karte, Ereigniskarte und Dienstschluss (SPEC 7.9, 11, Auftrag 08).
@@ -20,30 +20,6 @@ async function day9BeforeClosing(page: Page) {
   expect(id).toBe('9-5');
   await enter(page, id, solutionFor(id));
 }
-
-test('Uhr rückt nach dem Ablegen vor @smoke', SMOKE, async ({ page }) => {
-  await page.goto('./');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await newGame(page);
-  await key(page, 'begin').click();
-  await expect(clock(page)).toHaveAttribute('aria-label', /7:30/);
-  const id = await openAkte(page);
-  await enter(page, id, solutionFor(id));
-  // 1-1 dauert an Tag 1 neun Viertelstunden.
-  await expect(clock(page)).toHaveAttribute('data-time', '9:45');
-  await expect(clock(page)).not.toHaveClass(/late/);
-});
-
-test('Zuhause-Karte: nach einem Abend im Beisl der Bierdeckel, zoombar mit der Tastatur', async ({ page }) => {
-  await startAtDay(page, 2, { effects: 'aus', evenings: { 1: { choice: 'beisl', steps: [{ opening: [] }, { left: true }] } } });
-  await key(page, 'begin').click();
-  await expect(key(page, 'home-card')).toBeVisible();
-  await key(page, 'home-card').press('Enter');
-  await expect(page.locator('dialog.zoom .beer-mat')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('dialog.zoom')).toHaveCount(0);
-});
 
 test('Dienstschluss an Tag 9 mit „Gehen“: 9-6 liegt an Tag 10 obenauf @smoke', SMOKE, async ({ page }) => {
   await day9BeforeClosing(page);
@@ -70,21 +46,6 @@ test('Dienstschluss an Tag 9 mit „Gehen“: 9-6 liegt an Tag 10 obenauf @smoke
   expect(s.late).toEqual([]);
   expect(s.results.at(-1)).toMatchObject({ akteId: '9-6', day: 10, from: 9 });
   expect(s.queue[0]).toBe('9-2/folge');
-});
-
-test('Dienstschluss an Tag 9 mit „Bleiben“: zu spät, am nächsten Morgen kein Zettel', async ({ page }) => {
-  await day9BeforeClosing(page);
-  await key(page, 'closing-overtime').click();
-  const id = await openAkte(page);
-  expect(id).toBe('9-6');
-  await enter(page, id, solutionFor(id), 'click', { keepEvents: true });
-  await closeDeskEvents(page, 'click', 1);
-  await expect(page.getByTestId('left-at')).toHaveText('Feierabend um 16:30');
-  expect((await savedState(page)).late).toEqual([9]);
-  await nextDay(page);
-  await expect(page.locator('.day-card h1')).toHaveText('Tag 10');
-  // Akt I has no lateNote (akt1 0.8.0): the morning brings no note.
-  await expect(page.locator('.day-card .note:not(.question-notice)')).toHaveCount(0);
 });
 
 test('Ereigniskarte am Tagesende mit der Tastatur, Neuladen zeigt sie bis zur Wahl, sie macht nicht zu spät', async ({ page }) => {

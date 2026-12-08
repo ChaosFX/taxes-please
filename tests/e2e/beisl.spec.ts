@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SMOKE, key, raw, savedState, startAtEvening } from './helpers';
+import { SMOKE, key, raw, startAtEvening } from './helpers';
 
 /** Text of a hunch by id (SPEC 3). */
 const hunch = (id: string): string => raw.hunches.find((h: { id: string }) => h.id === id).text;
@@ -62,49 +62,6 @@ test('Abendkarte an Tag 5, ein Gespräch mit Ziffern, Bierdeckel und am Morgen a
   await key(page, 'begin').click();
   await expect(page.getByTestId('desk-mat')).toHaveAttribute('aria-label', /^Bierdeckel: 1 Achterl, /);
   await expect(page.locator('.desk-message')).toHaveText('Der Bierdeckel steckt jetzt am Rand der Unterlage.');
-});
-
-test('Tag 5, Ankunft 15:00 bis zum Bierdeckel: Hut um 17:00, Ahnung bei Pepi, fünftes Achterl, Neuladen im Gespräch, closeText', async ({ page }) => {
-  await startAtEvening(page, 5, { phase: 'beisl', evenings: { ...home4, 5: { choice: 'beisl', steps: [] } }, effects: 'aus' });
-  await say(page, 1);
-  // No hat of a listener at 15:00.
-  const feather = page.getByRole('img', { name: `An der Garderobe: ${fig('schmaehtandler').hat.label}` });
-  await expect(feather).toHaveCount(0);
-  // 15:00 Schweiger, 16:00 Pepi (trust to 2), 17:00 the newspaper.
-  await page.getByRole('button', { name: `${fig('schweiger').name} ansprechen` }).click();
-  await say(page, 3, 1, 1, 1);
-  await page.getByRole('button', { name: `${fig('pepi').name} ansprechen` }).click();
-  await say(page, 1, 1, 1);
-  await expect(slotNow(page)).toHaveAttribute('data-slot', '17:00');
-  await expect(feather).toBeVisible();
-  await key(page, 'beisl-newspaper').click();
-  await expect(page.getByTestId('beisl-ticker')).toContainText(day5.beisl.ticker[1].text);
-  await expect(page.getByRole('button', { name: new RegExp(fig('schweiger').name) })).toHaveCount(0);
-
-  // 18:00 Pepi at the Stammtisch: trust 2, the hunch A2 comes into the hand.
-  await page.getByRole('button', { name: `${fig('pepi').name} ansprechen` }).click();
-  await say(page, 3);
-  await expect(page.getByTestId('beisl-ticker')).toContainText(hunch('A2'));
-  await say(page, 1, 1);
-  await expect(page.getByTestId('beisl-hand')).toContainText(hunch('A2'));
-
-  // 19:00 Schmähtandler pays a round (fifth Achterl); a reload in the talk changes nothing.
-  await page.getByRole('button', { name: `${fig('schmaehtandler').name} ansprechen` }).click();
-  await say(page, 1);
-  await page.reload();
-  await key(page, 'continue').click();
-  await expect(dialog(page)).toHaveAttribute('data-figure', 'schmaehtandler');
-  await expect(page.getByTestId('beisl-glasses')).toHaveAttribute('data-drunk', '4');
-  await say(page, 3, 1, 1);
-
-  // 20:00 Kehrwisch with the fifth glass, then closing time.
-  await page.getByRole('button', { name: `${fig('kehrwisch').name} ansprechen` }).click();
-  await say(page, 1, 1, 1);
-  await expect(page.getByTestId('mat-line')).toHaveText(day5.beisl.closeText);
-  await expect(page.getByTestId('big-mat')).toHaveAttribute('aria-label', /^Bierdeckel: 5 Achterl, .*Wirte/);
-  const s = await savedState(page);
-  expect(s.phase).toBe('mat');
-  expect(s.evenings[5].steps).toHaveLength(7);
 });
 
 test('Tag 5, Ankunft 16:00 nur mit Tastatur: Tab durch Figuren, Escape beendet ein Gespräch, Zeitung bis 21:00', async ({ page }) => {

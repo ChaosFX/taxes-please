@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, markKey, nextDay, openAkte, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
+import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, nextDay, openAkte, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
 
 /**
  * Auftrag 02: Jeder Text, den der Spieler sieht oder ein Screenreader vorliest,

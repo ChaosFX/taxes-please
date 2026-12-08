@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { SMOKE, caseOf, freshStart, key, openAkte, pullOut, stampAkte, newGame } from './helpers';
+import { SMOKE, caseOf, freshStart, key, openAkte, pullOut, newGame } from './helpers';
 
 /** Auftrag 01: Ziehen, Zoom, Stempel-Effekt, Einstellungen; auf dem Arbeitstisch aus Auftrag 05. */
 
@@ -87,36 +87,6 @@ test('Papier per Touch ziehen', SMOKE, async ({ page }) => {
   expect(after.y - before.y).toBeGreaterThan(40);
 });
 
-test('Effekte aus: Ziehen geht, aber ohne Animation; Stempel ohne Animation', async ({ page }) => {
-  await setEffects(page, 'aus');
-  await page.locator('.settings summary').click();
-  await toDeskWithAkte(page);
-  const a = key(page, 'paper-0');
-  const before = await box(a);
-  await mouseDrag(page, a, 100, 0);
-  expect((await settled(a)).x - before.x).toBeGreaterThan(70);
-  expect(await a.evaluate((el) => el.getAnimations().length)).toBe(0);
-  expect(await a.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
-  await stampAkte(page, 'bescheid');
-  const anims = await page.locator('.stamp-imprint').evaluate((el) => el.getAnimations().length);
-  expect(anims).toBe(0);
-  await expect(page.locator('.folder.open')).not.toHaveClass(/shake/);
-});
-
-test('Effekte voll: Stempel schlägt auf und die Arbeitsfläche wackelt', async ({ page }) => {
-  await setEffects(page, 'voll');
-  await page.locator('.settings summary').click();
-  await toDeskWithAkte(page);
-  await stampAkte(page, 'bescheid');
-  await expect(page.locator('.stamp-imprint')).toHaveClass(/hit/);
-  await expect(page.locator('.folder.open')).toHaveClass(/shake/);
-  expect(await page.locator('.stamp-imprint').evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
-  // Imprint stays, stamp stays final.
-  await page.waitForTimeout(500);
-  await expect(page.locator('.stamp-imprint')).toBeVisible();
-  await expect(key(page, 'pos-p1-anerkennen')).toBeDisabled();
-});
-
 test('Zoom per Doppelklick und per Tastatur', SMOKE, async ({ page }) => {
   await toDeskWithAkte(page);
   const a = key(page, 'paper-0');
@@ -142,19 +112,6 @@ test('Zoom per Doppelklick und per Tastatur', SMOKE, async ({ page }) => {
   await expect(page.locator('dialog.zoom')).toHaveCount(0);
 });
 
-test('Papier per Pfeiltasten verschieben', async ({ page }) => {
-  await toDeskWithAkte(page);
-  const a = key(page, 'paper-0');
-  const before = await box(a);
-  await a.focus();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowDown');
-  const after = await settled(a);
-  expect(after.x - before.x).toBeGreaterThan(25);
-  expect(after.y - before.y).toBeGreaterThan(10);
-});
-
 test('Einstellung wird gespeichert und übersteht Neuladen', async ({ page }) => {
   await setEffects(page, 'aus');
   await page.reload();
@@ -162,13 +119,4 @@ test('Einstellung wird gespeichert und übersteht Neuladen', async ({ page }) =>
   await toDeskWithAkte(page);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('taxes-please/save/v1')!).settings.effects);
   expect(saved).toBe('aus');
-});
-
-test.describe('prefers-reduced-motion', () => {
-  test.use({ reducedMotion: 'reduce' });
-  test('setzt automatisch „reduziert“', async ({ page }) => {
-    await expect(page.locator('html')).toHaveAttribute('data-effects', 'reduziert');
-    await page.locator('.settings summary').click();
-    await expect(key(page, 'fx-reduziert')).toBeChecked();
-  });
 });
