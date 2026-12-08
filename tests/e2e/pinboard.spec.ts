@@ -55,21 +55,26 @@ test('q1 an Tag 7: 7-3 ablegen, Hinweis auf q1 ziehen, q2 taucht auf', SMOKE, as
   await expect(key(page, 'pinboard')).toBeFocused();
 });
 
-test('Lade an Tag 10: klemmt bis zum Tagesende, danach liegen die Zettel drin, auch nach Neuladen', SMOKE, async ({ page }) => {
-  const day10 = raw.days.find((d: { day: number }) => d.day === 10).storyEvents as { type: string; at?: unknown; keep?: string; feature?: string }[];
-  // In the morning the drawer is still stuck (Auftrag 07: it opens at the end of the day).
-  await startAtDay(page, 10, { queue: ['10-1'] });
-  await expect(page.locator('.drawer-unlock')).toHaveCount(0);
+test('Lade: klemmt vor ihrem Tag, danach liegen die Zettel drin, auch nach Neuladen', SMOKE, async ({ page }) => {
+  // From the JSON: the day of the unlock and the notes kept in the drawer up to it (akt1 0.8.0: day 9).
+  type E = { type: string; keep?: string; feature?: string };
+  const unlockDay: number = raw.days.find((d: { storyEvents: E[] }) => d.storyEvents.some((e) => e.type === 'unlock' && e.feature === 'drawer')).day;
+  const events = raw.days.find((d: { day: number }) => d.day === unlockDay).storyEvents as E[];
+  const shown = events.flatMap((e, i) => ((e.type === 'unlock' && e.feature === 'drawer') || e.keep === 'drawer' ? [i] : []));
+  const notes = shown.length - 1;
+  const first = raw.days.find((d: { day: number }) => d.day === unlockDay).cases[0];
+  // The day before the drawer is still stuck.
+  const before = raw.days.find((d: { day: number }) => d.day === unlockDay - 1).cases[0];
+  await startAtDay(page, unlockDay - 1, { queue: [before] });
   await key(page, 'begin').click();
   await key(page, 'drawer').click();
   await expect(message(page)).toHaveText('Die Lade klemmt.');
-  // After the unlock and the notes at the end of day 10 have been shown.
-  const shown = day10.flatMap((e, i) => ((e.type === 'unlock' && e.feature === 'drawer') || e.keep === 'drawer' ? [i] : []));
-  await startAtDay(page, 10, { queue: ['10-1'], eventsShown: { 10: shown } });
+  // Once the unlock and the notes have been shown.
+  await startAtDay(page, unlockDay, { queue: [first], eventsShown: { [unlockDay]: shown } });
   await key(page, 'begin').click();
   await key(page, 'drawer').click();
   const drawer = page.locator('dialog.drawer-dialog');
-  await expect(drawer.locator('.drawer-note')).toHaveCount(2);
+  await expect(drawer.locator('.drawer-note')).toHaveCount(notes);
   await page.keyboard.press('Escape');
   await expect(drawer).toHaveCount(0);
   await expect(key(page, 'drawer')).toBeFocused();
@@ -78,7 +83,7 @@ test('Lade an Tag 10: klemmt bis zum Tagesende, danach liegen die Zettel drin, a
   await key(page, 'continue').click();
   await key(page, 'drawer').focus();
   await page.keyboard.press('Enter');
-  await expect(drawer.locator('.drawer-note')).toHaveCount(2);
+  await expect(drawer.locator('.drawer-note')).toHaveCount(notes);
   // Read and zoom.
   await drawer.locator('.drawer-note').first().focus();
   await page.keyboard.press('Enter');
@@ -108,7 +113,7 @@ test('Sprung aus der Auswertung in den Kodex und zurück', SMOKE, async ({ page 
   expect((await savedState(page)).codex.lastRuleId).toBe(id);
 });
 
-test('Pinnwand erst ab Tag 7, Lade klemmt bis Tag 10', async ({ page }) => {
+test('Pinnwand erst ab Tag 7, Lade klemmt vorher', async ({ page }) => {
   await startAtDay(page, 6, { queue: ['6-1'] });
   await key(page, 'begin').click();
   await expect(key(page, 'pinboard')).toHaveCount(0);
@@ -128,21 +133,20 @@ test('Pinnwand erst ab Tag 7, Lade klemmt bis Tag 10', async ({ page }) => {
   for (const k of raw.cases.filter((c: { id: string }) => Number(c.id.split('-')[0]) > 7)) expect(html).not.toContain(`copy-${k.id}"`);
 });
 
-test('Zuordnen nur mit der Tastatur, q3 an Tag 10, übersteht Neuladen', async ({ page }) => {
-  await startAtDay(page, 10, { filed: true, queue: ['10-4', '10-1'], effects: 'aus', board: { placed: { q1: [ES118], q2: [WOLF] }, pinned: [], seenClues: [], seenAnswers: ['q1', 'q2'], misses: 0 } });
+test('Zuordnen nur mit der Tastatur, übersteht Neuladen', async ({ page }) => {
+  await startAtDay(page, 7, { filed: true, queue: ['7-3', '7-1'], effects: 'aus' });
   await key(page, 'begin').click();
   await solveTop(page);
-  await expect(message(page)).toContainText('Pernold & Partner Steuerberatung');
   await page.keyboard.press('p');
-  await expect(question(page, 'q3')).toContainText('2 von 3');
-  await card(page, STAMP_10_4).focus();
+  await expect(question(page, 'q1')).toContainText('1 von 2');
+  await card(page, ES118).focus();
   await page.keyboard.press('Enter');
   // The card is chosen, focus goes to the first open question.
-  await expect(card(page, STAMP_10_4)).toHaveAttribute('aria-pressed', 'true');
-  await expect(question(page, 'q3')).toBeFocused();
+  await expect(card(page, ES118)).toHaveAttribute('aria-pressed', 'true');
+  await expect(question(page, 'q1')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(question(page, 'q3')).toHaveClass(/answered/);
-  await expect(page.locator('[data-answer="q3"]')).toContainText(q('q3').answer.text);
+  await expect(question(page, 'q1')).toHaveClass(/answered/);
+  await expect(page.locator('[data-answer="q1"]')).toContainText(q('q1').answer.text);
   // Effects off: no animation at the answer.
   expect(await page.locator('dialog.pinboard-dialog').evaluate((d) => d.getAnimations({ subtree: true }).length)).toBe(0);
   await page.keyboard.press('p');
@@ -151,7 +155,7 @@ test('Zuordnen nur mit der Tastatur, q3 an Tag 10, übersteht Neuladen', async (
   await page.reload();
   await key(page, 'continue').click();
   await page.keyboard.press('p');
-  for (const id of ['q1', 'q2', 'q3']) await expect(question(page, id)).toHaveClass(/answered/);
+  await expect(question(page, 'q1')).toHaveClass(/answered/);
 });
 
 test('falsch zugeordnet: bleibt in der Hand, misses steigt, keine Fehler', async ({ page }) => {

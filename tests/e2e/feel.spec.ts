@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { SMOKE, freshStart, key, openAkte, pullOut, stampAkte, newGame } from './helpers';
+import { SMOKE, caseOf, freshStart, key, openAkte, pullOut, stampAkte, newGame } from './helpers';
 
 /** Auftrag 01: Ziehen, Zoom, Stempel-Effekt, Einstellungen; auf dem Arbeitstisch aus Auftrag 05. */
 
@@ -123,7 +123,7 @@ test('Zoom per Doppelklick und per Tastatur', SMOKE, async ({ page }) => {
   await a.dblclick();
   const dialog = page.locator('dialog.zoom');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Anna Huber');
+  await expect(dialog).toContainText(caseOf('1-1').taxpayer.name);
   const big = await dialog.locator('.paper').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   const small = await a.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(big).toBeGreaterThan(small * 1.2);

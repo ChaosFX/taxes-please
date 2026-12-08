@@ -11,7 +11,7 @@ const dayOf = (n: number): Day => raw.days.find((d: Day) => d.day === n);
 const caseOf = (id: string) => raw.cases.find((c: { id: string }) => c.id === id);
 
 /** Day on which each tool comes (Auftrag 06b, Aufgabe 1). */
-const FROM = { ergaenzung: 3, calendar: 4, marking: 5, inquiry: 6, pinboard: 7, calculator: 8, call: 9, drawer: 10 };
+const FROM = { ergaenzung: 3, calendar: 4, marking: 5, inquiry: 6, pinboard: 7, calculator: 8, call: 9, drawer: 9 };
 
 test('Werkzeuge je Tag 1 bis 10 wie in der Tabelle: höchstens eines neu, vorher nicht am Tisch', async ({ page }) => {
   test.setTimeout(90_000);
@@ -27,12 +27,11 @@ test('Werkzeuge je Tag 1 bis 10 wie in der Tabelle: höchstens eines neu, vorher
     await startAtDay(page, day, { queue: [d.cases[0]!], effects: 'aus' });
     await expect(page.locator('.day-card .call')).toHaveCount(d.storyEvents.filter((e) => e.type === 'call' && !('at' in e)).length);
     await key(page, 'begin').click();
-    // Always there: inbox, codex, stamp „Bescheid“, phone and the handle of the drawer (stuck before day 10).
+    // Always there: inbox, codex, stamp „Bescheid“, phone and the handle of the drawer (stuck before day 9).
     for (const k of ['stack', 'codex-book', 'stamp-bescheid', 'drawer']) await expect(key(page, k), `Tag ${day}: ${k}`).toBeVisible();
     await expect(page.locator('.desk-phone')).toBeVisible();
-    // Wall clock on every day, home card from the first drawing (day 1): no tools (SPEC 7, 7.9).
+    // Wall clock on every day: no tool (SPEC 7, 7.9). The home card comes with content (unit tests).
     await expect(page.getByTestId('wall-clock'), `Tag ${day}`).toBeVisible();
-    await expect(key(page, 'home-card'), `Tag ${day}`).toBeVisible();
     await expect(key(page, 'stamp-ergaenzung'), `Tag ${day}`).toHaveCount(day >= FROM.ergaenzung ? 1 : 0);
     await expect(key(page, 'calendar-tool'), `Tag ${day}`).toHaveCount(day >= FROM.calendar ? 1 : 0);
     await expect(key(page, 'pinboard'), `Tag ${day}`).toHaveCount(day >= FROM.pinboard ? 1 : 0);

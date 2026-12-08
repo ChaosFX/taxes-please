@@ -270,13 +270,20 @@ export async function enter(page: Page, id: string, s: Solution, way: Way = 'cli
  * Closes the events that appear at the desk after filing an Akte or at the end
  * of the day (SPEC 7.8), one after the other. Returns their texts.
  */
-export async function closeDeskEvents(page: Page, way: 'click' | 'keys' = 'click'): Promise<string[]> {
+export async function closeDeskEvents(page: Page, way: 'click' | 'keys' = 'click', option = 0): Promise<string[]> {
   const seen: string[] = [];
-  // Story events only; event card and closing time are dialogs of their own (SPEC 7.9).
+  // Story events; an event card at the desk (e.g. at the end of a day) gets `option`.
   const overlay = page.locator('.desk-event[data-event]');
+  const card = page.locator('[data-event-card]');
   // An event comes right after the render that files the Akte.
   await page.waitForTimeout(30);
-  while (await overlay.isVisible()) {
+  for (;;) {
+    if (await card.isVisible()) {
+      seen.push((await card.innerText()).trim());
+      await chooseCard(page, option);
+      continue;
+    }
+    if (!(await overlay.isVisible())) break;
     const index = await overlay.getAttribute('data-event');
     seen.push((await overlay.locator('.desk-event-card').innerText()).trim());
     if (way === 'keys') {
@@ -357,6 +364,8 @@ function cardChoices(day: number, card: StartOpts['card']) {
     if (d.day > day || (d.day === day && card === 'open')) continue;
     for (const e of d.storyEvents) {
       if (e.type !== 'event') continue;
+      // A card later in the start day comes at the desk (e.g. at the end of day 9, akt1 0.8.0), unless an option is given.
+      if (d.day === day && e.at !== undefined && e.at !== 'start' && typeof card !== 'number') continue;
       const option = d.day === day && typeof card === 'number' ? card : 0;
       eventChoices[e.id] = option;
       for (const f of e.options[option].sets) if (!flags.includes(f)) flags.push(f);
@@ -379,7 +388,8 @@ export type EveningStep = { opening: number[] } | { talk: string; answers: numbe
  * `evenings` holds the evenings of the days before as well (e.g. day 4 „home“).
  */
 export async function startAtEvening(page: Page, day: number, opts: StartOpts & { phase?: 'evening' | 'home' | 'beisl' | 'mat' } = {}) {
-  const save = { ...saveFor(day, { filed: true, ...opts }), phase: opts.phase ?? 'evening', queue: [], results: opts.results ?? filedBefore(day + 1), evenings: opts.evenings ?? {} };
+  // The day is over: its event cards are chosen (default the first option).
+  const save = { ...saveFor(day, { filed: true, card: 0, ...opts }), phase: opts.phase ?? 'evening', queue: [], results: opts.results ?? filedBefore(day + 1), evenings: opts.evenings ?? {} };
   await loadSave(page, save);
 }
 
@@ -443,6 +453,16 @@ function filedBefore(day: number) {
   return out;
 }
 
+/** Results of the Akten `ids` filed correctly on `day` (for a prepared save). */
+export const filedOn = (ids: string[], day: number) => ids.map((akteId) => ({ akteId, day, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
+
+/**
+ * One hour more on the clock of `day`, independent of the story: two follow-ups
+ * (two quarter hours each, `clock.followUpTime`) filed that day. Tests of the
+ * clock, the light and the closing time use it instead of an event card.
+ */
+export const oneHourOn = (day: number) => filedOn(['3-4/folge', '4-1/folge'], day);
+
 /** Saved game state from localStorage. */
 export const savedState = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('taxes-please/save/v1') ?? 'null'));
 
@@ -471,6 +491,12 @@ const use = (page: Page, k: string, way: Way) => (way === 'keys' ? press(page, k
  * (past `missWarning`), `beisl` answers the opening and goes home at once, both
  * on to the next morning.
  */
+/** From the summary to the next day card: „Feierabend“, then the evening (default: home). */
+export async function nextDay(page: Page, choice: 'home' | 'beisl' = 'home', way: Way = 'click') {
+  await use(page, 'advance', way);
+  await throughEvening(page, choice, way);
+}
+
 export async function throughEvening(page: Page, choice: 'home' | 'beisl', way: Way = 'click') {
   await expect(page.getByRole('dialog', { name: 'Feierabend: Beisl oder heim' })).toBeVisible();
   if (choice === 'home') {
@@ -479,9 +505,14 @@ export async function throughEvening(page: Page, choice: 'home' | 'beisl', way: 
     await expect(page.getByTestId('home-evening')).toBeVisible();
   } else {
     await use(page, 'evening-beisl', way);
-    await expect(page.getByTestId('beisl-dialog')).toBeVisible();
-    await page.keyboard.press('1');
-    await expect(page.getByTestId('beisl-dialog')).toHaveCount(0);
+    // The opening may have more than one node: always the first answer.
+    const dialog = page.getByTestId('beisl-dialog');
+    await expect(dialog).toBeVisible();
+    for (let n = 0; n < 10 && (await dialog.isVisible()); n++) {
+      await page.keyboard.press('1');
+      await page.waitForTimeout(50);
+    }
+    await expect(dialog).toHaveCount(0);
     await use(page, 'beisl-home', way);
     await use(page, 'beisl-home', way);
     await expect(page.getByTestId('mat-end')).toBeVisible();

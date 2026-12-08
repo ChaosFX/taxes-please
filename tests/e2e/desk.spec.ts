@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { SMOKE, documentsOf, freshStart, inboxCount, key, openAkte, pullOut, raw, startAtDay, stampAkte, newGame } from './helpers';
+import { SMOKE, caseOf, documentsOf, freshStart, inboxCount, key, openAkte, pullOut, raw, startAtDay, stampAkte, newGame } from './helpers';
 
 /** Auftrag 05, Etappe A: Tischplan, Mappe, Werkzeuge, Kalender (SPEC 7.1 bis 7.5, 11). */
 
@@ -115,7 +115,7 @@ test('Ausgangskorb: offene und ungestempelte Akte werden abgewiesen, gestempelte
   await key(page, 'stamp-bescheid').click();
   await expect(message(page)).toHaveText('Die Akte ist schon gestempelt. Der Stempel ist endgültig.');
   await key(page, 'close-akte').click();
-  await expect(page.locator('.folder.on-desk')).toHaveAttribute('aria-label', 'Akte 1-1, Anna Huber, gestempelt mit Bescheid');
+  await expect(page.locator('.folder.on-desk')).toHaveAttribute('aria-label', `Akte 1-1, ${caseOf('1-1').taxpayer.name}, gestempelt mit Bescheid`);
   await drag(page, key(page, 'folder'), outbox);
   await expect(page.locator('.folder.on-desk')).toHaveCount(0);
   await expect(page.locator('.outbox-count')).toHaveText('1');
@@ -244,7 +244,8 @@ for (const [w, h] of [
 ] as const) {
   test(`${w} × ${h}: der ganze Tisch passt ins Fenster, Akte, Kodex und Kalender liegen nebeneinander`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
-    await startAtDay(page, 4, { effects: 'aus' });
+    // The evening before in the Beisl: the beer mat is the home card (SPEC 7.9).
+    await startAtDay(page, 4, { effects: 'aus', evenings: { 3: { choice: 'beisl', steps: [{ opening: [] }, { left: true }] } } });
     await key(page, 'begin').click();
     const stage = await box(page.locator('.stage'));
     expect(stage.x).toBeGreaterThanOrEqual(0);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dragTo, raw, drawUntil, enter, freshStart, key, markKey, openAkte, playDay, pullOut, solutionFor, startAtDay, startAtEvening, stampAkte, zoomNewspaper, newGame, type EveningStep } from './helpers';
+import { closeDeskEvents, dragTo, raw, drawUntil, enter, filedOn, freshStart, key, markKey, nextDay, oneHourOn, openAkte, playDay, pullOut, solutionFor, startAtDay, startAtEvening, stampAkte, zoomNewspaper, newGame, type EveningStep } from './helpers';
 
-/** Screenshots of the main views (SPEC section 10.3). Output: screenshots/. */
+/** Screenshots of the main views (SPEC section 10.3), only with `npm run screenshots`. Output: screenshots/. */
 const shot = (name: string) => `screenshots/${name}.png`;
 const calm = (p: Page) => p.evaluate(() => document.fonts.ready).then(() => p.waitForTimeout(700));
 
@@ -79,7 +79,7 @@ test('Screenshots Akt I (SPEC 10.3)', async ({ page }) => {
   await startAtDay(page, 10);
   await page.screenshot({ path: shot('12-tag10-intro'), fullPage: true });
   await playDay(page);
-  await key(page, 'advance').click();
+  await nextDay(page);
   await page.screenshot({ path: shot('13-ende-akt-1'), fullPage: true });
 });
 
@@ -332,82 +332,82 @@ test('Screenshots Vorspann und Tagesablauf (Auftrag 07)', async ({ page }) => {
   await page.screenshot({ path: shot('63-tag5-ausschnitt-zoom') });
   await page.keyboard.press('Escape');
 
-  // Day 10: Gerri at the desk after 9-2, the evening, the drawer afterwards.
-  await startAtDay(page, 10, { queue: ['9-2/folge', '10-1'] });
+  // Day 10 (akt1 0.8.0): Pernold's call after 10-5, at the end Wallner's verdict and the poster.
+  await startAtDay(page, 10, { queue: ['10-5', '10-6'] });
   await key(page, 'begin').click();
   let id = await openAkte(page);
   await enter(page, id, solutionFor(id), 'click', { keepEvents: true });
   await calm(page);
-  await page.screenshot({ path: shot('64-tag10-gerri-am-tisch') });
+  await page.screenshot({ path: shot('64-tag10-pernold-anruf') });
   await key(page, 'event-continue').click();
   id = await openAkte(page);
   await enter(page, id, solutionFor(id), 'click', { keepEvents: true });
-  let n = 0;
-  while (await page.locator('.desk-event').isVisible()) {
-    const last = !(await page.locator('.desk-event').getAttribute('data-event').then((i) => raw.days[9].storyEvents.slice(Number(i) + 1).some((e: { at?: unknown }) => e.at === 'end')));
-    if (n === 0 || last) {
-      await calm(page);
-      await page.screenshot({ path: shot(last ? '66-tag10-johanna-abend' : '65-tag10-lade-geht-auf') });
-    }
+  for (let n = 0; await page.locator('.desk-event').isVisible(); n++) {
+    const i = Number(await page.locator('.desk-event').getAttribute('data-event'));
+    const type = raw.days[9].storyEvents[i].type as string;
+    await calm(page);
+    await page.screenshot({ path: shot(type === 'note' ? '66-tag10-plakat' : `65-tag10-urteil-${n}`) });
     await key(page, 'event-continue').click();
-    n++;
+    await expect(page.locator(`.desk-event[data-event="${i}"]`)).toHaveCount(0);
   }
-  // The drawer after the evening (state as after the events; the summary follows at once in the game).
-  await startAtDay(page, 10, { queue: ['10-1'], eventsShown: { 10: [2, 3, 4, 5, 6, 7, 8] } });
+  // The drawer open from day 9 on.
+  await startAtDay(page, 9, { queue: ['9-1'] });
   await key(page, 'begin').click();
   await key(page, 'drawer').click();
   await calm(page);
-  await page.screenshot({ path: shot('67-tag10-lade-offen') });
+  await page.screenshot({ path: shot('67-tag9-lade-offen') });
 });
 
 test('Screenshots Uhr, Zuhause und Dienstschluss (Auftrag 08)', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 720 });
 
-  // Day 1: desk with the wall clock and the home card; the card enlarged.
+  let id: string;
+  // Day 1: desk with the wall clock; day 2 after the Beisl with the beer mat as home card, enlarged.
   await freshStart(page);
   await newGame(page);
   await key(page, 'begin').click();
   await calm(page);
-  await page.screenshot({ path: shot('70-tag1-uhr-zuhause') });
+  await page.screenshot({ path: shot('70-tag1-uhr') });
+  await startAtDay(page, 2, { evenings: { 1: { choice: 'beisl', steps: [{ opening: [0] }, { left: true }] } } });
+  await key(page, 'begin').click();
   await key(page, 'home-card').click();
   await calm(page);
-  await page.screenshot({ path: shot('71-zuhause-karte-gross') });
+  await page.screenshot({ path: shot('71-zuhause-bierdeckel-gross') });
   await page.keyboard.press('Escape');
 
-  // Day 9: the event card before and after the choice.
-  await startAtDay(page, 9, { card: 'open' });
+  // Day 9: the event card at the end of the day (Zusatzakte) before and after the choice.
+  await startAtDay(page, 9, { queue: ['9-6'], results: filedOn(['9-1', '9-2', '9-3', '9-4', '9-5'], 9) });
+  await key(page, 'begin').click();
+  await enter(page, await openAkte(page), solutionFor('9-6'), 'click', { keepEvents: true });
   await calm(page);
-  await page.screenshot({ path: shot('72-tag9-ereigniskarte') });
-  await key(page, 'event-option-1').click();
+  await page.screenshot({ path: shot('72-tag9-ereigniskarte-tagesende') });
+  await key(page, 'event-option-0').click();
   await calm(page);
   await page.screenshot({ path: shot('73-tag9-ereigniskarte-gewaehlt') });
 
-  // Closing time on day 9 (9-1 to 9-4 done, option 2).
-  const done = ['9-1', '9-2', '9-3', '9-4'].map((akteId) => ({ akteId, day: 9, answer: { positions: {}, stamp: solutionFor(akteId).stamp }, errors: [] }));
-  const day9 = { card: 1, queue: ['9-5', '9-6'], results: done, pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }] };
+  // Closing time on day 9 (9-1 to 9-4 done and one hour more).
+  const day9 = { queue: ['9-5', '9-6'], results: [...filedOn(['9-1', '9-2', '9-3', '9-4'], 9), ...oneHourOn(9)], pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }] };
   await startAtDay(page, 9, day9);
   await key(page, 'begin').click();
-  let id = await openAkte(page);
+  id = await openAkte(page);
   await enter(page, id, solutionFor(id));
   await calm(page);
   await page.screenshot({ path: shot('74-tag9-dienstschluss') });
 
-  // „Bleiben“: the clock after 16:00 with its red rim; evening and day 10 with lateNote and the new drawing.
+  // „Bleiben“: the clock after 16:00 with its red rim; the summary and the morning of day 10.
   await key(page, 'closing-overtime').click();
   await calm(page);
   await page.screenshot({ path: shot('75-uhr-nach-16-roter-rand') });
   await page.getByTestId('wall-clock').screenshot({ path: shot('75a-uhr-nah') });
   id = await openAkte(page);
-  await enter(page, id, solutionFor(id));
+  await enter(page, id, solutionFor(id), 'click', { keepEvents: true });
+  await closeDeskEvents(page, 'click', 1);
   await calm(page);
   await page.screenshot({ path: shot('76-auswertung-feierabend'), fullPage: true });
-  await key(page, 'advance').click();
+  await nextDay(page);
   await calm(page);
-  await page.screenshot({ path: shot('77-tag10-latenote'), fullPage: true });
-  await key(page, 'begin').click();
-  await calm(page);
-  await page.screenshot({ path: shot('78-tag10-neue-zeichnung') });
+  await page.screenshot({ path: shot('77-tag10-morgen-nach-bleiben'), fullPage: true });
 
   // „Gehen“: day 10 starts with the backlog.
   await startAtDay(page, 9, day9);
@@ -415,7 +415,8 @@ test('Screenshots Uhr, Zuhause und Dienstschluss (Auftrag 08)', async ({ page })
   id = await openAkte(page);
   await enter(page, id, solutionFor(id));
   await key(page, 'closing-home').click();
-  await key(page, 'advance').click();
+  await closeDeskEvents(page, 'click', 1);
+  await nextDay(page);
   await calm(page);
   await page.screenshot({ path: shot('79-tag10-rueckstand'), fullPage: true });
 
@@ -461,20 +462,20 @@ test('Screenshots Wiener Noir', async ({ page }) => {
   // Day 9 after „Bleiben“ at 16:45 (9-1 to 9-5 filed, 9-1 to 9-4 with an Ergänzungsersuchen; the one at 9-2 is needed and costs no time from 0.9.0), rain with effects „voll“.
   const day9 = ['9-1', '9-2', '9-3', '9-4', '9-5'];
   const results9 = day9.map((id, i) => ({ ...filed([id], 9)[0]!, answer: { positions: {}, stamp: i < 4 ? 'ergaenzung' : solutionFor(id).stamp } }));
-  await startAtDay(page, 9, { card: 1, queue: ['9-6'], results: results9, meta: late });
+  await startAtDay(page, 9, { queue: ['9-6'], results: [...results9, ...oneHourOn(9)], meta: late });
   await key(page, 'begin').click();
   await expect(page.getByTestId('wall-clock')).toHaveAttribute('data-time', '16:45');
   await page.waitForTimeout(2600);
   await page.screenshot({ path: shot('noir-05-tag9-bleiben-1700') });
 
   // The same open Akte (9-6) at level 0 and level 2.
-  await startAtDay(page, 9, { card: 0, queue: ['9-6'], effects: 'aus' });
+  await startAtDay(page, 9, { queue: ['9-6'], effects: 'aus' });
   await key(page, 'begin').click();
   await openAkte(page);
   await pullOut(page, 0);
   await calm(page);
   await page.screenshot({ path: shot('noir-06-akte-9-6-stufe0') });
-  await startAtDay(page, 9, { card: 1, queue: ['9-6'], results: filed([...day9, '8-1'], 9, 'ergaenzung'), effects: 'aus', meta: late });
+  await startAtDay(page, 9, { queue: ['9-6'], results: [...filed([...day9, '8-1'], 9, 'ergaenzung'), ...oneHourOn(9)], effects: 'aus', meta: late });
   await key(page, 'begin').click();
   // Past 17:30, where the April curve reaches the night.
   await expect(page.locator('html')).toHaveAttribute('data-light', '2');
@@ -483,17 +484,20 @@ test('Screenshots Wiener Noir', async ({ page }) => {
   await calm(page);
   await page.screenshot({ path: shot('noir-07-akte-9-6-stufe2') });
 
-  // Event card on the day card, closing time over the desk.
-  await startAtDay(page, 9, { card: 'open', effects: 'aus' });
+  // Event card at the end of the day, closing time over the desk.
+  await startAtDay(page, 9, { queue: ['9-6'], results: filed(['9-1', '9-2', '9-3', '9-4', '9-5'], 9), effects: 'aus' });
+  await key(page, 'begin').click();
+  await enter(page, await openAkte(page), solutionFor('9-6'), 'click', { keepEvents: true });
   await calm(page);
   await page.screenshot({ path: shot('noir-08-ereigniskarte') });
-  await startAtDay(page, 9, { card: 1, queue: ['9-5', '9-6'], results: filed(['9-1', '9-2', '9-3', '9-4'], 9), pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects: 'aus' });
+  await startAtDay(page, 9, { queue: ['9-5', '9-6'], results: [...filed(['9-1', '9-2', '9-3', '9-4'], 9), ...oneHourOn(9)], pendingFollowUps: [{ akteId: '9-2/folge', day: 10 }], effects: 'aus' });
   await key(page, 'begin').click();
   await enter(page, await openAkte(page), solutionFor('9-5'));
   await expect(page.getByRole('dialog', { name: 'Dienstschluss' })).toBeVisible();
   await calm(page);
   await page.screenshot({ path: shot('noir-09-dienstschluss') });
   await key(page, 'closing-home').click();
+  await closeDeskEvents(page, 'click', 1);
   await calm(page);
   await page.screenshot({ path: shot('noir-10-tagesauswertung'), fullPage: true });
 });
@@ -569,4 +573,43 @@ test('Screenshots Abend im Beisl', async ({ page }) => {
     await beisl5([...s1700, { newspaper: true }, { talk: 't5-schmaehtandler', answers: [0] }]);
     await room(`beisl-15-gaststube-${w}x${hgt}`);
   }
+});
+
+/** Neubau Akt I (Auftrag 11, SPEC 10). Output: screenshots/a11-*.png; the prologue is 60-vorspann-1 to 3. */
+test('Screenshots Akt I neu (Auftrag 11)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const room = async (name: string) => {
+    await calm(page);
+    await page.screenshot({ path: shot(name) });
+  };
+  const home5 = { 5: { choice: 'home' as const } };
+
+  // Evening card on day 6 with the question before going home.
+  await startAtEvening(page, 6, { evenings: home5, effects: 'aus' });
+  await room('a11-01-abendkarte-tag6');
+  await key(page, 'evening-home').click();
+  await room('a11-02-abendkarte-tag6-nachfrage');
+
+  // Day 6 at 18:00: Kehrwisch's question (Stammtischfrage).
+  const at1800: EveningStep[] = [{ opening: [0] }, { newspaper: true }, { newspaper: true }, { newspaper: true }, { talk: 't6-kehrwisch', answers: [] }];
+  await startAtEvening(page, 6, { phase: 'beisl', evenings: { ...home5, 6: { choice: 'beisl', steps: at1800 } }, effects: 'aus' });
+  await room('a11-03-gaststube-tag6-1800-kehrwisch');
+
+  // Day 9 at 17:00 after the Zusatzakte: Schweiger's question while the hat hangs.
+  await startAtEvening(page, 9, { phase: 'beisl', evenings: { 9: { choice: 'beisl', steps: [{ opening: [0] }, { talk: 't9-schweiger', answers: [] }] } }, effects: 'aus' });
+  await room('a11-04-gaststube-tag9-1700-schweiger');
+
+  // Beer mat with five strokes: the fifth from Schmähtandler's round, no talk after it.
+  const five: EveningStep[] = [
+    { opening: [0] },
+    { talk: 't5-pepi-ruhig', answers: [3, 3] },
+    { talk: 't5-schweiger', answers: [3, 1] },
+    { newspaper: true },
+    { talk: 't5-schmaehtandler', answers: [1, 3, 0] },
+    { talk: 't5-pepi-stammtisch', answers: [2] },
+    { left: true },
+  ];
+  await startAtEvening(page, 5, { phase: 'mat', evenings: { 4: { choice: 'home' }, 5: { choice: 'beisl', steps: five } }, effects: 'aus' });
+  await expect(page.getByTestId('big-mat')).toBeVisible();
+  await room('a11-05-bierdeckel-fuenf-striche');
 });

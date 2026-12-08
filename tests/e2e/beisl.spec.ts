@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SMOKE, key, raw, savedState, startAtEvening } from './helpers';
 
+/** Text of a hunch by id (SPEC 3). */
+const hunch = (id: string): string => raw.hunches.find((h: { id: string }) => h.id === id).text;
+
 /*
  * Abend im Beisl (SPEC 4.5a, 7.11, 11, Auftrag 10): evening card, the room, a
  * dialog with digits, the beer mat and the morning after. Short, with prepared
@@ -81,9 +84,9 @@ test('Tag 5, Ankunft 15:00 bis zum Bierdeckel: Hut um 17:00, Ahnung bei Pepi, f√
   // 18:00 Pepi at the Stammtisch: trust 2, the hunch A2 comes into the hand.
   await page.getByRole('button', { name: `${fig('pepi').name} ansprechen` }).click();
   await say(page, 3);
-  await expect(page.getByTestId('beisl-ticker')).toContainText(raw.hunches[0].text);
+  await expect(page.getByTestId('beisl-ticker')).toContainText(hunch('A2'));
   await say(page, 1, 1);
-  await expect(page.getByTestId('beisl-hand')).toContainText(raw.hunches[0].text);
+  await expect(page.getByTestId('beisl-hand')).toContainText(hunch('A2'));
 
   // 19:00 Schm√§htandler pays a round (fifth Achterl); a reload in the talk changes nothing.
   await page.getByRole('button', { name: `${fig('schmaehtandler').name} ansprechen` }).click();

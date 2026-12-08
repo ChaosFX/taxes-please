@@ -1,17 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SMOKE, closeDeskEvents, enter, freshStart, key, openAkte, raw, solutionFor, startAtDay, zoomNewspaper } from './helpers';
+import { SMOKE, enter, freshStart, key, nextDay, openAkte, raw, solutionFor, startAtDay, zoomNewspaper } from './helpers';
 
 /*
  * Auftrag 07: prologue, events at the desk during and at the end of the day,
  * clippings. Short tests from a prepared save; all texts from the JSON.
  */
 
-type Ev = { type: string; at?: unknown; text?: string; from?: string; feature?: string; keep?: string; clipping?: { date: string; note?: string } };
+type Ev = { type: string; at?: unknown; condition?: unknown; text?: string; from?: string; feature?: string; keep?: string; clipping?: { date: string; note?: string } };
 const eventsOf = (day: number): Ev[] => raw.days.find((d: { day: number }) => d.day === day).storyEvents;
 const prologue: { title?: string; text: string }[] = raw.prologue;
 const day10 = eventsOf(10);
-const gerriAt = day10.findIndex((e) => typeof e.at === 'object');
-const atEnd = day10.filter((e) => e.at === 'end');
+/** Indices of the events of day 10 right after the Akte `id`, and at the end of the day. */
+const afterCase = (id: string) => day10.flatMap((e, i) => (typeof e.at === 'object' && (e.at as { case: string }).case === id ? [i] : []));
+const atEnd = day10.flatMap((e, i) => (e.at === 'end' ? [i] : []));
 
 /** Kind of an event as the overlay shows it. */
 async function overlayKind(page: Page): Promise<string> {
@@ -52,56 +53,46 @@ test('Vorspann: drei Bildschirme mit Maus und Tastatur, Überspringen, Fortsetze
   await expect(page.locator('.day-card h1')).toHaveText('Tag 1');
 });
 
-test('Tag 10: Gerri nach der Folgeakte 9-2, Neuladen zeigt ihn nicht noch einmal, am Abend alles der Reihe nach, dann Ende von Akt I', SMOKE, async ({ page }) => {
-  await startAtDay(page, 10, { queue: ['9-2/folge', '10-1'], effects: 'aus' });
+test('Ereignis nach einer Akte und am Tagesende: Neuladen zeigt nichts doppelt, alles der Reihe nach, dann Ende von Akt I', SMOKE, async ({ page }) => {
+  // Day 10 (akt1 0.8.0): a call after 10-5 (one of two versions), at the end of the day what the JSON lists.
+  await startAtDay(page, 10, { queue: ['10-5', '10-6'], effects: 'aus' });
   // The card of day 10 shows only the morning.
-  await expect(page.locator('.day-card .call, .day-card .note:not(.question-notice), .day-card .drawer-unlock')).toHaveCount(0);
+  await expect(page.locator('.day-card .call, .day-card .dialog')).toHaveCount(0);
   await key(page, 'begin').click();
-  await key(page, 'drawer').click();
-  await expect(page.locator('.desk-message')).toHaveText('Die Lade klemmt.');
   await openAkte(page);
-  // Filed: Gerri's line comes at once, over the desk, which cannot be touched meanwhile.
-  await enterWithoutClosing(page, '9-2/folge');
+  // Filed: the event comes at once, over the desk, which cannot be touched meanwhile.
+  await enterWithoutClosing(page, '10-5');
   const overlay = page.locator('.desk-event');
   await expect(overlay).toHaveAttribute('aria-label', 'Ereignis am Tisch');
-  await expect(overlay).toHaveAttribute('data-event', String(gerriAt));
-  await expect(overlay.locator('blockquote')).toHaveText(day10[gerriAt]!.text!);
+  const first = Number(await overlay.getAttribute('data-event'));
+  expect(afterCase('10-5')).toContain(first);
+  await expect(overlay.locator('blockquote')).toHaveText(day10[first]!.text!);
   await expect(key(page, 'event-continue')).toBeFocused();
   await expect(page.locator('.stage')).toHaveAttribute('inert', '');
   await page.keyboard.press('Escape');
   await expect(overlay).toHaveCount(0);
-  // Reload mid-day: Gerri does not come again.
+  // Reload mid-day: it does not come again.
   await page.reload();
   await key(page, 'continue').click();
   await expect(page.locator('.screen.desk')).toBeVisible();
   await expect(overlay).toHaveCount(0);
   await openAkte(page);
-  await enterWithoutClosing(page, '10-1');
-  // End of the day: in JSON order, the drawer opens with the first of them.
-  const kinds: string[] = [];
-  for (const e of atEnd) {
-    await expect(overlay).toBeVisible();
-    kinds.push(await overlayKind(page));
-    if (e.text) await expect(overlay.locator('.desk-event-card')).toContainText(e.text);
+  await enterWithoutClosing(page, '10-6');
+  // End of the day: in JSON order, every event without a condition among them.
+  const shown: number[] = [];
+  while (await overlay.isVisible()) {
+    const i = Number(await overlay.getAttribute('data-event'));
+    shown.push(i);
+    if (day10[i]!.text) await expect(overlay.locator('.desk-event-card')).toContainText(day10[i]!.text!);
     await key(page, 'event-continue').click();
+    await expect(page.locator(`.desk-event[data-event="${i}"]`)).toHaveCount(0);
   }
-  expect(kinds).toEqual(atEnd.map((e) => e.type));
+  expect(shown).toEqual([...shown].sort((x, y) => x - y));
+  expect(shown.every((i) => atEnd.includes(i))).toBe(true);
+  for (const i of atEnd) if (!day10[i]!.condition) expect(shown).toContain(i);
   await expect(page.locator('.screen.summary')).toBeVisible();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('taxes-please/save/v1')!));
-  expect(saved.tools).toContain('drawer');
-  await key(page, 'advance').click();
+  await nextDay(page);
   await expect(page.locator('.screen.finished h1')).toHaveText('Ende von Akt I');
-});
-
-test('Tag 10 ohne Folgeakte: Gerris Satz kommt am Tagesende zuerst', async ({ page }) => {
-  await startAtDay(page, 10, { queue: ['10-1'], effects: 'aus' });
-  await key(page, 'begin').click();
-  await openAkte(page);
-  await enterWithoutClosing(page, '10-1');
-  await expect(page.locator('.desk-event')).toHaveAttribute('data-event', String(gerriAt));
-  const seen = await closeDeskEvents(page);
-  expect(seen).toHaveLength(atEnd.length + 1);
-  await expect(page.locator('.screen.summary')).toBeVisible();
 });
 
 test('Zeitungsausschnitte an Tag 4, 5 und 7 mit Datum und Randnotiz, die Morgenzeitung an 6, 8, 9 und 10 ohne', async ({ page }) => {
@@ -137,15 +128,19 @@ for (const size of [
     await key(page, 'new-game').click();
     for (const k of ['prologue-next', 'prologue-skip']) await expect(key(page, k)).toBeInViewport({ ratio: 0.99 });
     await expect(page.locator('.prologue-page')).toBeInViewport({ ratio: 0.99 });
-    await startAtDay(page, 10, { queue: ['10-1'], effects: 'aus' });
+    await startAtDay(page, 10, { queue: ['10-5'], effects: 'aus' });
     await key(page, 'begin').click();
     await openAkte(page);
-    await enterWithoutClosing(page, '10-1');
-    for (let i = 0; i < atEnd.length + 1; i++) {
+    await enterWithoutClosing(page, '10-5');
+    await expect(page.locator('.desk-event-card')).toBeVisible();
+    while (await page.locator('.desk-event-card').isVisible()) {
       await expect(page.locator('.desk-event-card')).toBeInViewport({ ratio: 0.99 });
       await expect(key(page, 'event-continue')).toBeInViewport({ ratio: 0.99 });
+      const i = await page.locator('.desk-event').getAttribute('data-event');
       await key(page, 'event-continue').click();
+      await expect(page.locator(`.desk-event[data-event="${i}"]`)).toHaveCount(0);
     }
+    await expect(page.locator('.screen.summary')).toBeVisible();
   });
 }
 
