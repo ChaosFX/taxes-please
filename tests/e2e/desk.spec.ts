@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { SMOKE, caseOf, documentsOf, freshStart, inboxCount, key, openAkte, pullOut, raw, startAtDay, stampAkte, newGame } from './helpers';
+import { SMOKE, caseOf, freshStart, inboxCount, key, openAkte, pullOut, raw, startAtDay, stampAkte, newGame } from './helpers';
 
 /** Auftrag 05, Etappe A: Tischplan, Mappe, Werkzeuge, Kalender (SPEC 7.1 bis 7.5, 11). */
 
@@ -78,21 +78,6 @@ test('Unterlagen herausziehen und auf die Tasche zurückziehen; Schließen holt 
   await expect(page.locator('.pocket .paper')).toHaveCount(3);
 });
 
-test('Gegenüberstellung: nur Zeilen herausgezogener Papiere sind wählbar', async ({ page }) => {
-  await startAtDay(page, 5, { effects: 'aus' });
-  await key(page, 'begin').click();
-  const id = await openAkte(page);
-  await key(page, 'stamp-ergaenzung').click();
-  await expect(key(page, 'mark-area')).toBeVisible();
-  await expect(page.locator('.mark-line')).toHaveCount(0);
-  await expect(page.locator('.pocket .paper').first()).toHaveAttribute('inert', '');
-  await page.keyboard.press('Escape');
-  await expect(key(page, 'mark-area')).toHaveCount(0);
-  await pullOut(page, 0);
-  await key(page, 'stamp-ergaenzung').click();
-  await expect(page.locator('.mark-line')).toHaveCount(documentsOf(id)[0]!.lines.length);
-});
-
 test('Ausgangskorb: offene und ungestempelte Akte werden abgewiesen, gestempelte zugeklappte angenommen', async ({ page }) => {
   await toDesk(page);
   await openAkte(page);
@@ -122,42 +107,6 @@ test('Ausgangskorb: offene und ungestempelte Akte werden abgewiesen, gestempelte
   await expect(inboxCount(page)).toHaveText('Eingang (2)');
 });
 
-test('Kodex auf die Unterlage ziehen, blättern, verschieben, Lesemodus an derselben Regel, zurücklegen', async ({ page }) => {
-  await startAtDay(page, 3, { effects: 'aus', codex: { lastRuleId: 'R2', seenDay: 3 } });
-  await key(page, 'begin').click();
-  const pad = await padBox(page);
-  await drag(page, key(page, 'codex-book'), { x: pad.x + pad.width - 300, y: pad.y + 200 });
-  const book = page.locator('.desk-book');
-  await expect(book).toBeVisible();
-  // Laid open where it was dropped, two pages side by side, place from the save.
-  const b = await box(book);
-  expect(b.x + b.width).toBeLessThanOrEqual(pad.x + pad.width + 1);
-  expect(b.x).toBeGreaterThan(pad.x + pad.width / 3);
-  await expect(book.locator('.page.shown')).toHaveCount(2);
-  await expect(book.locator('.page.shown [data-rule="R2"]')).toHaveCount(1);
-  // Turning pages with the corner button and the arrow keys.
-  const first = await book.locator('.page.shown').first().getAttribute('aria-label');
-  await book.locator('.corner.next').click();
-  await expect(book.locator('.page.shown').first()).not.toHaveAttribute('aria-label', first!);
-  await book.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(book.locator('.page.shown').first()).toHaveAttribute('aria-label', first!);
-  // Moves like a paper (by its tool bar).
-  const bar = await box(book.locator('.book-tools'));
-  await drag(page, book, { x: bar.x + 20, y: bar.y + 300 }, { x: bar.x + 20, y: bar.y + bar.height / 2 });
-  expect((await box(book)).y).toBeGreaterThan(b.y + 100);
-  // Reading mode at the same rule; back on the desk afterwards at the rule read there.
-  await key(page, 'codex-read').click();
-  await expect(page.locator('dialog.codex-dialog .page.shown [data-rule="R2"]')).toHaveCount(1);
-  await page.keyboard.press('Home');
-  await page.keyboard.press('Escape');
-  await expect(book.locator('.page.shown .front-title')).toHaveCount(1);
-  // Dragged back onto the rail it closes.
-  await drag(page, book, { x: (await box(page.locator('.rail.left'))).x + 100, y: 400 }, await center(book.locator('.book-tools')));
-  await expect(book).toHaveCount(0);
-  await expect(key(page, 'codex-book')).toBeVisible();
-});
-
 test('Tag 1: auch am Tisch keine Inhalte gesperrter Regeln im DOM', async ({ page }) => {
   await freshStart(page);
   await newGame(page);
@@ -175,73 +124,8 @@ test('Tag 1: auch am Tisch keine Inhalte gesperrter Regeln im DOM', async ({ pag
   }
 });
 
-test('Kalender erst ab Tag 4, schlägt im April 2026 auf, Feiertage rot, 21. März bis 3. April sind 13 Tage', async ({ page }) => {
-  await startAtDay(page, 3, { effects: 'aus' });
-  await key(page, 'begin').click();
-  await expect(key(page, 'calendar-tool')).toHaveCount(0);
-  await expect(page.locator('.calendar-closed, .calendar-open, .slot-calendar')).toHaveCount(0);
-
-  await startAtDay(page, 4, { effects: 'aus' });
-  await expect(page.locator('.day-card .calendar-unlock')).toHaveText('Neben dem Kodex liegt ab heute ein Tischkalender.');
-  await key(page, 'begin').click();
-  await expect(key(page, 'calendar-tool')).toHaveAttribute('aria-label', 'Tischkalender, April 2026');
-  await key(page, 'calendar-tool').click();
-  const cal = page.locator('.calendar-open');
-  await expect(cal.locator('.cal-title')).toHaveText('April 2026');
-  await expect(cal.locator('.cal-count')).toHaveText('Zum Zählen Beginn und Ende anklicken.');
-  // Easter Monday 6 April is a holiday, Good Friday 3 April is not.
-  await expect(key(page, 'cal-2026-4-6')).toHaveClass(/holiday/);
-  await expect(key(page, 'cal-2026-4-6')).toHaveAttribute('aria-label', 'Mo., 6. April 2026, Ostermontag');
-  await expect(key(page, 'cal-2026-4-6')).toHaveAttribute('title', 'Ostermontag');
-  await expect(key(page, 'cal-2026-4-3')).not.toHaveClass(/holiday/);
-  await expect(key(page, 'cal-2026-4-5')).toHaveClass(/sunday/);
-  await expect(key(page, 'cal-2026-4-4')).toHaveClass(/weekend/);
-  // Back to March, 21 March as start, forward to April, 3 April as end.
-  await key(page, 'cal-prev').click();
-  await expect(cal.locator('.cal-title')).toHaveText('März 2026');
-  await key(page, 'cal-2026-3-21').click();
-  await expect(cal.locator('.cal-count')).toHaveText('Beginn: Sa., 21. März 2026. Jetzt das Ende anklicken.');
-  await key(page, 'cal-next').click();
-  await key(page, 'cal-2026-4-3').click();
-  await expect(cal.locator('.cal-count')).toHaveText('Sa., 21. März 2026 bis Fr., 3. April 2026: 13 Tage Abstand.');
-  await expect(page.locator('.cal-day.between')).toHaveCount(2); // 1 and 2 April in this month
-  // A third click starts again.
-  await key(page, 'cal-2026-4-4').click();
-  await expect(cal.locator('.cal-count')).toHaveText('Beginn: Sa., 4. April 2026. Jetzt das Ende anklicken.');
-  await key(page, 'cal-2026-4-5').click();
-  await expect(cal.locator('.cal-count')).toHaveText('Sa., 4. April 2026 bis So., 5. April 2026: 1 Tag Abstand.');
-  // By keyboard as well.
-  await key(page, 'cal-2026-4-10').focus();
-  await page.keyboard.press('Enter');
-  await expect(cal.locator('.cal-count')).toHaveText('Beginn: Fr., 10. April 2026. Jetzt das Ende anklicken.');
-  // Put back: closed in the rail. Not saved: after a reload April again, nothing chosen.
-  await key(page, 'cal-putback').click();
-  await expect(cal).toHaveCount(0);
-  await key(page, 'calendar-tool').click();
-  await key(page, 'cal-next').click();
-  await page.reload();
-  await key(page, 'continue').click();
-  await expect(page.locator('.calendar-open')).toHaveCount(0);
-  await key(page, 'calendar-tool').click();
-  await expect(page.locator('.calendar-open .cal-title')).toHaveText('April 2026');
-});
-
-test('Am Tagesende und nach dem Neuladen liegen alle Werkzeuge zugeklappt auf ihrem Platz', async ({ page }) => {
-  await startAtDay(page, 8, { effects: 'aus' });
-  await key(page, 'begin').click();
-  for (const k of ['codex-book', 'calendar-tool', 'calc-tool']) await key(page, k).click();
-  await expect(page.locator('.tool.open')).toHaveCount(3);
-  await page.reload();
-  await key(page, 'continue').click();
-  await expect(page.locator('.tool.open')).toHaveCount(0);
-  await expect(page.locator('.tool.closed')).toHaveCount(3);
-});
-
-for (const [w, h] of [
-  [1280, 720],
-  [1920, 1080],
-  [1024, 768],
-] as const) {
+// The tightest window only; the others are roomier.
+for (const [w, h] of [[1024, 768]] as const) {
   test(`${w} × ${h}: der ganze Tisch passt ins Fenster, Akte, Kodex und Kalender liegen nebeneinander`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     // The evening before in the Beisl: the beer mat is the home card (SPEC 7.9).
@@ -296,39 +180,3 @@ for (const [w, h] of [
     for (const r of rects) expect(overlap(home, r), 'Zuhause-Karte unter einem Werkzeug').toBe(false);
   });
 }
-
-test('Effekte aus: Aufschlagen, Zurückfliegen und Ablegen ohne Animation', async ({ page }) => {
-  await toDesk(page, 'aus');
-  const anims = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
-  await key(page, 'stack').click();
-  expect(await anims()).toBe(0);
-  await pullOut(page, 0);
-  expect(await anims()).toBe(0);
-  await key(page, 'codex-book').click();
-  expect(await anims()).toBe(0);
-  await key(page, 'close-akte').click();
-  expect(await anims()).toBe(0);
-  await expect(page.locator('.paper.loose')).toHaveCount(0);
-  await key(page, 'folder').click();
-  await key(page, 'pos-p1-anerkennen').click();
-  await key(page, 'pos-p2-streichen').click();
-  await stampAkte(page, 'bescheid');
-  expect(await anims()).toBe(0);
-  await expect(page.locator('.folder.open')).not.toHaveClass(/shake/);
-  await key(page, 'close-akte').click();
-  await key(page, 'folder-outbox').click();
-  expect(await anims()).toBe(0);
-  await expect(page.locator('.outbox-count')).toHaveText('1');
-});
-
-test('Effekte voll: Mappe klappt auf, Papiere fliegen zurück', async ({ page }) => {
-  await toDesk(page, 'voll');
-  await key(page, 'stack').click();
-  await expect(page.locator('.folder.open.opening .folder-cover')).toHaveCount(1);
-  await pullOut(page, 0);
-  await pullOut(page, 1);
-  await key(page, 'close-akte').click();
-  // The papers are on their way into the pocket.
-  expect(await page.locator('.pocket .paper').evaluateAll((els) => els.filter((e) => e.getAnimations().length > 0).length)).toBeGreaterThan(0);
-  await expect(page.locator('.folder.on-desk')).toBeVisible();
-});

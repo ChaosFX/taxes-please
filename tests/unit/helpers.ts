@@ -1,21 +1,32 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { advanceDay, beginWork, dayInfo, canGoToBeisl, chooseEvening, chooseEvent, dueDeskEvents, finishPrologue, nextMorning, pendingEventCard, settleEvening, showDeskEvent, type GameState } from '../../src/core/game';
+import { addMark, advanceDay, applyStamp, beginWork, chooseOption, decide, decidePosition, drawNext, enterAmount, errorsPerDay, fileCurrent, newGame, dayInfo, canGoToBeisl, chooseEvening, chooseEvent, dueDeskEvents, finishPrologue, nextMorning, pendingEventCard, settleEvening, showDeskEvent, type GameState } from '../../src/core/game';
 import { answerDialog, leaveBeisl, replayEvening } from '../../src/core/evening';
 import { join } from 'node:path';
-import { loadContentFiles, type ContentFile } from '../../src/core/loader';
+import { getAkte, loadContentFiles, type ContentFile } from '../../src/core/loader';
+import { correctAnswer } from '../../src/core/evaluate';
 import type { Content } from '../../src/core/types';
 
-const CONTENT_DIR = join(__dirname, '..', '..', 'content');
+/** The real content (owned by the chat); only for content checks. */
+export const LIVE_DIR = join(__dirname, '..', '..', 'content');
+/** Frozen copy for the mechanics (tests/fixtures/README.md). */
+export const FIXTURE_DIR = join(__dirname, '..', 'fixtures', 'content');
 
-export function rawContentFiles(): ContentFile[] {
-  return readdirSync(CONTENT_DIR)
+/** The act files of `dir` (default the fixture), unvalidated. */
+export function rawContentFiles(dir = FIXTURE_DIR): ContentFile[] {
+  return readdirSync(dir)
     .filter((f) => f.endsWith('.json') && f !== 'ui.json' && f !== 'kalender.json')
     .sort()
-    .map((name) => ({ name, data: JSON.parse(readFileSync(join(CONTENT_DIR, name), 'utf8')) as unknown }));
+    .map((name) => ({ name, data: JSON.parse(readFileSync(join(dir, name), 'utf8')) as unknown }));
 }
 
-export function realContent(): Content {
+/** The fixture content, validated: the base of every mechanics test. */
+export function fixtureContent(): Content {
   return loadContentFiles(rawContentFiles());
+}
+
+/** The real content in content/, validated: only for content checks. */
+export function liveContent(): Content {
+  return loadContentFiles(rawContentFiles(LIVE_DIR));
 }
 
 export function clone<T>(v: T): T {
@@ -69,4 +80,28 @@ export function nextDay(content: Content, s: GameState): GameState {
   s = chooseEvening(content, s, 'beisl');
   for (let d = replayEvening(content, s)?.dialog; d && !d.ended && d.answers.length; d = replayEvening(content, s)?.dialog) s = answerDialog(content, s, d.answers[0]!.index);
   return nextMorning(content, settleEvening(content, leaveBeisl(content, s)));
+}
+
+/**
+ * Plays `content` from the first morning to the end of the act with the right
+ * answer to every Akte (evenings as in nextDay). Returns the errors per day.
+ */
+export function playPerfect(content: Content): { state: GameState; errors: Record<number, number> } {
+  let s = newGame(content);
+  for (let guard = 0; s.phase !== 'actEnd' && guard < 100; guard++) {
+    s = begin(content, s);
+    while (s.phase === 'desk') {
+      s = drawNext(s);
+      const a = correctAnswer(getAkte(content, s.current!.akteId));
+      for (const [pid, v] of Object.entries(a.positions)) s = decidePosition(s, pid, v);
+      if (a.option) s = chooseOption(s, a.option);
+      for (const [id, v] of Object.entries(a.decisions ?? {})) s = decide(s, id, v);
+      for (const [id, v] of Object.entries(a.amounts ?? {})) s = enterAmount(s, id, v);
+      for (const m of a.marks ?? []) s = addMark(content, s, m);
+      if (a.stamp) s = applyStamp(content, s, a.stamp, a.inquiry);
+      s = settle(content, fileCurrent(content, s));
+    }
+    if (s.phase === 'summary') s = nextDay(content, s);
+  }
+  return { state: s, errors: errorsPerDay(content, s) };
 }

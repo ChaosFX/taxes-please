@@ -18,7 +18,7 @@ export const SMOKE = { tag: '@smoke' };
 export const LONG = { tag: '@long' };
 
 /** Akt I straight from the JSON (independent of src/core). */
-export const raw = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'content', 'akt1.json'), 'utf8'));
+export const raw = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'fixtures', 'content', 'akt1.json'), 'utf8'));
 
 interface LineRef {
   document: string;

@@ -38,7 +38,8 @@ export default defineConfig({
     { name: 'webkit', grep: /@smoke/, timeout: 60_000, retries: 0, use: { ...devices['Desktop Safari'], viewport } },
   ],
   webServer: {
-    command: `npm run build && npx vite preview --port 4173 --strictPort --base ${BASE_PATH}`,
+    // Built with the fixture content (tests/fixtures/README.md), apart from the real build in dist.
+    command: `CONTENT_DIR=./tests/fixtures/content npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort --base ${BASE_PATH}`,
     url: `http://localhost:4173${BASE_PATH}`,
     reuseExistingServer: true,
   },

@@ -5,11 +5,14 @@ import { caseToAkte, followUpToAkte, rulesOf } from '../../src/core/loader';
 import { conditionMet } from '../../src/core/metagame';
 import type { Standing } from '../../src/core/evening';
 import type { Akte, Case } from '../../src/core/types';
-import { realContent } from './helpers';
+import { LIVE_DIR, fixtureContent, liveContent, playPerfect } from './helpers';
 
-/** Content validation against the real JSON in content/. */
+/**
+ * Content validation against the real JSON in content/: only rules that hold for
+ * every version of the story. Story details are tested on the fixture.
+ */
 describe('Inhalt content/*.json', () => {
-  const content = realContent();
+  const content = liveContent();
   const scheduledDay = (caseId: string) => content.days.find((d) => d.cases.includes(caseId))!.day;
   const ruleDay = (id: string) => content.rules.find((r) => r.id === id)!.day;
   const akten = (k: Case): [Akte, number][] => [
@@ -17,13 +20,17 @@ describe('Inhalt content/*.json', () => {
     ...(k.followUp ? ([[followUpToAkte(k), k.followUp.arrivesOnDay]] as [Akte, number][]) : []),
   ];
 
-  it('lädt ohne Fehler: ganzer Akt I', () => {
-    expect(content.meta.akt).toBe(1);
-    expect(content.days.map((d) => d.day)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(content.cases).toHaveLength(48);
-    expect(content.cases.filter((k) => k.followUp)).toHaveLength(6);
-    expect(content.rules).toHaveLength(54);
-    expect(content.rules.filter((r) => r.hint).map((r) => r.id)).toHaveLength(5);
+  it('lädt ohne Fehler, Tage lückenlos ab 1, Akt-Ende am letzten Tag', () => {
+    expect(content.days.map((d) => d.day)).toEqual(content.days.map((_, i) => i + 1));
+    expect(content.cases.length).toBeGreaterThan(0);
+    const end = content.days.find((d) => d.storyEvents.some((e) => e.type === 'actSummary'));
+    expect(end?.day).toBe(content.days.length);
+  });
+
+  it('mit lauter richtigen Antworten bis zum Akt-Ende durchspielbar, null Fehler', () => {
+    const { state, errors } = playPerfect(content);
+    expect(state.phase).toBe('actEnd');
+    expect(Object.values(errors).every((n) => n === 0), JSON.stringify(errors)).toBe(true);
   });
 
   it.each(content.cases.map((k) => [k.id, k] as const))(
@@ -57,28 +64,11 @@ describe('Inhalt content/*.json', () => {
       }
     }
   });
-
-  it('Folgeakten kommen an Tag 4, 5, 6, 7, 8 und 10', () => {
-    const days = content.cases.flatMap((k) => (k.followUp ? [k.followUp.arrivesOnDay] : [])).sort((a, b) => a - b);
-    expect(days).toEqual([4, 5, 6, 7, 8, 10]);
-  });
-
-  it('Rechner wird an Tag 8 freigeschaltet, Akt I endet an Tag 10', () => {
-    const unlock = content.days.find((d) => d.storyEvents.some((e) => e.type === 'unlock' && e.feature === 'calculator'));
-    expect(unlock?.day).toBe(8);
-    const end = content.days.find((d) => d.storyEvents.some((e) => e.type === 'actSummary'));
-    expect(end?.day).toBe(10);
-  });
-
-  it('Akte 2-2, Tageszeitung verweist auf R3 und R5', () => {
-    const k = content.cases.find((c) => c.id === '2-2')!;
-    expect(k.type === 'werbungskosten' && k.positions[1]!.rules).toEqual(['R3', 'R5']);
-  });
 });
 
 describe('Neubau Akt I (SPEC 11, akt1 0.8.0)', () => {
-  const content = realContent();
-  const dir = join(__dirname, '..', '..', 'content');
+  const content = fixtureContent();
+  const dir = LIVE_DIR;
 
   it('kein Spieltext nennt Sedlak, Gerri, Johanna, Mia oder den Kindergarten (alle Inhaltsdateien)', () => {
     const files = readdirSync(dir).filter((f) => f.endsWith('.json'));

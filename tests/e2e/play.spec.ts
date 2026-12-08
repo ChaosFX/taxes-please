@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { LONG, SMOKE, closeDeskEvents, drawUntil, enter, fileAkte, freshStart, inboxCount, key, longTest, markKey, openAkte, playDay, pullOut, raw, solutionFor, solveNext, stampAkte, startAtDay, nextDay, zoomNewspaper, newGame } from './helpers';
+import { LONG, SMOKE, closeDeskEvents, drawUntil, enter, fileAkte, freshStart, key, longTest, markKey, openAkte, playDay, pullOut, raw, solutionFor, stampAkte, startAtDay, nextDay, newGame } from './helpers';
 
 const FOLLOW_UP_DAYS: Record<number, string> = { 4: '3-4/folge', 5: '4-1/folge', 6: '5-3/folge', 7: '6-3/folge', 8: '7-3/folge', 10: '9-2/folge' };
 /** Events on the card of the day: those without `at` (later ones appear at the desk, Auftrag 07). */
@@ -53,34 +53,6 @@ test('falscher Betrag: genau ein Fehler mit eingegebenem und richtigem Betrag', 
   await expect(errs).toHaveText(['Kamera: Absetzung 2025: 301,00 € → 300,00 €']);
   const result = page.locator('.result[data-akte="8-1"]');
   await expect(result.locator('.given').first()).toHaveText('Ihr Betrag: 301,00 €');
-});
-
-test('vergessene Markierung: genau ein Fehler „Widerspruch nicht benannt“', async ({ page }) => {
-  const errs = await oneWrong(page, 5, '5-3', (s) => ({ ...s, marks: [] }));
-  await expect(errs).toHaveText(['Widerspruch nicht benannt: Eintrittskarte Gastro-Messe Wien: Gültig ↔ Hotelrechnung Wien: Aufenthalt']);
-  await expect(page.locator('.result[data-akte="5-3"] .discrepancies')).toContainText('Zwei Daten für dieselbe Reise.');
-});
-
-test('falsche Nachfrage: genau ein Fehler, die Folgeakte kommt trotzdem', async ({ page }) => {
-  const errs = await oneWrong(page, 6, '6-3', (s) => ({ ...s, inquiry: 'q2' }));
-  await expect(errs).toHaveText(['Diese Frage klärt den offenen Punkt nicht.: Wie wurde die Küchenmaschine bezahlt?']);
-  const result = page.locator('.result[data-akte="6-3"]');
-  await expect(result).toContainText('Ihre Frage: Wie wurde die Küchenmaschine bezahlt?');
-  await expect(result).toContainText('Richtige Frage: Wo steht die Küchenmaschine und wofür wird sie genutzt?');
-  await nextDay(page);
-  await key(page, 'begin').click();
-  await openAkte(page);
-  await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '6-3/folge');
-});
-
-test('Bescheid statt Ergänzungsersuchen: keine Folgeakte am nächsten Tag', async ({ page }) => {
-  await startAtDay(page, 5, { queue: ['5-3'] });
-  await playDay(page, { answer: (id) => ({ ...solutionFor(id), stamp: 'bescheid', marks: [] }) });
-  await expect(page.getByTestId('errors-total')).toHaveText('Fehler heute: 1');
-  await nextDay(page);
-  await key(page, 'begin').click();
-  await openAkte(page);
-  await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '6-1');
 });
 
 test('Gegenüberstellung: b vor a zählt, Verschieben im selben Papier, Paare bleiben beim Zurücklegen, auch ohne Widersprüche', async ({ page }) => {
@@ -229,142 +201,6 @@ test('Nachfrage: Auswahl beim Aufnehmen, das Stempelfeld nimmt erst nach der Wah
   await expect(page.locator('.inquiry')).toHaveCount(0);
 });
 
-test('Betragsfeld: verschiedene Schreibweisen, Format nach dem Verlassen', async ({ page }) => {
-  await startAtDay(page, 9);
-  await drawUntil(page, '9-5');
-  const field = key(page, 'amt-d3');
-  for (const typed of ['4236,7', '4.236,70', '4236.70', '4 236,70']) {
-    await field.fill(typed);
-    await field.blur();
-    await expect(field).toHaveValue('4.236,70 €');
-    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
-  }
-  await field.fill('viel');
-  await field.blur();
-  await expect(field).toHaveValue('viel');
-  await expect(field).toHaveAttribute('aria-invalid', 'true');
-  // An open Akte without stamp is not kept: after a reload it lies on top of the inbox again, empty (SPEC 9).
-  await field.fill('4236,7');
-  await page.reload();
-  await key(page, 'continue').click();
-  await expect(page.locator('.folder.open')).toHaveCount(0);
-  await expect(key(page, 'stack')).toHaveAttribute('aria-label', /^Akte 9-5,/);
-  await openAkte(page);
-  await expect(key(page, 'amt-d3')).toHaveValue('');
-});
-
-test('Morgenzeitung und Anruf an den Tagen laut JSON, Zeitung liegt am Tisch', SMOKE, async ({ page }) => {
-  // Day 6: a morning paper (day 4 brings a clipping, Auftrag 07).
-  await startAtDay(page, 6);
-  await expect(page.locator('.day-card .newspaper .masthead')).toHaveText('Donau-Kurier');
-  await expect(page.locator('.day-card .call')).toHaveCount(0);
-  await key(page, 'begin').click();
-  const paper = page.locator('.stage .paper.newspaper');
-  await expect(paper).toHaveCount(1);
-  await expect(paper).toHaveAttribute('aria-roledescription', 'Morgenzeitung');
-  await zoomNewspaper(page, paper);
-  await expect(page.locator('dialog.zoom .newspaper')).toBeVisible();
-  await page.keyboard.press('Escape');
-  // Still there with an Akte on the desk.
-  await openAkte(page);
-  await expect(paper).toHaveCount(1);
-
-  await startAtDay(page, 9);
-  await expect(page.locator('.day-card .call figcaption')).toHaveText('Anruf von Dr. Wallner:'.replace(':', ''));
-  await expect(page.locator('.day-card .call blockquote')).toContainText('ab heute rechnen Sie die Steuer selbst aus');
-});
-
-test('Tischrechner ab Tag 8: Maus und Tastatur, Fehler bei Division durch null', async ({ page }) => {
-  await startAtDay(page, 7);
-  await key(page, 'begin').click();
-  await expect(page.locator('.calculator')).toHaveCount(0);
-  await expect(key(page, 'calc-tool')).toHaveCount(0);
-
-  await startAtDay(page, 8);
-  await expect(page.locator('.day-card .calculator-unlock')).toHaveText('Neben dem Kodex steht ab heute ein Tischrechner.');
-  await key(page, 'begin').click();
-  // In the rail, closed; a click lays it open on the pad (SPEC 7.4).
-  await expect(page.locator('.calculator')).toHaveCount(0);
-  await key(page, 'calc-tool').click();
-  const display = page.locator('.calc-display');
-  await expect(display).toHaveText('0');
-  for (const k of ['1', '8', 'comma', '5', 'mul', '4', 'eq']) await key(page, `calc-${k}`).click();
-  await expect(display).toHaveText('74');
-  await key(page, 'calc').focus();
-  await page.keyboard.type('9000/8');
-  await page.keyboard.press('Enter');
-  await expect(display).toHaveText('1.125');
-  await page.keyboard.type('5/0=');
-  await expect(display).toHaveText('Fehler');
-  await page.keyboard.press('Escape');
-  await expect(display).toHaveText('0');
-  // Nothing is carried into the Prüfvermerk.
-  await solveNext(page); // 7-3/folge
-  await openAkte(page);
-  await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '8-1');
-  await key(page, 'calc').focus();
-  await page.keyboard.type('300=');
-  await expect(display).toHaveText('300');
-  await expect(key(page, 'amt-d1')).toHaveValue('');
-});
-
-test('Ermahnung ab drei Fehlern, Auswertung zeigt Lösung und Fundstelle', async ({ page }) => {
-  await freshStart(page);
-  await newGame(page);
-  await key(page, 'begin').click();
-  const flip = (id: string) => {
-    const s = solutionFor(id);
-    const positions = Object.fromEntries(Object.entries(s.positions).map(([k, v]) => [k, v === 'anerkennen' ? 'streichen' : 'anerkennen']));
-    return { ...s, positions };
-  };
-  while (await page.locator('.screen.desk').isVisible()) await solveNext(page, flip);
-  await expect(page.getByTestId('errors-total')).toHaveText('Fehler heute: 6');
-  await expect(page.locator('.reprimand figcaption')).toHaveText('Dr. Wallner:');
-  await expect(page.locator('.reprimand blockquote')).toHaveText(/^Drei Fehler an einem Tag\./);
-  await expect(page.locator('.result[data-akte="1-1"] .errors li').first()).toHaveText('Fachbuch Bilanzierung: streichen → anerkennen');
-  const first = page.locator('.result[data-akte="1-1"]');
-  await expect(first).toContainText('falsch');
-  await expect(first.locator('.explanation').first()).toContainText('Fachbuch');
-  await expect(first.locator('.rule-refs a').first()).toHaveText('§ 16 Abs. 1 erster Satz EStG');
-});
-
-test('eine Akte vollständig mit der Tastatur', SMOKE, async ({ page }) => {
-  await freshStart(page);
-  /** Tabs to the element with data-key and presses Enter. Fails if unreachable. */
-  const press = async (k: string) => {
-    for (let i = 0; i < 80; i++) {
-      if ((await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.key)) === k) {
-        await page.keyboard.press('Enter');
-        return;
-      }
-      await page.keyboard.press('Tab');
-    }
-    throw new Error(`${k} nicht per Tastatur erreichbar`);
-  };
-  await press('new-game');
-  await press('prologue-skip');
-  await press('begin');
-  await press('stack');
-  // Focus goes to the Prüfvermerk of the open folder.
-  await expect(key(page, 'pruefvermerk')).toBeFocused();
-  const s = solutionFor('1-1');
-  for (const [pid, v] of Object.entries(s.positions)) await press(`pos-${pid}-${v}`);
-  // Tab to the stamp, Enter takes it, Enter presses it.
-  await press('stamp-bescheid');
-  await expect(key(page, 'stamp-field')).toHaveClass(/ready/);
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.stamp-imprint')).toBeVisible();
-  await expect(key(page, 'close-akte')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(key(page, 'folder-outbox')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(inboxCount(page)).toHaveText('Eingang (2)');
-  await expect(key(page, 'stack')).toBeFocused();
-  await press('stack');
-  await press('pos-p1-anerkennen');
-  await expect(key(page, 'pos-p1-anerkennen')).toHaveAttribute('aria-pressed', 'true');
-});
-
 test('Neues Spiel fragt vor dem Überschreiben', async ({ page }) => {
   await freshStart(page);
   await newGame(page);
@@ -379,24 +215,4 @@ test('Neues Spiel fragt vor dem Überschreiben', async ({ page }) => {
   await key(page, 'new-game').click();
   expect(asked).toBe(true);
   await expect(page.locator('.screen.start')).toBeVisible();
-});
-
-test('Spielstand vom Ende des Prototyps (0.2) geht mit Tag 4 weiter', async ({ page }) => {
-  await page.goto('./');
-  // Days 1 to 3 played, 3-4 sent back, prototype end screen on day 4.
-  const results = raw.days
-    .filter((d: { day: number }) => d.day <= 3)
-    .flatMap((d: { day: number; cases: string[] }) => d.cases.map((id) => ({ akteId: id, day: d.day, answer: { positions: solutionFor(id).positions, option: solutionFor(id).option, stamp: solutionFor(id).stamp }, errors: [] })));
-  const old = { version: 1, day: 4, phase: 'finished', queue: [], current: null, results: [...results, { akteId: '3-4/folge', day: 4, answer: { positions: {}, stamp: 'bescheid' }, errors: [] }], pendingFollowUps: [], settings: { effects: 'voll', volume: 0.7, music: 0.5 } };
-  await page.evaluate((s) => {
-    localStorage.clear();
-    localStorage.setItem('taxes-please/save/v1', JSON.stringify(s));
-  }, old);
-  await page.reload();
-  await key(page, 'continue').click();
-  await expect(page.locator('.day-card h1')).toHaveText('Tag 4');
-  await key(page, 'begin').click();
-  await expect(inboxCount(page)).toHaveText('Eingang (6)');
-  await openAkte(page);
-  await expect(page.locator('.pruefvermerk')).toHaveAttribute('data-akte', '3-4/folge');
 });

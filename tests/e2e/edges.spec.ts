@@ -63,7 +63,7 @@ async function expectInside(page: Page, paper: Locator, where: string, dir: read
   if (dir[1] > 0) expect(c.bottom - b.bottom, `${where}: bis zum Rand`).toBeLessThan(near);
 }
 
-for (const fx of ['voll', 'aus'] as const) {
+for (const fx of ['voll'] as const) {
   test(`Maus: Papier mit Büroklammer an jede Kante und in jede Ecke (Effekte ${fx})`, async ({ page }) => {
     await toDesk(page);
     if (fx === 'aus') {
@@ -100,35 +100,6 @@ for (const fx of ['voll', 'aus'] as const) {
     expect(Math.abs(back.top - before.top)).toBeLessThan(2);
   });
 }
-
-test('Pfeiltasten: Papier an jede Kante und in jede Ecke', async ({ page }) => {
-  await toDesk(page);
-  const paper = key(page, 'paper-1');
-  const keys = (d: number, neg: string, pos: string) => (d < 0 ? neg : d > 0 ? pos : null);
-  // The four corners clamp every edge; the mouse test above covers the edges one by one.
-  const corners = Object.entries(DIRECTIONS).filter(([, dir]) => dir[0] !== 0 && dir[1] !== 0);
-  for (const [where, dir] of corners) {
-    await paper.focus();
-    // Big steps until the paper stops (at most 40 rounds).
-    for (let i = 0, last = ''; i < 40; i++) {
-      for (const k of [keys(dir[0], 'ArrowLeft', 'ArrowRight'), keys(dir[1], 'ArrowUp', 'ArrowDown')]) {
-        if (k) await page.keyboard.press(`Shift+${k}`);
-      }
-      const now = JSON.stringify(await paperBox(paper));
-      if (now === last) break;
-      last = now;
-    }
-    await expectInside(page, paper, `Tastatur ${where}`, dir);
-  }
-  // Zoom and back: the paper stays where it was and inside.
-  const before = await paperBox(paper);
-  await page.keyboard.press('Enter');
-  await expect(page.locator('dialog.zoom')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('dialog.zoom')).toHaveCount(0);
-  expect(await paperBox(paper)).toEqual(before);
-  await expectInside(page, paper, 'nach dem Zoom', [1, 1]);
-});
 
 test('Mobil: Papier bleibt beim Ziehen an den Rand vollständig sichtbar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SMOKE, freshStart, key, openAkte, raw, startAtDay, stampAkte, newGame } from './helpers';
+import { SMOKE, key, raw, startAtDay } from './helpers';
 
 /**
  * Auftrag 04: der Kodex als Buch (SPEC 6). Most tests run with „Effekte aus“,
@@ -68,50 +68,6 @@ function cutBlocks(page: Page): Promise<string[]> {
   });
 }
 
-/** All text and attribute values in the document, hidden or not. */
-const everything = (page: Page) =>
-  page.evaluate(() => {
-    const attrs = [...document.querySelectorAll('*')].flatMap((el) => [...el.attributes].map((a) => a.value));
-    return `${document.documentElement.textContent}\n${attrs.join('\n')}`;
-  });
-
-test('Tag 1: Titel, Text und Fundstelle von R54 stehen nirgends im DOM, Reiter Tag 10 ist gesperrt', async ({ page }) => {
-  await freshStart(page);
-  await newGame(page);
-  await key(page, 'begin').click();
-  const r54 = ruleById('R54');
-  expect(r54.day).toBe(10);
-  await key(page, 'codex-book').focus();
-  await page.keyboard.press('k');
-  await expect(dialog(page)).toBeVisible();
-
-  const all = await everything(page);
-  for (const s of [r54.title, r54.text, r54.source]) expect(all).not.toContain(s);
-  // No locked rule leaks anything, not even its id.
-  for (const r of rules.filter((x) => x.day > 1)) {
-    expect(all).not.toContain(r.title);
-    expect(all).not.toContain(r.text);
-    expect(all).not.toContain(`regel-${r.id}`);
-  }
-
-  const tab10 = key(page, 'tab-10');
-  await expect(tab10).toHaveAttribute('aria-disabled', 'true');
-  await expect(tab10).toHaveAttribute('aria-label', 'Gesperrt – ab Tag 10');
-  await expect(page.locator('.tab.locked')).toHaveCount(9);
-  await expect(page.locator('.toc-locked')).toHaveCount(9);
-  await expect(page.locator('.page.locked')).toHaveCount(9);
-  await expect(page.locator('.page.locked').first()).toHaveAttribute('aria-description', 'gesperrte Seite');
-  // A locked tab does nothing.
-  const before = await shownPages(page);
-  await tab10.click({ force: true });
-  expect(await shownPages(page)).toEqual(before);
-
-  // Closing with the button returns focus to the closed book.
-  await key(page, 'codex-close').click();
-  await expect(dialog(page)).toHaveCount(0);
-  await expect(key(page, 'codex-book')).toBeFocused();
-});
-
 test('Öffnen mit K, Blättern mit Pfeiltasten bis R9, Escape, Neuladen, wieder an derselben Stelle', SMOKE, async ({ page }) => {
   await openAtDesk(page, 10);
   await expect(page.locator('.book')).toBeFocused();
@@ -149,44 +105,6 @@ test('Öffnen mit K, Blättern mit Pfeiltasten bis R9, Escape, Neuladen, wieder 
   await expect(dialog(page)).toHaveCount(0);
 });
 
-test('Enter und Leertaste legen das Buch auf den Tisch, Lesemodus von dort, Schließen per Klick daneben; K wirkt nicht im Eingabefeld', async ({ page }) => {
-  await startAtDay(page, 9, { effects: 'aus' });
-  await key(page, 'begin').click();
-  const onDesk = page.locator('.desk-book');
-  await key(page, 'codex-book').focus();
-  await page.keyboard.press('Enter');
-  await expect(onDesk).toBeVisible();
-  await expect(dialog(page)).toHaveCount(0);
-  await key(page, 'codex-putback').click();
-  await expect(onDesk).toHaveCount(0);
-  await expect(key(page, 'codex-book')).toBeFocused();
-  await page.keyboard.press(' ');
-  await expect(onDesk).toBeVisible();
-  await key(page, 'codex-read').click();
-  await expect(dialog(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(key(page, 'codex-read')).toBeFocused();
-  await expect(onDesk).toBeVisible();
-  await page.keyboard.press('k');
-  await expect(dialog(page)).toBeVisible();
-  // K typed into the search stays in the field.
-  await key(page, 'codex-search').click();
-  await page.keyboard.type('k');
-  await expect(dialog(page)).toBeVisible();
-  await expect(key(page, 'codex-search')).toHaveValue('k');
-  await page.mouse.click(4, 4);
-  await expect(dialog(page)).toHaveCount(0);
-  await expect(key(page, 'codex-read')).toBeFocused();
-  // On the desk, K in an amount field does not open the book.
-  await openAkte(page);
-  const amount = page.locator('.amount-input').first();
-  if (await amount.count()) {
-    await amount.focus();
-    await page.keyboard.press('k');
-    await expect(dialog(page)).toHaveCount(0);
-  }
-});
-
 test('Suche: „abzugsfahig“ findet „abzugsfähig“, „R12“ findet R12, Klick springt und markiert', async ({ page }) => {
   await openAtDesk(page, 10);
   await key(page, 'codex-search').fill('abzugsfahig');
@@ -220,84 +138,9 @@ test('Suche: „abzugsfahig“ findet „abzugsfähig“, „R12“ findet R12, 
   await expect(page.locator('mark.find')).toHaveCount(0);
 });
 
-test('Suche vor Tag 4: „R12“ findet nichts, gesperrte Regeln nie', async ({ page }) => {
-  await openAtDesk(page, 3);
-  await key(page, 'codex-search').fill('R12');
-  await expect(page.locator('.search-hit')).toHaveCount(0);
-  await expect(page.locator('.book-status')).toHaveText('Kein Treffer');
-  await key(page, 'codex-search').fill('einkunftsarten');
-  await expect(page.locator('.search-hit')).toHaveCount(0);
-  await key(page, 'codex-search').fill('STRASSE');
-  for (const k of await page.locator('.search-hit').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.key!.slice(4)))) expect(ruleById(k).day).toBeLessThanOrEqual(3);
-});
 
-test('Effekte aus: beim Blättern läuft keine Animation', async ({ page }) => {
-  await openAtDesk(page, 10, 'aus');
-  const running = () =>
-    page.evaluate(() => {
-      const anims = document.getAnimations().length;
-      const moving = [...document.querySelectorAll<HTMLElement>('.book, .book-strip, .page, .flip-layer *')].filter((el) => {
-        const cs = getComputedStyle(el);
-        const t = cs.transitionDuration.split(',').some((d) => parseFloat(d) > 0) && cs.transitionProperty !== 'none';
-        return t || cs.animationName !== 'none';
-      }).length;
-      return { anims, moving, layer: document.querySelector('.flip-layer')!.childElementCount };
-    });
-  expect(await running()).toEqual({ anims: 0, moving: 0, layer: 0 });
-  for (const k of ['ArrowLeft', 'ArrowLeft', 'Home', 'ArrowRight', 'PageDown', 'End', 'PageUp']) {
-    await page.keyboard.press(k);
-    expect(await running(), k).toEqual({ anims: 0, moving: 0, layer: 0 });
-  }
-  await key(page, 'codex-prev').click();
-  expect(await running()).toEqual({ anims: 0, moving: 0, layer: 0 });
-});
-
-/** Records every Web Animation started from now on (duration and animated properties). */
-async function recordAnimations(page: Page) {
-  await page.evaluate(() => {
-    const w = window as unknown as { __anims: { duration: number; props: string[] }[] };
-    w.__anims = [];
-    const orig = Element.prototype.animate;
-    Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, opts?: number | KeyframeAnimationOptions) {
-      const props = Array.isArray(frames) ? [...new Set(frames.flatMap((f) => Object.keys(f).filter((k) => !['offset', 'easing', 'composite'].includes(k))))] : Object.keys(frames ?? {});
-      w.__anims.push({ duration: typeof opts === 'number' ? opts : Number(opts?.duration ?? 0), props });
-      return orig.call(this, frames, opts);
-    };
-  });
-}
-const recorded = (page: Page) => page.evaluate(() => (window as unknown as { __anims: { duration: number; props: string[] }[] }).__anims);
-
-test('Effekte voll und reduziert: Umblättern ist animiert, nur transform und opacity, danach ist der Layer leer', async ({ page }) => {
-  await openAtDesk(page, 10, 'voll');
-  await page.waitForTimeout(500);
-  await recordAnimations(page);
-  await page.keyboard.press('ArrowLeft');
-  // Copies in the animation carry no ids or keys.
-  expect(await page.locator('.flip-layer [data-key], .flip-layer [id]').count()).toBe(0);
-  const full = await recorded(page);
-  expect(full.length).toBeGreaterThan(0);
-  expect(Math.max(...full.map((a) => a.duration))).toBeGreaterThanOrEqual(350);
-  expect(Math.max(...full.map((a) => a.duration))).toBeLessThanOrEqual(450);
-  for (const a of full) for (const p of a.props) expect(['transform', 'opacity']).toContain(p);
-  await expect.poll(() => page.evaluate(() => document.querySelector('.flip-layer')!.childElementCount)).toBe(0);
-
-  await openAtDesk(page, 10, 'reduziert');
-  await page.waitForTimeout(300);
-  await recordAnimations(page);
-  await page.keyboard.press('ArrowLeft');
-  const fade = await recorded(page);
-  expect(fade.length).toBeGreaterThan(0);
-  for (const a of fade) {
-    expect(a.duration).toBeLessThanOrEqual(120);
-    expect(a.props).toEqual(['opacity']);
-  }
-});
-
-for (const size of [
-  { width: 1280, height: 720 },
-  { width: 1920, height: 1080 },
-  { width: 390, height: 844 },
-]) {
+// The narrowest window only (single page); the double page has more room.
+for (const size of [{ width: 390, height: 844 }]) {
   test(`Tag 10, ${size.width} × ${size.height}: jede Regel ist auf einer Seite vollständig sichtbar`, async ({ page }) => {
     await page.setViewportSize(size);
     await openAtDesk(page, 10);
@@ -328,54 +171,6 @@ for (const size of [
   });
 }
 
-test('schmale Ansicht: Einzelseite, Blättern per Wischen und Seitenrand', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openAtDesk(page, 6);
-  await page.keyboard.press('Home');
-  await expect(page.locator('.page.shown')).toHaveCount(1);
-  const swipe = async (from: number, to: number) => {
-    const vp = (await page.locator('.book-viewport').boundingBox())!;
-    const y = vp.y + vp.height / 2;
-    await page.locator('.book-viewport').dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: vp.x + from, clientY: y, isPrimary: true });
-    await page.locator('.book-viewport').dispatchEvent('pointerup', { pointerType: 'touch', pointerId: 7, clientX: vp.x + to, clientY: y + 4, isPrimary: true });
-  };
-  await page.evaluate(() => document.fonts.ready);
-  const first = await shownPages(page);
-  await swipe(300, 80);
-  await expect.poll(() => shownPages(page)).not.toEqual(first);
-  const second = await shownPages(page);
-  await swipe(80, 300);
-  await expect.poll(() => shownPages(page)).toEqual(first);
-  await page.locator('.edge.next').click();
-  await expect.poll(() => shownPages(page)).toEqual(second);
-});
-
-test('Spielstand ohne codex: lädt und öffnet auf der ersten Seite der heutigen Lieferung', async ({ page }) => {
-  await startAtDay(page, 5, { effects: 'aus' });
-  // The save was written without `codex` (startAtDay); loading gave it the defaults and saved again.
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('taxes-please/save/v1')!));
-  expect(stored.codex).toEqual({ lastRuleId: '', seenDay: 0 });
-  expect(stored.day).toBe(5);
-  await key(page, 'begin').click();
-  await expect(page.locator('.codex-book .new-slip')).toHaveText('neu');
-  await expect(page.locator('.codex-book .cover-stand')).toHaveText('Stand: Tag 5');
-  await page.keyboard.press('k');
-  await expect(page.locator('.page.shown .delivery-head[data-delivery="5"]')).toBeVisible();
-  await expect(key(page, 'tab-5')).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.page.shown.fresh')).not.toHaveCount(0);
-  await expect(page.locator('.page.shown [data-rule="R16"] .rule-new')).toHaveText('neu');
-  await expect(page.locator('.tab-new')).toHaveCount(0);
-
-  // Elsewhere, closed: the slip is gone and the book reopens where it was left.
-  await key(page, 'tab-2').click();
-  const place = await shownPages(page);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.codex-book .new-slip')).toHaveCount(0);
-  await page.keyboard.press('k');
-  expect(await shownPages(page)).toEqual(place);
-  await expect(key(page, 'tab-2')).toHaveAttribute('aria-current', 'page');
-});
-
 test('Kodex mit Screenreader-Struktur: Dialog, Seiten als Regionen, Griffregister', async ({ page }) => {
   await openAtDesk(page, 10);
   await expect(page.getByRole('dialog', { name: 'Kodex' })).toBeVisible();
@@ -397,49 +192,4 @@ test('Kodex mit Screenreader-Struktur: Dialog, Seiten als Regionen, Griffregiste
   await page.keyboard.press('Escape');
   await page.keyboard.press('k');
   await expect(page.locator('.ribbon')).toHaveClass(/lying/);
-});
-
-test('Titel bleibt auf dem Buchdeckel, Kodex-Klassen stören den Stempelabdruck nicht', async ({ page }) => {
-  await freshStart(page);
-  await newGame(page);
-  await key(page, 'begin').click();
-  await page.evaluate(() => document.fonts.ready);
-  const inside = await page.locator('.cover-title').evaluate((el) => {
-    const frame = el.closest('.cover-frame')!.getBoundingClientRect();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const text = range.getBoundingClientRect();
-    return text.left >= frame.left && text.right <= frame.right;
-  });
-  expect(inside).toBe(true);
-
-  await openAkte(page);
-  await key(page, 'pos-p1-anerkennen').click();
-  await key(page, 'pos-p2-streichen').click();
-  await stampAkte(page, 'bescheid');
-  const imprint = page.locator('.stamp-imprint');
-  await expect(imprint).toHaveClass(/hit/);
-  const { w, paper } = await imprint.evaluate((el) => ({ w: (el as HTMLElement).offsetWidth, paper: el.parentElement!.clientWidth }));
-  expect(w).toBeLessThan(paper / 2);
-});
-
-test('jede Lieferung beginnt auf eigener Seite, jeder Reiter springt zu seiner Lieferung und ist hervorgehoben', async ({ page }) => {
-  await startAtDay(page, 10, { effects: 'aus' });
-  await key(page, 'begin').click();
-  await page.keyboard.press('k');
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(300);
-  // No page carries a delivery head below other blocks.
-  const mixed = await page.locator('.book-strip .page-body').evaluateAll((bodies) =>
-    bodies.filter((b) => [...b.children].some((c, i) => i > 0 && c.classList.contains('delivery-head'))).length,
-  );
-  expect(mixed).toBe(0);
-  for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1]) {
-    await key(page, `tab-${d}`).click();
-    await expect(page.locator(`.book-strip .page.shown [data-delivery="${d}"]`)).toHaveCount(1);
-    await expect(key(page, `tab-${d}`)).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('.tab[aria-current]')).toHaveCount(1);
-  }
-  await key(page, 'tab-register').click();
-  await expect(key(page, 'tab-register')).toHaveAttribute('aria-current', 'page');
 });

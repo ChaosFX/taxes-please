@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeDeskEvents, dragTo, raw, drawUntil, enter, filedOn, freshStart, key, markKey, nextDay, oneHourOn, openAkte, playDay, pullOut, solutionFor, startAtDay, startAtEvening, stampAkte, zoomNewspaper, newGame, type EveningStep } from './helpers';
+import { closeDeskEvents, raw, drawUntil, enter, filedOn, freshStart, key, markKey, nextDay, oneHourOn, openAkte, playDay, pullOut, solutionFor, startAtDay, startAtEvening, stampAkte, zoomNewspaper, newGame, type EveningStep } from './helpers';
 
 /** Screenshots of the main views (SPEC section 10.3), only with `npm run screenshots`. Output: screenshots/. */
 const shot = (name: string) => `screenshots/${name}.png`;

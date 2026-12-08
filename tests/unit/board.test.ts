@@ -37,13 +37,13 @@ import {
 } from '../../src/core/game';
 import { getAkte, loadContent } from '../../src/core/loader';
 import { loadGame, saveGame } from '../../src/core/save';
-import { MemoryStore, begin, clone, rawContentFiles, realContent, settle, nextDay } from './helpers';
+import { MemoryStore, begin, clone, rawContentFiles, fixtureContent, settle, nextDay } from './helpers';
 
 /*
  * Pinboard and drawer (SPEC 3 „Fragen“, 4, 7.6, 7.7, 9, 11 „Pinnwand mit Fragen und Lade“).
  */
 
-const content = realContent();
+const content = fixtureContent();
 const ctx = (day: number, filed: string[] = [], board: BoardState = EMPTY_BOARD): BoardContext => ({ day, filed, board });
 const ids = (qs: { id: string }[]) => qs.map((q) => q.id);
 const keys = (cards: { key: string }[]) => cards.map((c) => c.key);

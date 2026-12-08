@@ -15,9 +15,9 @@ import {
 } from '../../src/core/game';
 import { getAkte, loadContent } from '../../src/core/loader';
 import { loadGame, saveGame } from '../../src/core/save';
-import { MemoryStore, clone, nextDay, rawContentFiles, realContent, settle } from './helpers';
+import { MemoryStore, clone, nextDay, rawContentFiles, fixtureContent, settle } from './helpers';
 
-const content = realContent();
+const content = fixtureContent();
 
 /**
  * Test content independent of the story texts: Akt I with day 10 of its own.

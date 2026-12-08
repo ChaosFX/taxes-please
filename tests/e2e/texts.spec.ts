@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, markKey, nextDay, openAkte, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
+import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, nextDay, openAkte, playDay, pullOut, solutionFor, solveNext, startAtDay, startAtEvening, stampAkte, zoomNewspaper } from './helpers';
 
 /**
  * Auftrag 02: Jeder Text, den der Spieler sieht oder ein Screenreader vorliest,
@@ -10,7 +10,7 @@ import { LONG, drawUntil, enter, fileAkte, filedOn, freshStart, key, longTest, m
  * auch wenn er über eine Variable hineinkommt (z. B. ein Enum-Wert als Beschriftung).
  */
 
-const dir = join(import.meta.dirname, '..', '..', 'content');
+const dir = join(import.meta.dirname, '..', 'fixtures', 'content');
 const ui = JSON.parse(readFileSync(join(dir, 'ui.json'), 'utf8')) as Record<string, Record<string, string> | string>;
 const content = JSON.parse(readFileSync(join(dir, 'akt1.json'), 'utf8'));
 

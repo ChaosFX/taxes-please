@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { rawContentFiles } from './helpers';
+import { LIVE_DIR, rawContentFiles } from './helpers';
 import { literalsIn, looksLikeText, sourceFiles, type Literal } from './source-text';
 
 /**
@@ -51,7 +51,7 @@ describe('kein Text im Code', () => {
       } else if (Array.isArray(v)) v.forEach(collect);
       else if (v && typeof v === 'object') Object.values(v).forEach(collect);
     };
-    rawContentFiles().forEach(collect);
+    rawContentFiles(LIVE_DIR).forEach(collect);
     collect(JSON.parse(readFileSync(join(__dirname, '..', '..', 'content', 'kalender.json'), 'utf8')));
     collect(uiJson());
     const values = literals.map((l) => l.value);
