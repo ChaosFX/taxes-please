@@ -105,12 +105,18 @@ test('Pfeiltasten: Papier an jede Kante und in jede Ecke', async ({ page }) => {
   await toDesk(page);
   const paper = key(page, 'paper-1');
   const keys = (d: number, neg: string, pos: string) => (d < 0 ? neg : d > 0 ? pos : null);
-  for (const [where, dir] of Object.entries(DIRECTIONS)) {
+  // The four corners clamp every edge; the mouse test above covers the edges one by one.
+  const corners = Object.entries(DIRECTIONS).filter(([, dir]) => dir[0] !== 0 && dir[1] !== 0);
+  for (const [where, dir] of corners) {
     await paper.focus();
-    for (let i = 0; i < 40; i++) {
+    // Big steps until the paper stops (at most 40 rounds).
+    for (let i = 0, last = ''; i < 40; i++) {
       for (const k of [keys(dir[0], 'ArrowLeft', 'ArrowRight'), keys(dir[1], 'ArrowUp', 'ArrowDown')]) {
         if (k) await page.keyboard.press(`Shift+${k}`);
       }
+      const now = JSON.stringify(await paperBox(paper));
+      if (now === last) break;
+      last = now;
     }
     await expectInside(page, paper, `Tastatur ${where}`, dir);
   }
